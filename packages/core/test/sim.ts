@@ -20,7 +20,7 @@
  *    (checked against `turnStarted` events)
  */
 
-import { apply, buildDeck } from '../src/index.js';
+import { apply, buildDeck, robotIntent } from '../src/index.js';
 import type { Card, Event, GameState, Intent, PendingChoice, Rank } from '../src/index.js';
 import { seededRng } from './helpers.js';
 
@@ -34,11 +34,6 @@ for (const c of buildDeck()) {
 
 /** A Guard may name any rank except the Guard itself (rules spec §4.1). */
 const GUARD_NAMED_OPTIONS: Rank[] = [2, 3, 4, 5, 6, 7, 8];
-
-/** A deterministic uniform pick from a non-empty list. */
-function pick<T>(items: readonly T[], rng: () => number): T {
-  return items[Math.floor(rng() * items.length)]!;
-}
 
 function allCards(s: GameState): Card[] {
   return [
@@ -129,31 +124,15 @@ export function assertInvariants(s: GameState, events: readonly Event[]): void {
   }
 }
 
-/** The next intent a random-but-honest player would send. */
+/**
+ * The next intent a random-but-honest player would send.
+ * In-round moves reuse the bot driver so the ticket-04 harness and the
+ * robot share the same picker (no behavioral delta).
+ */
 export function randomIntent(s: GameState, rng: () => number): Intent {
   if (s.phase === 'roundEnded') return { type: 'nextRound', playerId: s.players[0]!.id };
-  const pc = s.pendingChoice;
-  if (pc !== null) {
-    if (pc.kind === 'guard') {
-      return {
-        type: 'choice',
-        playerId: pc.playerId,
-        choice: {
-          kind: 'guard',
-          targetPlayerId: pick(pc.targets, rng),
-          namedRank: pick(pc.namedOptions, rng),
-        },
-      };
-    }
-    return {
-      type: 'choice',
-      playerId: pc.playerId,
-      choice: { kind: pc.kind, targetPlayerId: pick(pc.targets, rng) },
-    };
-  }
-  const actor = s.players.find((p) => p.id === s.currentTurn)!;
-  const which = actor.hand.length > 1 && rng() < 0.5 ? 1 : 0;
-  return { type: 'playCard', playerId: s.currentTurn!, which };
+  const playerId = s.pendingChoice ? s.pendingChoice.playerId : s.currentTurn!;
+  return robotIntent(s, playerId, rng);
 }
 
 export interface SimSummary {

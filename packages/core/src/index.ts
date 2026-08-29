@@ -9,6 +9,7 @@ export * from './types.js';
 export * from './cards.js';
 export { shuffle } from './random.js';
 export { apply, defaultTokenTarget, type ApplyResult } from './engine.js';
+export { robotIntent, type BotKind } from './bot.js';
 export {
   buildView,
   reduceView,
