@@ -503,6 +503,27 @@ function clearRobotTimers(room: Room): void {
   clearAdvanceTimer(room);
 }
 
+/**
+ * The narration slot (B6 amendment, ADR-0011): one robot action per client-
+ * narration slot. The client story narrates each play in at most ~4.2s (a
+ * fly 1.4s + caption 2.0s, plus 0.4s stage overhead each —
+ * packages/client/src/scenes.ts STAGE_MS + PlayScenes.tsx) and a round/match
+ * banner in ~3.2s. The server cannot observe any client's scene queue (no
+ * feedback channel in the protocol), so it guarantees "the previous move's
+ * story has drained" by arming the next robot intent strictly after the
+ * longest scene. The queue then never exceeds one undrained scene — every
+ * robot draw/play/choice narrates one by one, robot and human identical, and
+ * the turn badge / "choosing…" hint stay visible for the whole wait. A
+ * future change to STAGE_MS must re-check these floors — the ui-smoke
+ * queue-depth guard is the tripwire.
+ */
+const NARRATION_SLOT_MS = 4800;
+const NARRATION_SLOT_JITTER_MS = 1700;
+
+/** One round-advance after the round-end banner (~3.2s) has drained. */
+const ADVANCE_SLOT_MS = 3500;
+const ADVANCE_SLOT_JITTER_MS = 1000;
+
 /** Re-evaluate which robot timer (if any) should be pending for this room. */
 function syncRobotTimers(ctx: ServerContext, room: Room): void {
   clearRobotTimers(room);
@@ -524,10 +545,10 @@ function syncRobotTimers(ctx: ServerContext, room: Room): void {
   // matchEnded / lobby / no robots: no timer (already cleared)
 }
 
-/** Per-room randomized delay (~0.6–1.2s, B6) — same unref'd setTimeout pattern as graceTimer. */
+/** Per-room randomized delay (ADR-0011: one narration slot) — same unref'd setTimeout pattern as graceTimer. */
 function scheduleRobotTurn(ctx: ServerContext, room: Room, robotId: string): void {
   clearRobotTimer(room);
-  const delay = 600 + Math.random() * 600;
+  const delay = NARRATION_SLOT_MS + Math.random() * NARRATION_SLOT_JITTER_MS;
   room.robotTimer = setTimeout(() => {
     room.robotTimer = null;
     if (!ctx.rooms.has(room.code) || room.state === null) return;
@@ -554,11 +575,11 @@ function scheduleRobotTurn(ctx: ServerContext, room: Room, robotId: string): voi
   room.robotTimer.unref();
 }
 
-/** At roundEnded, after a short beat, route nextRound on behalf of a robot seat. */
+/** At roundEnded, after the banner slot, route nextRound on behalf of a robot seat. */
 function scheduleRoundAdvance(ctx: ServerContext, room: Room): void {
   clearAdvanceTimer(room);
-  // "short beat" — ~0.7–1.1s, randomized like the robot turn delay.
-  const delay = 700 + Math.random() * 400;
+  // ADR-0011: one slot after the round-end banner (~3.2s) has drained.
+  const delay = ADVANCE_SLOT_MS + Math.random() * ADVANCE_SLOT_JITTER_MS;
   room.advanceTimer = setTimeout(() => {
     room.advanceTimer = null;
     if (!ctx.rooms.has(room.code) || room.state === null) return;

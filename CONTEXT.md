@@ -67,6 +67,14 @@ The engine state between the card's play and the resolution of its follow-up eff
 A display line derived from the event stream — who played what, who was eliminated, how the round ended — the deduction surface. Structured (a kind plus parameters) so each client renders it in its own language.
 _Avoid_: news, feed, message, update
 
+**Story**:
+A client's narration of the game — each event gets its turn as a scene (a card moment) while the public state updates underneath; draws are held until their scene plays so the board and the narration agree. One story per client, rebuilt from the log; the server never sees it.
+_Avoid_: animation, effects, timeline, cutscene
+
+**Catch-up**:
+The story's overload response: if events arrive faster than the narration can tell them one by one, the story abandons the backlog and follows the newest event until it clears — uniformly, whatever seat the events belong to. Deferred: pacing (ADR-0011) keeps the backlog at zero, so catch-up exists as the escape hatch for a future fast mode.
+_Avoid_: fast-forward, skip mode, collapse
+
 **Locale**:
 The language a client renders the game in. Every client picks its own (auto-detected, with a manual toggle), so a single room can mix languages.
 _Avoid_: language pack

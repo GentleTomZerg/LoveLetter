@@ -49,7 +49,7 @@ Primary design record. Source: grilling session (stateless `/grilling` primitive
 | B3 | How robots enter | **"Start with robots" lobby button** — fills every empty seat with a robot and deals; any seated human may press | no robot-count picker: robot count = seats humans didn't take; rooms always start full |
 | B4 | Difficulty | **Random legal play v1**, light heuristics as an immediate follow-up | reuses the ticket-04 sim picker |
 | B5 | Human takeover | **Lobby-window only — never mid-match** | rooms stay closed to joins, robot seats or not; ADR-0010 |
-| B6 | Turn pacing | **Human-paced** (~0.6–1.2s randomized) | so the solo log reads like a real game; per-room timer, configurable later |
+| B6 | Turn pacing | **One narration slot per action** (~4.8–6.5s, ADR-0011) | so every robot move's story drains before the next — the client queue never exceeds one scene, robot and human identical; fast mode is a deferred toggle |
 | B7 | Identity | **Always labeled a robot** — distinct name pool + robot marker, `robot` flag on PlayerView, locale entries (ADR-0004) | honesty with friends; matters once heuristics land |
 | B8 | Round continuity | **Robots auto-advance rounds** after a beat; rematch stays human-driven | resolves server/03: server-side idempotent `nextRound` — a stale human click is a silent no-op, never an error banner |
 | B9 | Room lifecycle | **Robots are seats like any other** — no socket, no grace/fold/gone, no chat; decay rules unchanged | a robot room dies when the last human socket leaves |

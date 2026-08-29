@@ -2189,7 +2189,9 @@ async function runRobots(base: string, debugPort: number): Promise<void> {
     const text = (await host.eval(`document.querySelector('.meta-round')?.textContent ?? ''`)) as string;
     return Number(/(\d+)/.exec(text)?.[1] ?? -1);
   };
-  const deadline = Date.now() + 150_000;
+  // Round 1 now runs at narration pace (~4.8–6.5s per robot turn, ADR-0011),
+  // so the advance leg needs a generous wall-clock bound.
+  const deadline = Date.now() + 300_000;
   for (let step = 0; Date.now() < deadline; step++) {
     if ((await roundNumber()) === 2) break;
     await assertNoErrors(host, guest);
@@ -2207,6 +2209,66 @@ async function runRobots(base: string, debugPort: number): Promise<void> {
   console.log(
     `  robots: lobby button, press seats ${ROBOT_NAMES.slice(0, 2).join(' + ')} beside a human, marker localized, auto-play + round advance`,
   );
+}
+
+/**
+ * ADR-0011's tripwire: with narration-slot pacing the client story queue
+ * never piles up under robot play — every robot move narrates one by one and
+ * the turn badge sits on the robot seat for the whole wait. A future change
+ * to STAGE_MS (or to the server slot constants) that breaks the floor would
+ * grow the queue without bound; this fails loudly instead. Motion stays ON
+ * (scenes must actually enqueue — with reduced motion the queue is always 0
+ * and the guard is vacuous). The human's own turns are driven; robots act
+ * on the server slot.
+ */
+async function runRobotNarrationGuard(base: string, debugPort: number): Promise<void> {
+  const [tab] = await openTabs(debugPort, 1);
+  await tab.setViewport(1280, 800);
+  await tab.navigate(base);
+  await waitFor(tab, `document.querySelector('.screen.home') !== null`, 10000, 'Home');
+  await setInput(tab, '.home input[placeholder="e.g. Alice"]', 'Alice');
+  await setSelect(tab, '.home select', '2');
+  await clickButton(tab, '.home', 'Create room');
+  await waitFor(tab, `document.querySelector('.screen.lobby') !== null`, 10000, 'Lobby (2p)');
+  await clickButton(tab, '.lobby', 'Start with robots');
+  await waitFor(tab, `document.querySelector('.screen.game') !== null`, 10000, 'Game after the press');
+
+  let maxQueue = 0;
+  let sawBusy = false;
+  let sawRobotTurnBadge = 0;
+  let robotPlays = 0;
+  const deadline = Date.now() + 150_000;
+  for (let step = 0; Date.now() < deadline; step++) {
+    const snap = (await tab.eval(`(() => {
+      const q = document.querySelectorAll('.scenes .scene').length;
+      const robotTurn = [...document.querySelectorAll('.tabletop .seat.turn')]
+        .some((s) => s.querySelector('.robot-badge') !== null);
+      const plays = [...document.querySelectorAll('.log li.log-play')]
+        .filter((li) => li.textContent.includes(${JSON.stringify(ROBOT_NAMES[0]!)}))
+        .length;
+      return { q, robotTurn, plays };
+    })()`)) as { q: number; robotTurn: boolean; plays: number };
+    maxQueue = Math.max(maxQueue, snap.q);
+    if (snap.q > 0) sawBusy = true;
+    if (snap.robotTurn) sawRobotTurnBadge += 1;
+    robotPlays = Math.max(robotPlays, snap.plays);
+    // The structural guarantee: the slot floor above the longest scene keeps
+    // the queue at ≤ 1 undrained scene; 3 gives slack for round-end batches
+    // (final play + banner) and fold boundaries.
+    assert.ok(snap.q <= 3, `story queue stayed bounded while robots played (saw ${snap.q} scenes: ${JSON.stringify(snap)})`);
+    await assertNoErrors(tab);
+    if (robotPlays >= 6 && sawBusy && sawRobotTurnBadge >= 2) break;
+    // Drive only the human's own turns; robots act on the server slot.
+    if (await playOneMove(tab, true)) continue;
+    await sleep(150);
+  }
+  assert.ok(robotPlays >= 6, `robot plays narrated one by one (${robotPlays} seen)`);
+  assert.ok(sawBusy, `scenes actually enqueued under motion on (max queue ${maxQueue})`);
+  assert.ok(
+    sawRobotTurnBadge >= 2,
+    `the turn badge was visible on a robot seat (${sawRobotTurnBadge} samples)`,
+  );
+  console.log(`  narration guard: queue ≤ ${maxQueue} under paced robots, robot turn badge caught ${sawRobotTurnBadge} samples`);
 }
 
 // ---------------------------------------------------------------------------
@@ -2262,6 +2324,8 @@ async function main(): Promise<void> {
     await runReloadResume(base, debugPort);
     console.log('[ui-smoke] robots: lobby button, marker + pool names, paced turns, round auto-advance (ticket 04)…');
     await runRobots(base, debugPort);
+    console.log('[ui-smoke] narration guard: queue stays bounded under paced robots (ADR-0011)…');
+    await runRobotNarrationGuard(base, debugPort);
 
     console.log(
       'UI SMOKE OK — narrow-phone layout, render claims, full 2p match (all 8 cards) + rematch, '
@@ -2271,7 +2335,8 @@ async function main(): Promise<void> {
       + '(ticket 25), hand/count sync around King trades (ticket 30), draw pop (ticket 28), chat close '
       + 'button (ticket 29), reload/resume with chat restored, fixed stage + overlays + portrait lock '
       + '(ticket 33), own-seat dock (ticket 35), robots (ticket 04: lobby button, marker + pool names in '
-      + 'both locales, paced robot turns, round auto-advance), no error banners anywhere',
+      + 'both locales, paced robot turns, round auto-advance), narration guard (ADR-0011: queue bounded '
+      + 'under paced robots, turn badge on robot seats), no error banners anywhere',
     );  } finally {
     if (chrome) {
       chrome.kill();
