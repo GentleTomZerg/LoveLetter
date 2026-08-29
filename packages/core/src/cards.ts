@@ -2,7 +2,8 @@
  * The 16-card deck and card metadata (rules spec §1).
  *
  * Deck composition is data, not hard-coded per card, so an extended deck is a
- * config change (DESIGN Q2).
+ * config change (DESIGN Q2). Robot names are data too (B7): the pool lives
+ * next to the deck so the engine seats robots without a server-side list.
  */
 
 import type { Card, CardName, Rank } from './types.js';
@@ -52,6 +53,17 @@ export function buildDeck(): Card[] {
 export function cardOf(rank: Rank): Card {
   return { rank, name: CARD_INFO[rank].name };
 }
+
+/**
+ * The fixed robot name pool (B7, ADR-0010): `addBots` seats robots named from
+ * here, in seat order, so a room's robot names are always distinct. Generic
+ * invented names only — never Love Letter character names (trademark-safe
+ * role-titles rule). A room seats at most three robots (capacity 4, one
+ * human), so the pool comfortably covers the largest table.
+ */
+export const ROBOT_NAMES: readonly string[] = [
+  'Ada', 'Bolt', 'Nova', 'Pixel', 'Echo', 'Gear', 'Jolt', 'Wisp',
+];
 
 /** Ranks involved in the Countess rule (§4.7): she must go when a royal joins her. */
 const COUNTESS_RANK: Rank = 7;

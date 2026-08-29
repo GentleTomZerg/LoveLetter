@@ -46,8 +46,8 @@ const baseView = (): ViewState => ({
   tokenTarget: 7,
   roundNumber: 1,
   players: [
-    { id: 'A', name: 'Alice', tokens: 0, out: false, protected: false, discardPile: [], handCount: 2 },
-    { id: 'B', name: 'Bob', tokens: 0, out: false, protected: false, discardPile: [], handCount: 1 },
+    { id: 'A', name: 'Alice', robot: false, tokens: 0, out: false, protected: false, discardPile: [], handCount: 2 },
+    { id: 'B', name: 'Bob', robot: false, tokens: 0, out: false, protected: false, discardPile: [], handCount: 1 },
   ],
   currentTurn: 'A',
   pendingChoice: null,
@@ -239,8 +239,8 @@ describe('lagViewOf (ticket 38) — the lagged display view', () => {
         { rank: 2, name: 'Priest' },
       ],
       players: [
-        { id: 'A', name: 'Alice', tokens: 0, out: false, protected: false, discardPile: [], handCount: 3 },
-        { id: 'B', name: 'Bob', tokens: 0, out: false, protected: false, discardPile: [], handCount: 2 },
+        { id: 'A', name: 'Alice', robot: false, tokens: 0, out: false, protected: false, discardPile: [], handCount: 3 },
+        { id: 'B', name: 'Bob', robot: false, tokens: 0, out: false, protected: false, discardPile: [], handCount: 2 },
       ],
     });
     const held: DrawRecord[] = [

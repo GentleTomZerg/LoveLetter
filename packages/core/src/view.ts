@@ -11,6 +11,9 @@ import type { Card, Event, GameState, PendingChoice, Phase } from './types.js';
 export interface PlayerView {
   id: string;
   name: string;
+  /** Identity metadata — the client's robot marker source (B7). Never part of
+   *  play resolution: the rules read every seat identically. */
+  robot: boolean;
   tokens: number;
   out: boolean;
   protected: boolean;
@@ -69,6 +72,7 @@ export function buildView(state: GameState, selfId: string): ViewState {
     players: state.players.map((p) => ({
       id: p.id,
       name: p.name,
+      robot: p.robot,
       tokens: p.tokens,
       out: p.out,
       protected: p.protected,
@@ -122,6 +126,7 @@ export function reduceView(view: ViewState | null, event: Event, selfId: string)
       v.players.push({
         id: event.player.id,
         name: event.player.name,
+        robot: event.player.robot,
         tokens: 0,
         out: false,
         protected: false,

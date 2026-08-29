@@ -31,6 +31,10 @@ export interface PlayerState {
   /** Stable id, assigned by the server (never shown as identity). */
   id: string;
   name: string;
+  /** Identity metadata: a Robot seat plays via server-minted intents, never a
+   *  socket (ADR-0010). Play resolution never branches on it — the rules see
+   *  every seat the same (ADR-0009 standing contract). */
+  robot: boolean;
   /** Cards currently held (secret). 0, 1 or 2 during a round. */
   hand: Card[];
   /** Discarded cards, face-up in play order — public. */
@@ -105,12 +109,21 @@ export interface GameState {
  * the create/join packets; the server stamps playerId from the socket — the
  * client is never trusted to name itself. `fold` is a system-level intent the
  * server issues on behalf of a dropped socket whose grace window expired
- * (ticket 05) — same validation, different sender. `leave` is the player's
- * deliberate exit (issue 11): the seat is removed for good, unlike a fold.
+ * (ticket 05) — same validation, different sender. `addBots` is likewise
+ * server-only, stamped like `fold`: the server names the seated human, and the
+ * client is never trusted to name itself or its kind (B3). `leave` is the
+ * player's deliberate exit (issue 11): the seat is removed for good, unlike a
+ * fold.
  */
 export type Intent =
   | { type: 'createRoom'; roomCode: string; capacity: 2 | 3 | 4; playerId: string; playerName: string; tokenTarget?: number }
   | { type: 'joinRoom'; playerId: string; playerName: string }
+  /** Lobby action (B3): seat a Robot per empty seat, filling the table; the
+   *  existing full-check auto-start deals the round. Idempotent: a full lobby
+   *  is an ok no-op, so the action never errors while it is showing; a press
+   *  that lands after start is swallowed by the server (ticket 03), never a
+   *  banner. */
+  | { type: 'addBots'; playerId: string }
   | { type: 'playCard'; playerId: string; which: 0 | 1 }
   | { type: 'choice'; playerId: string; choice: Choice }
   | { type: 'nextRound'; playerId: string }
@@ -134,7 +147,7 @@ export type Intent =
  */
 export type Event =
   | { type: 'roomCreated'; roomCode: string; capacity: number }
-  | { type: 'playerJoined'; player: { id: string; name: string } }
+  | { type: 'playerJoined'; player: { id: string; name: string; robot: boolean } }
   | { type: 'rematchStarted' }
   | { type: 'roundStarted'; roundNumber: number; firstPlayerId: string; deckCount: number; faceUpRemoved: Card[] }
   | { type: 'cardDealt'; playerId: string; card: Card | null } // card visible only to the named player

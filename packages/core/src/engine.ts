@@ -13,7 +13,7 @@
  * keep their previous reference untouched.
  */
 
-import { buildDeck, forcedDiscard } from './cards.js';
+import { buildDeck, forcedDiscard, ROBOT_NAMES } from './cards.js';
 import { shuffle } from './random.js';
 import type {
   Card,
@@ -68,6 +68,7 @@ export function apply(
   if (s === null) return err('room_missing'); // only createRoom starts from null
   switch (intent.type) {
     case 'joinRoom': return joinRoom(s, intent, rng);
+    case 'addBots': return addBots(s, intent, rng);
     case 'playCard': return playCard(s, intent);
     case 'choice': return makeChoice(s, intent);
     case 'nextRound': return nextRound(s, intent, rng);
@@ -118,7 +119,7 @@ function createRoom(
   };
   return ok(state, [
     { type: 'roomCreated', roomCode: state.roomCode, capacity: state.capacity },
-    { type: 'playerJoined', player: { id: player.id, name: player.name } },
+    playerJoinedEvent(player),
   ]);
 }
 
@@ -133,11 +134,45 @@ function joinRoom(
 
   const player = makePlayer(intent.playerId, intent.playerName);
   s.players.push(player);
-  const events: Event[] = [
-    { type: 'playerJoined', player: { id: player.id, name: player.name } },
-  ];
+  const events: Event[] = [playerJoinedEvent(player)];
 
   // Auto-start when the room is full (DESIGN Q18).
+  if (s.players.length === s.capacity) startRound(s, events, rng);
+
+  return ok(s, events);
+}
+
+/**
+ * The server-only "Start with robots" action (B3, ticket 01): seat a Robot in
+ * every empty seat, named from the fixed pool in seat order. The room always
+ * fills to capacity, so the same full-check auto-start as `joinRoom` deals the
+ * round — no new start logic. Lobby-only, like `joinRoom`: a press that lands
+ * after the room auto-started is rejected here; the server swallows that stale
+ * press before it reaches the client as an error (ticket 03, exactly like
+ * `nextRound`). Idempotent: a full lobby is an ok no-op, so the action never
+ * errors while the button is actually showing.
+ */
+function addBots(s: GameState, intent: Extract<Intent, { type: 'addBots' }>, rng: () => number): ApplyResult {
+  if (s.phase !== 'lobby') return err('room_already_started');
+  if (!s.players.some((p) => p.id === intent.playerId)) return err('player_not_in_room');
+  const emptySeats = s.capacity - s.players.length;
+  if (emptySeats === 0) return ok(s, []);
+
+  // Robot ids are minted from the running count (seats are never reordered
+  // and robots never leave, so they stay unique and stable), and names come
+  // from the pool starting after any already-seated robots — distinct within
+  // the room, so no two seats share a name. The pool (8 names) always covers
+  // the largest table (at most 3 robots), so the indexed name always exists.
+  const robotsSeated = s.players.filter((p) => p.robot).length;
+  const events: Event[] = [];
+  for (let i = 0; i < emptySeats; i++) {
+    const player = makePlayer(`robot-${robotsSeated + i}`, ROBOT_NAMES[robotsSeated + i]!);
+    player.robot = true;
+    s.players.push(player);
+    events.push(playerJoinedEvent(player));
+  }
+
+  // The table is full by construction — the full-check auto-start deals.
   if (s.players.length === s.capacity) startRound(s, events, rng);
 
   return ok(s, events);
@@ -721,7 +756,12 @@ function nextInRound(s: GameState, fromId: string): string {
 }
 
 function makePlayer(id: string, name: string): PlayerState {
-  return { id, name: name.trim(), hand: [], discardPile: [], out: false, protected: false, tokens: 0 };
+  return { id, name: name.trim(), robot: false, hand: [], discardPile: [], out: false, protected: false, tokens: 0 };
+}
+
+/** The event recording a seat being filled — the robot flag reflects the seat's identity (B3). */
+function playerJoinedEvent(player: PlayerState): Event {
+  return { type: 'playerJoined', player: { id: player.id, name: player.name, robot: player.robot } };
 }
 
 function validName(name: string): boolean {

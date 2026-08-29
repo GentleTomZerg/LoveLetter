@@ -19,7 +19,7 @@ export function seededRng(seed: number): () => number {
 
 /** A player with sensible defaults; `id` doubles as the default name. */
 export function p(id: string, opts: Partial<PlayerState> = {}): PlayerState {
-  return { id, name: id, hand: [], discardPile: [], out: false, protected: false, tokens: 0, ...opts };
+  return { id, name: id, robot: false, hand: [], discardPile: [], out: false, protected: false, tokens: 0, ...opts };
 }
 
 /** A card of the given rank. */
