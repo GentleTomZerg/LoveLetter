@@ -1,6 +1,6 @@
 # Love Letter — Effort map
 
-**Status:** active — 37 of 41 tickets resolved; 4 open (server/02, server/03, story/09, story/10)
+**Status:** active — 37 of 45 tickets resolved; 8 open (server/02, server/03, story/09, story/10, bots/01–04)
 
 **Type:** map
 
@@ -17,7 +17,9 @@ are the detail.
 ## Notes
 
 - **Domain vocabulary** and standing contracts live in CONTEXT.md and the
-  ADRs (0001–0008) — read them before touching any feature.
+  ADRs (0001–0010) — read them before touching any feature.
+- **Bots (2026-08-29)**: decision set B1–B10 in DESIGN.md, ADR-0009/0010, feature
+  `love-letter-bots`. server/03's next-round race resolves inside bots/03.
 - The engine is the single source of truth: `apply(state, intent) →
   {state, events[]}`; clients fold the event log through `reduceView`, so
   replay, reconnect, privacy, and the story all derive from one source.
@@ -44,6 +46,7 @@ are the detail.
 | love-letter-tabletop | spec.md | 5 | done |
 | love-letter-entry | spec.md | 2 | done |
 | love-letter-visual-redesign | spec.md | — | ready-for-agent (fresh) |
+| love-letter-bots | spec.md | 4 | ready-for-agent (fresh) |
 
 ## Frontier
 
@@ -54,8 +57,15 @@ declared in the file):
 2. **love-letter-story/09 — round-end-waits-for-story** (ready-for-agent)
 3. **love-letter-story/10 — draw-appearance-sync** (ready-for-agent; shares
    09's `useStory` seam shape, independent of it)
-4. **love-letter-server/03 — next-round-race** (needs-triage: client
-   disable-on-click vs server idempotent `nextRound` — decide, then build)
+4. **love-letter-server/03 — next-round-race** (decided 2026-08-29 with the
+   bots grilling: server-side idempotent `nextRound`; lands with bots/03 —
+   leave this ticket open until then)
+5. **love-letter-bots/01 — core-robot-seats-and-addbots** (ready-for-agent)
+6. **love-letter-bots/02 — core-robotintent-driver** (ready-for-agent)
+7. **love-letter-bots/03 — server-robot-plumbing-and-timing** (blocked by
+   bots/01 + bots/02; includes the server/03 `nextRound` idempotence)
+8. **love-letter-bots/04 — client-lobby-button-and-robot-badge** (blocked by
+   bots/01 + bots/03)
 
 ## Ticket map (original love-letter numbering → current home)
 

@@ -36,6 +36,7 @@ import { WebSocket, WebSocketServer } from 'ws';
 import {
   apply,
   buildView,
+  robotIntent,
   type ApplyResult,
   type ChatMessage,
   type ClientPacket,
@@ -68,6 +69,10 @@ export interface Room {
   graceTimer: NodeJS.Timeout | null;
   /** Pending room cleanup once the last socket left. */
   expiryTimer: NodeJS.Timeout | null;
+  /** Pending robot turn (playCard or choice), if any. */
+  robotTimer: NodeJS.Timeout | null;
+  /** Pending round auto-advance on behalf of a robot, if any. */
+  advanceTimer: NodeJS.Timeout | null;
 }
 
 interface Connection {
@@ -173,6 +178,8 @@ export async function createApp(options: AppOptions = {}): Promise<AppHandle> {
       for (const room of ctx.rooms.values()) {
         if (room.graceTimer !== null) clearTimeout(room.graceTimer);
         if (room.expiryTimer !== null) clearTimeout(room.expiryTimer);
+        if (room.robotTimer !== null) clearTimeout(room.robotTimer);
+        if (room.advanceTimer !== null) clearTimeout(room.advanceTimer);
         for (const ws of room.sockets.values()) ws.close();
       }
       ctx.rooms.clear();
@@ -194,6 +201,7 @@ function handlePacket(ctx: ServerContext, conn: Connection, packet: ClientPacket
     case 'createRoom': return handleCreateRoom(ctx, conn, packet, socket);
     case 'joinRoom': return handleJoinRoom(ctx, conn, packet, socket);
     case 'roomList': return handleRoomList(ctx, conn, packet, socket);
+    case 'startWithRobots': return handleStartWithRobots(ctx, conn, socket);
     case 'playCard':
     case 'choice':
     case 'nextRound':
@@ -235,6 +243,8 @@ function handleCreateRoom(
     gone: new Map(),
     graceTimer: null,
     expiryTimer: null,
+    robotTimer: null,
+    advanceTimer: null,
   };
   ctx.rooms.set(code, room);
   ctx.playerRooms.set(playerId, code);
@@ -288,7 +298,38 @@ function handleGameIntent(ctx: ServerContext, conn: Connection, packet: ClientPa
   if (intent === null) return sendError(socket, 'invalid_packet');
 
   const result = applyIntentAndBroadcast(ctx, room, intent);
-  if (!result.ok) sendError(socket, result.error);
+  if (!result.ok) {
+    // server/03: nextRound is server-side idempotent — a stale human click
+    // racing a robot's auto-advance is a silent no-op, never an error banner.
+    if (packet.type === 'nextRound' && result.error === 'no_round_to_start') return;
+    sendError(socket, result.error);
+  }
+}
+
+/**
+ * Lobby action (B3, ticket 03): "Start with robots" — any seated human may
+ * send it while the room is in the lobby; the server stamps and applies the
+ * engine's `addBots` intent; the existing full-check auto-start deals the
+ * round. A stale press after start is dropped silently (no error banner).
+ * Seats it sends for: every empty seat.
+ */
+function handleStartWithRobots(ctx: ServerContext, conn: Connection, socket: WebSocket): void {
+  if (conn.room === null || conn.playerId === null) return sendError(socket, 'not_in_room');
+  const room = conn.room;
+  if (room.state === null || room.state.phase !== 'lobby') return; // stale press — silent
+  if (!room.state.players.some((p) => p.id === conn.playerId)) return; // not seated — silent
+  const result = applyIntentAndBroadcast(ctx, room, { type: 'addBots', playerId: conn.playerId! });
+  if (!result.ok) {
+    // The engine rejects only when already started (room_already_started) or
+    // actor not in room — both are stale presses after the lobby left; swallow.
+    if (result.error === 'room_already_started') return;
+    sendError(socket, result.error);
+    return;
+  }
+  // The room filled to capacity and auto-started: it left the directory.
+  // An idempotent no-op (already full) keeps it in the directory, so push
+  // only when secrets changed.
+  if (result.events.length > 0) pushDirectory(ctx);
 }
 
 /**
@@ -297,6 +338,7 @@ function handleGameIntent(ctx: ServerContext, conn: Connection, packet: ClientPa
  * 11 no-show sweep: seats whose owners are still gone past their grace
  * window are vacated (or, at two seats, the room is closed). Then the fold
  * timer is re-aimed at the next turn owner, who may be gone too.
+ * Robot turns and round auto-advance are also (re)scheduled here (ticket 03).
  */
 function applyIntentAndBroadcast(ctx: ServerContext, room: Room, intent: Intent): ApplyResult {
   const result = apply(room.state, intent);
@@ -306,6 +348,11 @@ function applyIntentAndBroadcast(ctx: ServerContext, room: Room, intent: Intent)
   broadcast(room, result.events);
   if (result.events.some((e) => e.type === 'roundEnded')) vacateNoShows(ctx, room);
   scheduleGraceCheck(ctx, room);
+  // Robot plumbing (B6/B8): schedule a robot turn or a round auto-advance.
+  // A room closed by vacateNoShows has no state to schedule against.
+  if (ctx.rooms.has(room.code)) {
+    syncRobotTimers(ctx, room);
+  }
   return result;
 }
 
@@ -400,6 +447,7 @@ function handleResume(ctx: ServerContext, conn: Connection, packet: Extract<Clie
   }
   sendJson(socket, { type: 'chatLog', messages: room.chat });
   scheduleGraceCheck(ctx, room);
+  syncRobotTimers(ctx, room);
 }
 
 function handleChat(conn: Connection, packet: Extract<ClientPacket, { type: 'chat' }>, socket: WebSocket): void {
@@ -430,6 +478,97 @@ function toIntent(packet: ClientPacket, playerId: string): Intent | null {
     case 'rematch': return { type: 'rematch', playerId };
     default: return null;
   }
+}
+
+// ---------------------------------------------------------------------------
+// Robot plumbing (ticket 03, B6/B8)
+// ---------------------------------------------------------------------------
+
+function clearRobotTimer(room: Room): void {
+  if (room.robotTimer !== null) {
+    clearTimeout(room.robotTimer);
+    room.robotTimer = null;
+  }
+}
+
+function clearAdvanceTimer(room: Room): void {
+  if (room.advanceTimer !== null) {
+    clearTimeout(room.advanceTimer);
+    room.advanceTimer = null;
+  }
+}
+
+function clearRobotTimers(room: Room): void {
+  clearRobotTimer(room);
+  clearAdvanceTimer(room);
+}
+
+/** Re-evaluate which robot timer (if any) should be pending for this room. */
+function syncRobotTimers(ctx: ServerContext, room: Room): void {
+  clearRobotTimers(room);
+  if (room.state === null) return;
+  if (room.state.phase === 'round') {
+    const s = room.state;
+    let robotId: string | null = null;
+    if (s.pendingChoice !== null) {
+      const p = s.players.find((x) => x.id === s.pendingChoice!.playerId);
+      if (p?.robot) robotId = p.id;
+    } else if (s.currentTurn !== null) {
+      const p = s.players.find((x) => x.id === s.currentTurn);
+      if (p?.robot && !p.out) robotId = p.id;
+    }
+    if (robotId !== null) scheduleRobotTurn(ctx, room, robotId);
+  } else if (room.state.phase === 'roundEnded') {
+    if (room.state.players.some((p) => p.robot)) scheduleRoundAdvance(ctx, room);
+  }
+  // matchEnded / lobby / no robots: no timer (already cleared)
+}
+
+/** Per-room randomized delay (~0.6–1.2s, B6) — same unref'd setTimeout pattern as graceTimer. */
+function scheduleRobotTurn(ctx: ServerContext, room: Room, robotId: string): void {
+  clearRobotTimer(room);
+  const delay = 600 + Math.random() * 600;
+  room.robotTimer = setTimeout(() => {
+    room.robotTimer = null;
+    if (!ctx.rooms.has(room.code) || room.state === null) return;
+    // Re-derive the acting robot from current state — the scheduled id may be
+    // stale if the turn moved before the timer fired (human acted).
+    const s = room.state;
+    let expectedId: string | null = null;
+    if (s.phase !== 'round') return;
+    if (s.pendingChoice !== null) {
+      const p = s.players.find((x) => x.id === s.pendingChoice!.playerId);
+      if (p?.robot) expectedId = p.id;
+    } else if (s.currentTurn !== null) {
+      const p = s.players.find((x) => x.id === s.currentTurn);
+      if (p?.robot && !p.out) expectedId = p.id;
+    }
+    if (expectedId === null) return;
+    try {
+      const intent = robotIntent(s, expectedId);
+      applyIntentAndBroadcast(ctx, room, intent);
+    } catch (e) {
+      console.error(`robotIntent failed for ${expectedId}:`, e);
+    }
+  }, delay);
+  room.robotTimer.unref();
+}
+
+/** At roundEnded, after a short beat, route nextRound on behalf of a robot seat. */
+function scheduleRoundAdvance(ctx: ServerContext, room: Room): void {
+  clearAdvanceTimer(room);
+  // "short beat" — ~0.7–1.1s, randomized like the robot turn delay.
+  const delay = 700 + Math.random() * 400;
+  room.advanceTimer = setTimeout(() => {
+    room.advanceTimer = null;
+    if (!ctx.rooms.has(room.code) || room.state === null) return;
+    if (room.state.phase !== 'roundEnded') return;
+    const robot = room.state.players.find((p) => p.robot);
+    if (!robot) return;
+    // Route through the normal path — broadcast, grace, and next robot scheduling.
+    applyIntentAndBroadcast(ctx, room, { type: 'nextRound', playerId: robot.id });
+  }, delay);
+  room.advanceTimer.unref();
 }
 
 // ---------------------------------------------------------------------------
@@ -561,6 +700,8 @@ function deleteRoom(ctx: ServerContext, code: string): void {
   if (!room) return;
   if (room.graceTimer !== null) clearTimeout(room.graceTimer);
   if (room.expiryTimer !== null) clearTimeout(room.expiryTimer);
+  if (room.robotTimer !== null) clearTimeout(room.robotTimer);
+  if (room.advanceTimer !== null) clearTimeout(room.advanceTimer);
   for (const ws of room.sockets.values()) ws.close(); // tell the remaining clients
   if (room.state !== null) {
     for (const p of room.state.players) ctx.playerRooms.delete(p.id);

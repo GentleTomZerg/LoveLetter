@@ -46,6 +46,7 @@ export type ClientPacket =
    *  client applied, −1 if none). The client never names itself on a fresh
    *  create/join — only on resume. */
   | { type: 'resume'; playerId: string; lastEventId: number }
+  | { type: 'startWithRobots' }
   | { type: 'chat'; text: string }
   /** Ask for the room directory (ticket 40) — answered with a `roomList`
    *  snapshot; the server also pushes fresh snapshots to browsing sockets. */

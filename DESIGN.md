@@ -1,6 +1,6 @@
 # Love Letter Online — Design
 
-Primary design record. Source: grilling session (stateless `/grilling` primitive, handoff `love-letter-handoff.md` — every decision Q1–Q23 was settled and approved; nothing left open). Rules details live in `docs/love-letter-rules-spec.md` (authoritative, cited); art licensing in `docs/love-letter-art-research.md`.
+Primary design record. Source: grilling session (stateless `/grilling` primitive, handoff `love-letter-handoff.md` — every decision Q1–Q23 was settled and approved; nothing left open). Amended 2026-08-29: Q4 (bots) revisited in a `/grill-with-docs` session — decisions B1–B10 below, recorded as ADR-0009/0010; implementation spec and tickets under `.scratch/love-letter-bots/`. Rules details live in `docs/love-letter-rules-spec.md` (authoritative, cited); art licensing in `docs/love-letter-art-research.md`.
 
 ## The project
 
@@ -18,7 +18,7 @@ Primary design record. Source: grilling session (stateless `/grilling` primitive
 | Q1 | Purpose | Learn TS **and** playable with friends | Clean code + it must actually work |
 | Q2 | Ruleset | Original 16-card, 2–4 players | Engine ruleset-agnostic enough that an extended deck is a config change |
 | Q3 | Client | Web browser | — |
-| Q4 | Bots | **Later** (not v1) | After engine stabilizes |
+| Q4 | Bots | **Now — decision set B1–B10 below** | Q4 revised 2026-08-29; original: later, not v1 |
 | Q5 | Deployment | Local-first, deploy-ready | Single Node process, state in memory |
 | Q6 | Client stack | **React + Vite** | Server owns all state → client stays thin |
 | Q7 | Networking | **Raw WebSocket** (`ws` server-side, native browser `WebSocket`) | Turn-based → tiny message volume; learn the real protocol |
@@ -38,6 +38,24 @@ Primary design record. Source: grilling session (stateless `/grilling` primitive
 | Q21 | Card art | **User-provided PNGs** (rank-keyed in `client/public/cards`) | Replaces the game-icons plan; source/license TBD |
 | Q22 | Room discoverability | **Open rooms are discoverable** | Home lists every open room (lobby, free seat) live over the WS; codes stay the join handle — ADR-0008 |
 | Q23 | Entry + waiting-room UX | **Two-card Home, shareable Lobby** | Home: Start/Join cards + one shared persisted name; Lobby: card-back seats, copy-code + invite link; hostless stays |
+
+
+## Bots — revisits Q4 (2026-08-29)
+
+| # | Decision | Choice | Note |
+|---|---|---|---|
+| B1 | Why robots | **Solo practice + friend-filling**; live QA/demo are free side-effects | the engine is stable now, so Q4's "later" arrived |
+| B2 | Where robot turns come from | **Headless driver in `core`** — `robotIntent(state, kind)` (pure state→intent), applied by the server like any intent; server owns timing | ADR-0009; not a protocol client, not engine-embedded |
+| B3 | How robots enter | **"Start with robots" lobby button** — fills every empty seat with a robot and deals; any seated human may press | no robot-count picker: robot count = seats humans didn't take; rooms always start full |
+| B4 | Difficulty | **Random legal play v1**, light heuristics as an immediate follow-up | reuses the ticket-04 sim picker |
+| B5 | Human takeover | **Lobby-window only — never mid-match** | rooms stay closed to joins, robot seats or not; ADR-0010 |
+| B6 | Turn pacing | **Human-paced** (~0.6–1.2s randomized) | so the solo log reads like a real game; per-room timer, configurable later |
+| B7 | Identity | **Always labeled a robot** — distinct name pool + robot marker, `robot` flag on PlayerView, locale entries (ADR-0004) | honesty with friends; matters once heuristics land |
+| B8 | Round continuity | **Robots auto-advance rounds** after a beat; rematch stays human-driven | resolves server/03: server-side idempotent `nextRound` — a stale human click is a silent no-op, never an error banner |
+| B9 | Room lifecycle | **Robots are seats like any other** — no socket, no grace/fold/gone, no chat; decay rules unchanged | a robot room dies when the last human socket leaves |
+| B10 | Directory | **Unchanged** — open robot rooms list and wait; full started rooms never list | "Start with robots" rooms fill instantly, so they never list |
+
+Prose: robot RNG is per-room and unseeded in production (matches feel varied), seeded in tests (ticket-04 sim unchanged); the driver lives in `core/src/bot.ts`, with the sim's random picker folded under/alongside it.
 
 ## Stack
 
@@ -138,6 +156,7 @@ Recorded as ADR-0001 (`docs/adr/0001-four-rules-rulings.md`). Ruling 1 makes a s
 4. `client`: three screens, event rendering, chat
 5. End-to-end playtest (two browser tabs), fix, polish
 6. Art integration (game-icons)
-7. Later milestones (not v1): bots, deploy decision
+7. **Bots** — decision set B1–B10 above; spec and tickets under `.scratch/love-letter-bots/`
+8. Later milestones (not v1): deploy decision
 
 Tickets live under `.scratch/love-letter/issues/` (see `docs/agents/issue-tracker.md`).

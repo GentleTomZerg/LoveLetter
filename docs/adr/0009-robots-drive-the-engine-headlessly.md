@@ -1,0 +1,5 @@
+# Robots drive the engine headlessly
+
+A Robot (B2) is a seat that plays for itself: its next intent comes from `robotIntent(state, kind)` — a pure state→intent function in `core` — applied by the server exactly like any human intent. Bots are not synthetic WebSocket clients speaking the protocol, and they are not embedded in the engine as an auto-player mode.
+
+The reasons: the WS layer stays an honest human channel (a robot is a seat, not a fake person); the driver shares the ticket-04 random-play sim's picker and stays deterministically testable headlessly; and robots add zero protocol surface. A protocol-speaking robot was considered — it would exercise privacy filtering and snapshots — but it couples robots to a live socket layer and fakes exactly the seam we want to stay honest; it survives only as a possible future e2e *test harness*, a separate concern from the feature.
