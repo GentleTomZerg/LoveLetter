@@ -489,6 +489,9 @@ function SeatTile({
         <span className="name" title={p.name}>
           {p.name}
         </span>
+        {/* B7 (ticket 04): a robot seat is always labeled — the marker rides
+            alongside the seat's pool name (names are data, never translated). */}
+        {p.robot && <span className="badge robot-badge">{t('table.robot')}</span>}
         <span className="tokens" title={t('table.tokensTitle')}>
           <TokenHearts tokens={p.tokens} target={view.tokenTarget} />
         </span>

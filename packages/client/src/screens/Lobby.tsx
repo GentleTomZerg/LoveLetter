@@ -38,15 +38,22 @@ export function Lobby({
   selfId,
   away,
   onLeave,
+  onStartWithRobots,
 }: {
   view: ViewState;
   selfId: string;
   away: string[];
   onLeave: () => void;
+  onStartWithRobots: () => void;
 }) {
   const { t } = useLocale();
   const { theme } = useTheme();
   const seats = Array.from({ length: view.capacity }, (_, i) => view.players[i]);
+  // B3 (ticket 04): the "Start with robots" action exists only while an
+  // empty seat remains — the lobby screen itself only renders in the lobby
+  // phase, so "started" is the same case as "full" (a full lobby is a
+  // transient frame between the last join event and roundStarted).
+  const hasEmptySeat = view.players.length < view.capacity;
 
   // Which share button just copied — its label flips to "Copied!" for 2s.
   const [copied, setCopied] = useState<'code' | 'invite' | null>(null);
@@ -111,10 +118,16 @@ export function Lobby({
       </ul>
 
       <p className="status">
-        {view.players.length < view.capacity
+        {hasEmptySeat
           ? t('lobby.statusWaiting', { seated: view.players.length, capacity: view.capacity })
           : t('lobby.statusStarting', { seated: view.players.length, capacity: view.capacity })}
       </p>
+
+      {hasEmptySeat && (
+        <button className="btn-primary start-robots" onClick={onStartWithRobots}>
+          {t('lobby.startRobots')}
+        </button>
+      )}
 
       <button className="leave-button" onClick={leave}>
         {t('lobby.leaveGame')}

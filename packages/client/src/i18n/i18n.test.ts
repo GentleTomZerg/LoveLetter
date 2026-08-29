@@ -54,6 +54,9 @@ describe('zh-Hans content (ticket 17)', () => {
     expect(t('zh', 'game.turnBanner')).toBe('轮到你了——打出一张牌。');
     expect(t('zh', 'chat.send')).toBe('发送');
     expect(t('zh', 'common.you')).toBe('你');
+    // Robots (ticket 04, B3/B7): the lobby action and the seat marker.
+    expect(t('zh', 'lobby.startRobots')).toBe('与机器人开局');
+    expect(t('zh', 'table.robot')).toBe('机器人');
   });
 
   it('renders the rules manual in zh (ticket 34)', () => {

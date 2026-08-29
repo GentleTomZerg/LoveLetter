@@ -50,6 +50,7 @@ export const en = {
   'lobby.statusWaiting': '{seated}/{capacity} players seated — waiting for the rest…',
   'lobby.statusStarting': '{seated}/{capacity} players seated — starting!',
   'lobby.leaveGame': 'Leave game',
+  'lobby.startRobots': 'Start with robots',
   'lobby.copyCode': 'Copy code',
   'lobby.copyInvite': 'Copy invite link',
   'lobby.copied': 'Copied!',
@@ -101,6 +102,7 @@ export const en = {
 
   // --- Table panel ---
   'table.title': 'Table',
+  'table.robot': 'robot',
   'table.youSuffix': ' (you)',
   'table.tokensTitle': 'hearts (tokens) won',
   'table.turn': 'turn',
@@ -292,6 +294,7 @@ export const zh: Record<MessageKey, string> = {
   'lobby.statusWaiting': '已就座 {seated}/{capacity} 人——等待其余玩家…',
   'lobby.statusStarting': '已就座 {seated}/{capacity} 人——开始！',
   'lobby.leaveGame': '离开游戏',
+  'lobby.startRobots': '与机器人开局',
   'lobby.copyCode': '复制代码',
   'lobby.copyInvite': '复制邀请链接',
   'lobby.copied': '已复制！',
@@ -337,6 +340,7 @@ export const zh: Record<MessageKey, string> = {
 
   // --- Table panel ---
   'table.title': '牌桌',
+  'table.robot': '机器人',
   'table.youSuffix': '（你）',
   'table.tokensTitle': '赢得的徽记（爱心）',
   'table.turn': '回合',

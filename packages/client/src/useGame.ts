@@ -249,6 +249,12 @@ export function useGame() {
     send({ type: 'choice', choice });
   }, [send]);
   const sendNextRound = useCallback(() => send({ type: 'nextRound' }), [send]);
+  /** Lobby action (B3, ticket 04): fill every empty seat with a robot and deal.
+   *  Fire-and-forget — the server enforces the lobby guard, and a stale press
+   *  after start is dropped silently (no error banner). */
+  const sendStartWithRobots = useCallback(() => {
+    send({ type: 'startWithRobots' });
+  }, [send]);
   const sendRematch = useCallback(() => send({ type: 'rematch' }), [send]);
   const sendChat = useCallback((text: string) => {
     send({ type: 'chat', text });
@@ -282,6 +288,7 @@ export function useGame() {
     sendPlayCard,
     sendChoice,
     sendNextRound,
+    sendStartWithRobots,
     sendRematch,
     sendChat,
     sendRoomList,

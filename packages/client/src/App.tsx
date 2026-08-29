@@ -57,7 +57,13 @@ export function App() {
         </div>
       )}
       {game.view.phase === 'lobby' ? (
-        <Lobby view={game.view} selfId={game.selfId!} away={game.away} onLeave={game.sendLeave} />
+        <Lobby
+          view={game.view}
+          selfId={game.selfId!}
+          away={game.away}
+          onLeave={game.sendLeave}
+          onStartWithRobots={game.sendStartWithRobots}
+        />
       ) : (
         <Game view={game.view} selfId={game.selfId!} game={game} />
       )}

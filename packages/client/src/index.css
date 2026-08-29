@@ -767,6 +767,16 @@ button:disabled {
   font-weight: 700;
 }
 
+/* A robot seat's always-on marker (B7, ticket 04): the gold accent reads
+   as mechanical next to the seat's pool name; the label itself is
+   localized (ADR-0004), the name underneath never is. */
+.robot-badge {
+  background: var(--gold-soft);
+  border-color: transparent;
+  color: var(--gold);
+  white-space: nowrap;
+}
+
 /* --- Cards on the table per seat: face-up discards + hand count --- */
 
 /* The cards row (pile + hand info) sits side by side so the tile stays

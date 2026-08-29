@@ -64,6 +64,7 @@ import { mkdir, mkdtemp, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createApp } from '../src/app.js';
+import { ROBOT_NAMES } from '@love-letter/core';
 import { click, clickButton, launchChrome, openTabs, setInput, setSelect, sleep, waitFor, type CdpSession } from './cdp.js';
 
 const SHOT_DIR = join(tmpdir(), 'loveletter-ui-smoke');
@@ -1009,20 +1010,25 @@ async function runChatPill(base: string, debugPort: number): Promise<void> {
   await click(tabB, '.chat-modal'); // outside click closes
   await waitFor(tabB, `document.querySelector('.chat-dialog') === null`, 5000, 'dialog closes on outside click');
 
-  // Phone viewport: the dialog fills the viewport (near-fullscreen, Q14).
+  // Phone viewport: the chat is a bottom sheet (not a fullscreen takeover —
+  // the bottom-sheet redesign intentionally superseded ticket 29's
+  // near-fullscreen dialog to keep the game visible behind a lighter scrim).
+  // The scrim covers the phone viewport; the sheet spans the full width and
+  // is anchored to its bottom edge.
   await tabB.setViewport(375, 812);
   await click(tabB, '.chat-pill');
   await waitFor(tabB, `document.querySelector('.chat-dialog') !== null`, 5000, 'dialog opens at phone width');
   const fills = (await tabB.eval(`(() => {
-    const r = document.querySelector('.chat-dialog').getBoundingClientRect();
-    return { w: r.width, h: r.height, vw: window.innerWidth, vh: window.innerHeight };
-  })()`)) as { w: number; h: number; vw: number; vh: number };
-  assert.ok(
-    fills.w >= fills.vw - 1 && fills.h >= fills.vh - 1,
-    `dialog near-fullscreen at phone size: ${JSON.stringify(fills)}`,
-  );
-  // Ticket 29: at phone size the dialog fills the viewport — no backdrop to
-  // tap and no Esc key — so the explicit close button must exist and work.
+    const d = document.querySelector('.chat-dialog').getBoundingClientRect();
+    const m = document.querySelector('.chat-modal').getBoundingClientRect();
+    return { w: d.width, vw: window.innerWidth, h: d.height, vh: window.innerHeight, bottom: d.bottom, sheetBottom: m.bottom, sheetH: m.height };
+  })()`)) as { w: number; vw: number; h: number; vh: number; bottom: number; sheetBottom: number; sheetH: number };
+  assert.ok(fills.w >= fills.vw - 1, `sheet spans the full phone width: ${JSON.stringify(fills)}`);
+  assert.ok(fills.sheetH >= fills.vh - 1, `the sheet's scrim covers the phone viewport: ${JSON.stringify(fills)}`);
+  assert.ok(Math.abs(fills.bottom - fills.sheetBottom) < 1, `the sheet is anchored to the scrim bottom: ${JSON.stringify(fills)}`);
+  // The close button must exist and work (ticket 29): on phones there is no
+  // Esc key, and a tap on the scrim closes the sheet too — but the explicit
+  // button is the always-reliable close.
   assert.equal(
     await tabB.eval(`document.querySelector('.chat-dialog .chat-close') !== null`),
     true,
@@ -2028,6 +2034,182 @@ async function runReloadResume(base: string, debugPort: number): Promise<void> {
 }
 
 // ---------------------------------------------------------------------------
+// Scenario — ticket 04: the robots' client surfaces (B3/B7). The lobby's
+// "Start with robots" button is present for a seated human while an empty
+// seat remains and gone once the room is full or started; a press fills
+// every empty seat with a robot and deals. Robot seats carry the always-on
+// marker and their pool names (names are data — never localized) in both
+// locales; human seats render exactly as before. With the round live, robot
+// turns play through (paced) and rounds auto-advance — the human only ever
+// plays their own turns and never clicks "Start next round".
+// ---------------------------------------------------------------------------
+
+async function runRobots(base: string, debugPort: number): Promise<void> {
+  // --- Part 1: the button — present with an empty seat, gone when full ---
+  const [tabA, tabB] = await openTabs(debugPort, 2);
+  for (const t of [tabA, tabB]) {
+    await t.setViewport(1280, 800);
+    await t.navigate(base);
+    await waitFor(t, `document.querySelector('.screen.home') !== null`, 10000, 'Home');
+  }
+  await setInput(tabA, '.home input[placeholder="e.g. Alice"]', 'Alice');
+  await setSelect(tabA, '.home select', '2');
+  await clickButton(tabA, '.home', 'Create room');
+  await waitFor(tabA, `document.querySelector('.screen.lobby') !== null`, 10000, 'Lobby on A');
+  assert.equal(
+    await tabA.eval(`document.querySelector('.screen.lobby .start-robots')?.textContent.trim()`),
+    'Start with robots',
+    'the button shows in the lobby with an empty seat',
+  );
+
+  // A friend fills the last seat by hand → the room auto-starts and the
+  // button is gone on both tabs (a full lobby is never shown; 'started' is
+  // the same screen transition).
+  await setInput(tabB, '.home input[placeholder="e.g. Alice"]', 'Bob');
+  await clickButton(tabB, '.home', 'I have a code?');
+  const code = (await tabA.eval(
+    `/Room ([A-Z]{4})/.exec(document.querySelector('.screen.lobby h1').textContent)[1]`,
+  )) as string;
+  await setInput(tabB, '.code-input', code);
+  await clickButton(tabB, '.home', 'Join room');
+  await waitFor(tabB, `document.querySelector('.screen.game') !== null`, 10000, 'Game on B');
+  await waitFor(tabA, `document.querySelector('.screen.game') !== null`, 10000, 'Game on A');
+  for (const t of [tabA, tabB]) {
+    assert.equal(
+      await t.eval(`document.querySelector('.start-robots') === null`),
+      true,
+      'no start button once the room is full / started',
+    );
+  }
+  await assertNoErrors(tabA, tabB);
+
+  // --- Part 2: a press starts the room and seats robots; markers + pool
+  // names in both locales; a human seat in the ring renders exactly as
+  // before. Bob sits at the same table so the human-vs-robot contrast is on
+  // one screen: a 4-seat room with two humans presses to seat two robots. ---
+  const [host, guest] = await openTabs(debugPort, 2);
+  for (const t of [host, guest]) {
+    await t.setViewport(1280, 800);
+    await t.navigate(base);
+    await waitFor(t, `document.querySelector('.screen.home') !== null`, 10000, 'Home');
+  }
+  await setInput(host, '.home input[placeholder="e.g. Alice"]', 'Alice');
+  await setSelect(host, '.home select', '4');
+  await clickButton(host, '.home', 'Create room');
+  await waitFor(host, `document.querySelector('.screen.lobby') !== null`, 10000, 'Lobby (4p)');
+  await setInput(guest, '.home input[placeholder="e.g. Alice"]', 'Bob');
+  await clickButton(guest, '.home', 'I have a code?');
+  const code2 = (await host.eval(
+    `/Room ([A-Z]{4})/.exec(document.querySelector('.screen.lobby h1').textContent)[1]`,
+  )) as string;
+  await setInput(guest, '.code-input', code2);
+  await clickButton(guest, '.home', 'Join room');
+  await waitFor(guest, `document.querySelector('.screen.lobby') !== null`, 10000, 'Lobby on guest');
+  // Either seated human may press; the room fills with robots and deals.
+  await clickButton(host, '.lobby', 'Start with robots');
+  for (const t of [host, guest]) {
+    await waitFor(t, `document.querySelector('.screen.game') !== null`, 10000, 'Game after the press');
+    assert.equal(await t.eval(`document.querySelector('.start-robots') === null`), true, 'the press leaves the lobby');
+  }
+
+  /** One atomic snapshot of the robot surfaces: ring seat names + markers,
+   *  and the viewer's dock (unchanged by robots). */
+  const table = (t: CdpSession) =>
+    t.eval(`(() => {
+      const seats = [...document.querySelectorAll('.tabletop .seat')].map((s) => ({
+        name: s.querySelector('.name')?.textContent ?? null,
+        robot: s.querySelector('.robot-badge')?.textContent?.trim() ?? null,
+      }));
+      const dock = document.querySelector('.dock-seat');
+      return {
+        seats,
+        dockName: dock?.querySelector('.seat-row .name')?.textContent ?? null,
+        dockRobot: dock?.querySelector('.robot-badge') !== null,
+      };
+    })()`) as Promise<{
+      seats: Array<{ name: string | null; robot: string | null }>;
+      dockName: string | null;
+      dockRobot: boolean;
+    }>;
+
+  const en = await table(host);
+  // Ring seat order is the players array (engine seat order): Bob first
+  // (he joined before the robots), then Ada, then Bolt from the core pool.
+  assert.deepEqual(
+    en.seats.map((s) => s.name),
+    ['Bob', ...ROBOT_NAMES.slice(0, 2)],
+    'robots seat in pool order after the seated humans, with their pool names',
+  );
+  assert.deepEqual(
+    en.seats.map((s) => s.robot),
+    [null, 'robot', 'robot'],
+    `the marker rides exactly the robot seats: ${JSON.stringify(en.seats)}`,
+  );
+  assert.equal(en.dockName, 'You', 'the human dock still renders the viewer');
+  assert.equal(en.dockRobot, false, 'no robot marker on the human seat');
+
+  // Both locales: reload under the zh locale — the marker label translates,
+  // the pool names stay data. (The locale is reset afterwards so later
+  // scenarios keep asserting English.)
+  await host.eval(`localStorage.setItem('love-letter-locale', 'zh')`);
+  await host.reload();
+  await waitFor(host, `document.querySelector('.screen.game') !== null`, 15000, 'game resumes in zh');
+  const zh = await table(host);
+  assert.deepEqual(
+    zh.seats.map((s) => s.name),
+    ['Bob', ...ROBOT_NAMES.slice(0, 2)],
+    'zh: pool names never localize',
+  );
+  assert.deepEqual(
+    zh.seats.map((s) => s.robot),
+    [null, '机器人', '机器人'],
+    `zh: the marker label is localized: ${JSON.stringify(zh.seats)}`,
+  );
+  assert.equal(zh.dockName, '你', 'zh: the human dock renders 你');
+  assert.equal(zh.dockRobot, false, 'zh: no robot marker on the human seat');
+  await assertNoErrors(host, guest);
+  await host.eval(`localStorage.removeItem('love-letter-locale')`);
+
+  // --- Part 3: robot turns play through (paced, B6) and rounds auto-
+  // advance (B8) — the humans only play their own turns. The round-end
+  // overlay is never clicked: reaching round 2 proves a robot seat ended
+  // round 1 and auto-advanced it. Motion off (nothing enqueues, nothing
+  // blocks — the round runs at robot pace; ~0.6–1.2s per robot play). ---
+  for (const t of [host, guest]) {
+    await t.setReducedMotion(true);
+    await waitFor(
+      t,
+      `window.matchMedia('(prefers-reduced-motion: reduce)').matches === true`,
+      5000,
+      'motion off propagates',
+    );
+  }
+  await waitFor(host, `document.querySelectorAll('.scenes .scene').length === 0`, 20000, 'scenes drain');
+  const roundNumber = async () => {
+    const text = (await host.eval(`document.querySelector('.meta-round')?.textContent ?? ''`)) as string;
+    return Number(/(\d+)/.exec(text)?.[1] ?? -1);
+  };
+  const deadline = Date.now() + 150_000;
+  for (let step = 0; Date.now() < deadline; step++) {
+    if ((await roundNumber()) === 2) break;
+    await assertNoErrors(host, guest);
+    // Each human's own turn is driven; robot turns fire server-side.
+    if (await playOneMove(host, true)) continue;
+    if (await playOneMove(guest, true)) continue;
+    await sleep(80);
+  }
+  assert.equal(
+    await roundNumber(),
+    2,
+    'round 2 reached — robot turns played through and the round auto-advanced without a human click',
+  );
+  await assertNoErrors(host, guest);
+  console.log(
+    `  robots: lobby button, press seats ${ROBOT_NAMES.slice(0, 2).join(' + ')} beside a human, marker localized, auto-play + round advance`,
+  );
+}
+
+// ---------------------------------------------------------------------------
 
 async function main(): Promise<void> {
   await checkBuildFreshness();
@@ -2078,6 +2260,8 @@ async function main(): Promise<void> {
     await runMultiPlayer(base, debugPort);
     console.log('[ui-smoke] mid-match reload / resume…');
     await runReloadResume(base, debugPort);
+    console.log('[ui-smoke] robots: lobby button, marker + pool names, paced turns, round auto-advance (ticket 04)…');
+    await runRobots(base, debugPort);
 
     console.log(
       'UI SMOKE OK — narrow-phone layout, render claims, full 2p match (all 8 cards) + rematch, '
@@ -2086,7 +2270,8 @@ async function main(): Promise<void> {
       + 'select-confirm regret '
       + '(ticket 25), hand/count sync around King trades (ticket 30), draw pop (ticket 28), chat close '
       + 'button (ticket 29), reload/resume with chat restored, fixed stage + overlays + portrait lock '
-      + '(ticket 33), own-seat dock (ticket 35), no error banners anywhere',
+      + '(ticket 33), own-seat dock (ticket 35), robots (ticket 04: lobby button, marker + pool names in '
+      + 'both locales, paced robot turns, round auto-advance), no error banners anywhere',
     );  } finally {
     if (chrome) {
       chrome.kill();
