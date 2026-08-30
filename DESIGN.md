@@ -1,6 +1,6 @@
 # Love Letter Online — Design
 
-Primary design record. Source: grilling session (stateless `/grilling` primitive, handoff `love-letter-handoff.md` — every decision Q1–Q23 was settled and approved; nothing left open). Amended 2026-08-29: Q4 (bots) revisited in a `/grill-with-docs` session — decisions B1–B10 below, recorded as ADR-0009/0010; implementation spec and tickets under `.scratch/love-letter-bots/`. Rules details live in `docs/love-letter-rules-spec.md` (authoritative, cited); art licensing in `docs/love-letter-art-research.md`.
+Primary design record. Source: grilling session (stateless `/grilling` primitive, handoff `love-letter-handoff.md` — every decision Q1–Q23 was settled and approved; nothing left open). Amended 2026-08-29: Q4 (bots) revisited in a `/grill-with-docs` session — decisions B1–B10 below, recorded as ADR-0009/0010 (B4 revised 2026-08-30 — ADR-0012); implementation spec and tickets under `.scratch/love-letter-bots/`. Rules details live in `docs/love-letter-rules-spec.md` (authoritative, cited); art licensing in `docs/love-letter-art-research.md`.
 
 ## The project
 
@@ -47,7 +47,7 @@ Primary design record. Source: grilling session (stateless `/grilling` primitive
 | B1 | Why robots | **Solo practice + friend-filling**; live QA/demo are free side-effects | the engine is stable now, so Q4's "later" arrived |
 | B2 | Where robot turns come from | **Headless driver in `core`** — `robotIntent(state, kind)` (pure state→intent), applied by the server like any intent; server owns timing | ADR-0009; not a protocol client, not engine-embedded |
 | B3 | How robots enter | **"Start with robots" lobby button** — fills every empty seat with a robot and deals; any seated human may press | no robot-count picker: robot count = seats humans didn't take; rooms always start full |
-| B4 | Difficulty | **Random legal play v1**, light heuristics as an immediate follow-up | reuses the ticket-04 sim picker |
+| B4 | Difficulty | **Random legal play v1**; follow-up revised 2026-08-30 → **`'strong'` brain**: belief-state search — exact 2p expectimax, belief-weighted MCTS 3–4p, public-info only, match-win objective | ADR-0012, issue 05 — replaces "light heuristics" |
 | B5 | Human takeover | **Lobby-window only — never mid-match** | rooms stay closed to joins, robot seats or not; ADR-0010 |
 | B6 | Turn pacing | **One narration slot per action** (~4.8–6.5s, ADR-0011) | so every robot move's story drains before the next — the client queue never exceeds one scene, robot and human identical; fast mode is a deferred toggle |
 | B7 | Identity | **Always labeled a robot** — distinct name pool + robot marker, `robot` flag on PlayerView, locale entries (ADR-0004) | honesty with friends; matters once heuristics land |

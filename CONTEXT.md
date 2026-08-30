@@ -50,6 +50,14 @@ _Avoid_: dashboard (a seat is one concept whether it is the viewer's own or an o
 A seat that plays for itself — its intents are generated server-side from room state, never from a socket. Robots never enter grace, never chat, and are always marked as robots on the table.
 _Avoid_: bot, AI player, computer player, NPC
 
+**Brain**:
+The decision procedure a Robot seat uses to choose its intents, selected by kind — `'random'` plays legal moves, `'strong'` searches its Belief. The seam keeps the rest of the engine blind to how a robot decides.
+_Avoid_: AI, player model, policy
+
+**Belief**:
+A Robot's probability model of the hidden cards — what each other seat might hold and what remains in the deck — derived only from public information (own hand, face-up discards, deck composition, play history). The strong brain's search is an expectation over it; seeing the true cards at all is a test-only probe, never part of play.
+_Avoid_: hunch, read, suspicion
+
 **Protected**:
 A player under the Handmaid's effect, unchoosable by other players' cards until the start of their next turn. Does not block their own Prince or the Countess.
 

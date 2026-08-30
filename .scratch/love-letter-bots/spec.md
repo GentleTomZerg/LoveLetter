@@ -1,6 +1,6 @@
 # Love Letter — Bots (robot players)
 
-**Status:** done — 4/4 tickets resolved; feature scope complete (01–04)
+**Status:** done — 4/4 tickets resolved (01–04); B4 revised 2026-08-30 → strong brain, ticket 05 open (ADR-0012)
 
 **Type:** spec
 
@@ -64,9 +64,10 @@ protocol (ADR-0009, ADR-0010; decision set B1–B10 in DESIGN.md).
 
 ## Remaining scope
 
-- **Heuristics** (B4 follow-up) — light rules on top of the `'random'` brain:
-  avoid Baron with a 3+ hand, Guard guesses from public discards, keep the
-  Princess safe. Same `robotIntent` seam, new kind.
+- **Strong brain** (B4 revised — issue 05, ADR-0012) — the `'strong'` kind:
+  belief-state search, replacing the original "light heuristics" plan — exact
+  expectimax at 2 seats, belief-weighted MCTS at 3–4, match-win objective,
+  public-information-only reasoning with a test-only peek-delta probe.
 - **Mid-match human takeover** (B5) — explicitly not v1: seat-transfer is
   engine surgery (hand custody, pending-choice abandonment, privacy through
   the swap). Revisit only if playtesting asks.
