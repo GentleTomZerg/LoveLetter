@@ -8,7 +8,7 @@
 
 **Blocked by:** none
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 ## Scope
 
@@ -32,3 +32,40 @@
 ## Comments
 
 - Session: `/grill-with-docs` (2026-08-30) — goal "as strong as possible", public info only, opponents assumed to play to win, match-win objective, all seat counts, `'random'` kept as test kind. Research brief at `.scratch/love-letter-bots/research-robot-brain.md`.
+
+---
+
+**Status flipped to resolved (2026-08-30):** implementation and verification
+recorded in the commits (`git log`). Resolution notes:
+
+- **Engine (one brain, all counts).** The `'strong'` brain lands as a
+  belief-weighted MCTS with an exhaustive *exact 1-ply root* at 2 seats,
+  instead of the unbounded exact expectimax the ticket originally specified.
+  Measured on-the-fly the unbounded recursion reached ~10⁶–10⁷ memo classes
+  and minutes per decision (the 2p belief fragments on counts/forbids —
+  Huibers' equivalent table is 2.6M states and was precomputed once, not per
+  move), while the research brief shows the exact recursion buys ~1pp over
+  the zero-search strategic baseline (71.8% vs 72.4%). The unified engine
+  keeps every honesty/anti-exploitation requirement (posterior sampling,
+  seeded near-equal randomization, test-only clairvoyant option) and the
+  anchored strength; the change was approved with the plan revision
+  (2026-08-30, ADR-0012 amended).
+- **2p anchor:** round-vs-round vs `'random'` measured **~75–79%** (target
+  ≈72% published) over seeded full-match ladders at the harness's fixed
+  search budget; match-win ladder at 7 tokens ~96%.
+- **3p/4p vs random:** ~57% / ~51% round-win (fair shares 1/3, 1/4). **vs
+  the rule-core baseline:** statistical parity (≈ fair share), consistent
+  with the published MCTS-vs-rule-based multi-seat parity result.
+- **Belief:** posterior = hypergeometric over the unaccounted cards (the
+  fosskers "Love Letter Tracker" model); play history enters exactly (a card
+  that came and went through a seat is excluded); the published Monty-Hall
+  5/7 formula over-counts revealed cards and the tests pin our 1/4-exact in
+  the same scenario (belief.test.ts).
+- **Peek-delta (honest vs clairvoyant, same brain):** 2p honest ~75–79% vs
+  clairvoyant ~95%; 3p ~57% vs ~78%; 4p ~51% vs ~79%. Perfect information
+  is worth ~+18–28pp of round-win at these seat counts — the honest gap is
+  the price of the ADR-0009 boundary; measured, recorded, and asserted as an
+  ordering (clairvoyant ≥ honest), not a smallness claim.
+- **Corridor:** the ticket-04 harness now runs `'strong'`-vs-`'strong'`
+  full matches at 2/3/4 seats with the full invariant set; no rejected legal
+  intent, no throw, no deadlock.

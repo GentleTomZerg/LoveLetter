@@ -1,6 +1,6 @@
 # Love Letter — Bots (robot players)
 
-**Status:** done — 4/4 tickets resolved (01–04); B4 revised 2026-08-30 → strong brain, ticket 05 open (ADR-0012)
+**Status:** done — 5/5 tickets resolved (01–05); 05 implements the strong brain (ADR-0012, amended on resolution)
 
 **Type:** spec
 
@@ -61,13 +61,15 @@ protocol (ADR-0009, ADR-0010; decision set B1–B10 in DESIGN.md).
 | 02 | core-robotintent-driver | — | resolved |
 | 03 | server-robot-plumbing-and-timing | 01, 02 | resolved |
 | 04 | client-lobby-button-and-robot-badge | 01, 03 | resolved |
+| 05 | core-strong-brain | — | resolved |
 
 ## Remaining scope
 
 - **Strong brain** (B4 revised — issue 05, ADR-0012) — the `'strong'` kind:
-  belief-state search, replacing the original "light heuristics" plan — exact
-  expectimax at 2 seats, belief-weighted MCTS at 3–4, match-win objective,
-  public-information-only reasoning with a test-only peek-delta probe.
+  belief-state search, replacing the original "light heuristics" plan —
+  belief-weighted MCTS at every seat count with an exhaustive exact 1-ply
+  root at 2 seats, match-win objective, public-information-only reasoning
+  with a test-only peek-delta probe (ADR-0012 amended on resolution).
 - **Mid-match human takeover** (B5) — explicitly not v1: seat-transfer is
   engine surgery (hand custody, pending-choice abandonment, privacy through
   the swap). Revisit only if playtesting asks.

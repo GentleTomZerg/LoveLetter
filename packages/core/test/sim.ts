@@ -20,7 +20,7 @@
  *    (checked against `turnStarted` events)
  */
 
-import { apply, buildDeck, robotIntent } from '../src/index.js';
+import { apply, buildDeck, coreIntent, robotIntent, strongIntent } from '../src/index.js';
 import type { Card, Event, GameState, Intent, PendingChoice, Rank } from '../src/index.js';
 import { seededRng } from './helpers.js';
 
@@ -125,14 +125,40 @@ export function assertInvariants(s: GameState, events: readonly Event[]): void {
 }
 
 /**
- * The next intent a random-but-honest player would send.
- * In-round moves reuse the bot driver so the ticket-04 harness and the
- * robot share the same picker (no behavioral delta).
+ * The next intent a player of the given brain would send at their decision
+ * point (in-round moves; round advancement is via `nextRound`). The brains
+ * are the robot kinds — `'random'` keeps the ticket-04 harness semantics;
+ * `'strong'`/`'core'` drive the strong-brain corridors and ladders.
  */
+/** The brain kinds the harness can drive (the robot kinds). */
+export type HarnessBrain = 'random' | 'strong' | 'core';
+
+/** The iteration budget the strong brain gets in harness runs — a fixed-size
+ *  synchronous search (deterministic; the wall-clock ~150ms budget is for
+ *  production). */
+export const strongIters = 150;
+
+export function brainIntent(s: GameState, playerId: string, brain: HarnessBrain, rng: () => number, opts: { clairvoyant?: boolean } = {}): Intent {
+  if (brain === 'random') return robotIntent(s, playerId, 'random', rng);
+  if (brain === 'core') return coreIntent(s, playerId, rng);
+  return strongIntent(s, playerId, { rng, maxIterations: strongIters, timeBudgetMs: Infinity, clairvoyant: opts.clairvoyant ?? false });
+}
+
+/** The next intent a random-but-honest player would send.
+ *  In-round moves reuse the bot driver so the ticket-04 harness and the
+ *  robot share the same picker (no behavioral delta). */
 export function randomIntent(s: GameState, rng: () => number): Intent {
   if (s.phase === 'roundEnded') return { type: 'nextRound', playerId: s.players[0]!.id };
   const playerId = s.pendingChoice ? s.pendingChoice.playerId : s.currentTurn!;
-  return robotIntent(s, playerId, rng);
+  return robotIntent(s, playerId, 'random', rng);
+}
+
+/** The next intent for a room where every seat plays `brain` (ladders and
+ *  the invariant corridor; `nextRound` is server-side behaviour here). */
+export function brainMatchIntent(s: GameState, brain: HarnessBrain, rng: () => number): Intent {
+  if (s.phase === 'roundEnded') return { type: 'nextRound', playerId: s.players[0]!.id };
+  const playerId = s.pendingChoice ? s.pendingChoice.playerId : s.currentTurn!;
+  return brainIntent(s, playerId, brain, rng);
 }
 
 export interface SimSummary {
@@ -146,6 +172,8 @@ export interface SimSummary {
   roundEndReasons: Array<'last-standing' | 'highest-hand'>;
   /** Ranks that were played or discarded across the match. */
   ranksResolved: Set<number>;
+  /** Winner ids per round, in round order (ladders count round wins). */
+  roundWinners: string[][];
 }
 
 /** A match that takes more transitions than this is deadlocked. */
@@ -153,21 +181,25 @@ export const MAX_STEPS = 500;
 
 
 /**
- * Play one full match of `capacity` players with random legal moves, starting
- * from an empty room. Throws on any violation (see `assertInvariants`), any
- * rejected legal intent, or failure to terminate within `MAX_STEPS`.
+ * Play one full match of `capacity` players, each seat following `brain`
+ * (default `'random'` — the ticket-04 semantics), starting from an empty
+ * room. Throws on any violation (see `assertInvariants`), any rejected
+ * legal intent, or failure to terminate within `MAX_STEPS`.
  */
-export function runMatch(seed: number, capacity: 2 | 3 | 4): SimSummary {
+export function runMatch(seed: number, capacity: 2 | 3 | 4, brain: HarnessBrain = 'random'): SimSummary {
   const rng = seededRng(seed);
 
   let roundsStarted = 0;
   const roundEndReasons: Array<'last-standing' | 'highest-hand'> = [];
   const ranksResolved = new Set<number>();
+  const roundWinners: string[][] = [];
   const observe = (events: readonly Event[]) => {
     for (const e of events) {
       if (e.type === 'roundStarted') roundsStarted += 1;
-      else if (e.type === 'roundEnded') roundEndReasons.push(e.reason);
-      else if (e.type === 'cardPlayed' || e.type === 'cardDiscarded') ranksResolved.add(e.card.rank);
+      else if (e.type === 'roundEnded') {
+        roundEndReasons.push(e.reason);
+        roundWinners.push(e.winnerIds);
+      } else if (e.type === 'cardPlayed' || e.type === 'cardDiscarded') ranksResolved.add(e.card.rank);
     }
   };
 
@@ -194,7 +226,7 @@ export function runMatch(seed: number, capacity: 2 | 3 | 4): SimSummary {
   }
 
   while (state.phase !== 'matchEnded') {
-    const intent = randomIntent(state, rng);
+    const intent = brainMatchIntent(state, brain, rng);
     res = apply(state, intent, rng);
     if (!res.ok) throw new Error(`legal intent rejected: ${JSON.stringify(intent)} → ${res.error}`);
     state = res.state;
@@ -212,5 +244,81 @@ export function runMatch(seed: number, capacity: 2 | 3 | 4): SimSummary {
   if (winner.tokens !== state.tokenTarget) {
     throw new Error(`match winner has ${winner.tokens} tokens, target is ${state.tokenTarget}`);
   }
-  return { state, steps, rounds: roundEndReasons.length, roundEndReasons, ranksResolved };
+  return { state, steps, rounds: roundEndReasons.length, roundEndReasons, ranksResolved, roundWinners };
+}
+
+/**
+ * One full match where each seat plays its own brain (`brain(id)`), with the
+ * same invariant enforcement as `runMatch`: an illegal legal intent throws,
+ * every transition is checked against the invariant set, deadlock is refused.
+ * Ladders compare seats; the strong-vs-strong corridor runs this with every
+ * seat strong.
+ */
+export function runMatchSeats(seed: number, capacity: 2 | 3 | 4, brain: (playerId: string) => HarnessBrain, opts: { clairvoyant?: boolean } = {}): SimSummary {
+  const rng = seededRng(seed);
+
+  let roundsStarted = 0;
+  const roundEndReasons: Array<'last-standing' | 'highest-hand'> = [];
+  const ranksResolved = new Set<number>();
+  const roundWinners: string[][] = [];
+  const observe = (events: readonly Event[]) => {
+    for (const e of events) {
+      if (e.type === 'roundStarted') roundsStarted += 1;
+      else if (e.type === 'roundEnded') {
+        roundEndReasons.push(e.reason);
+        roundWinners.push(e.winnerIds);
+      } else if (e.type === 'cardPlayed' || e.type === 'cardDiscarded') ranksResolved.add(e.card.rank);
+    }
+  };
+
+  let res = apply(null, {
+    type: 'createRoom',
+    roomCode: 'SIMB',
+    capacity,
+    playerId: 'A',
+    playerName: 'Alice',
+  }, rng);
+  if (!res.ok) throw new Error(`createRoom failed: ${res.error}`);
+  let state = res.state;
+  observe(res.events);
+  let steps = 1;
+  const names = ['Bob', 'Carol', 'Dave'];
+  for (let i = 0; i < capacity - 1; i++) {
+    res = apply(state, { type: 'joinRoom', playerId: String.fromCharCode(66 + i), playerName: names[i]! }, rng);
+    if (!res.ok) throw new Error(`joinRoom failed: ${res.error}`);
+    state = res.state;
+    observe(res.events);
+    steps += 1;
+  }
+
+  while (state.phase !== 'matchEnded') {
+    if (state.phase === 'roundEnded') {
+      // Round continuity is a server-side action in harness runs.
+      res = apply(state, { type: 'nextRound', playerId: state.players[0]!.id }, rng);
+      if (!res.ok) throw new Error(`nextRound rejected: ${res.error}`);
+      state = res.state;
+      observe(res.events);
+      steps += 1;
+      continue;
+    }
+    const playerId = state.pendingChoice ? state.pendingChoice.playerId : state.currentTurn!;
+    const intent = brainIntent(state, playerId, brain(playerId), rng, opts);
+    res = apply(state, intent, rng);
+    if (!res.ok) throw new Error(`legal intent rejected: ${JSON.stringify(intent)} → ${res.error}`);
+    state = res.state;
+    assertInvariants(state, res.events);
+    observe(res.events);
+    steps += 1;
+    if (steps > MAX_STEPS) throw new Error(`match did not terminate after ${MAX_STEPS} steps`);
+  }
+
+  assertInvariants(state, []);
+  if (roundsStarted !== roundEndReasons.length) {
+    throw new Error(`roundStarted (${roundsStarted}) ≠ roundEnded (${roundEndReasons.length})`);
+  }
+  const winner = state.players.find((p) => p.id === state.matchWinnerId)!;
+  if (winner.tokens !== state.tokenTarget) {
+    throw new Error(`match winner has ${winner.tokens} tokens, target is ${state.tokenTarget}`);
+  }
+  return { state, steps, rounds: roundEndReasons.length, roundEndReasons, ranksResolved, roundWinners };
 }

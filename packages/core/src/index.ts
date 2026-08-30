@@ -9,7 +9,26 @@ export * from './types.js';
 export * from './cards.js';
 export { shuffle } from './random.js';
 export { apply, defaultTokenTarget, type ApplyResult } from './engine.js';
-export { robotIntent, type BotKind } from './bot.js';
+export { robotIntent, randomIntent, type BotKind } from './bot.js';
+export {
+  strongIntent,
+  coreIntent,
+  type StrongOptions,
+} from './strong.js';
+export {
+  publicView,
+  unaccounted,
+  hiddenSlotCount,
+  marginalHand,
+  marginalHandBelow,
+  sampleWorld,
+  enumerateWorlds,
+  determinizedState,
+  type PublicView,
+  type SeatPublic,
+  type HiddenWorld,
+  type WeightedWorld,
+} from './belief.js';
 export {
   buildView,
   reduceView,

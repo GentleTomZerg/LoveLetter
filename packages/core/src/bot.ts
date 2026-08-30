@@ -1,5 +1,5 @@
 /**
- * Robot driver — the v1 random brain (B2/B4).
+ * Robot driver — the `robotIntent` seam (B2/ADR-0009, revised B4/ADR-0012).
  *
  * A pure `state → Intent` function for a Robot seat's turn: it never issues
  * `nextRound` or `rematch` (round advancement is server-side, rematch is
@@ -7,13 +7,18 @@
  * `pendingChoice.targets`, Guard ranks from `namedOptions`, hand index from
  * the robot's own hand. RNG is injected for deterministic tests.
  *
- * `kind` is the seam: `'random'` v1, `'heuristic'` later (B4) — same
- * signature, swap the brain. For now both kinds use the random picker.
+ * `kind` is the seam: `'strong'` (the default brain for every Robot seat,
+ * ADR-0012) searches the belief — exact expectimax at 2 seats, belief-
+ * weighted MCTS at 3–4; `'random'` plays legal moves (the test double and a
+ * future easy knob); `'core'` is the rule-core heuristic baseline used as
+ * the MCTS rollout policy and as a ladder benchmark. Same signature, swap
+ * the brain — the rest of the engine stays blind to how a robot decides.
  */
 
 import type { GameState, Intent, Rank } from './types.js';
+import { coreIntent, strongIntent } from './strong.js';
 
-export type BotKind = 'random' | 'heuristic';
+export type BotKind = 'random' | 'strong' | 'core';
 
 function pick<T>(items: readonly T[], rng: () => number): T {
   return items[Math.floor(rng() * items.length)]!;
@@ -21,19 +26,20 @@ function pick<T>(items: readonly T[], rng: () => number): T {
 
 /**
  * Resolve the overload: robotIntent(state, playerId, rng?) or
- * robotIntent(state, playerId, kind, rng?). `kind` defaults to 'random'.
+ * robotIntent(state, playerId, kind, rng?). `kind` defaults to 'strong'
+ * (ADR-0012: the strong brain is the default for every Robot seat).
  */
 function resolveArgs(
   kindOrRng: BotKind | (() => number) | undefined,
   rngMaybe: (() => number) | undefined,
 ): { kind: BotKind; rng: () => number } {
   if (typeof kindOrRng === 'function') {
-    return { kind: 'random', rng: kindOrRng };
+    return { kind: 'strong', rng: kindOrRng };
   }
   if (typeof kindOrRng === 'string') {
     return { kind: kindOrRng as BotKind, rng: rngMaybe ?? Math.random };
   }
-  return { kind: 'random', rng: Math.random };
+  return { kind: 'strong', rng: Math.random };
 }
 
 /**
@@ -48,8 +54,21 @@ export function robotIntent(
   rngMaybe?: () => number,
 ): Intent {
   const { kind, rng } = resolveArgs(kindOrRng, rngMaybe);
-  void kind; // 'heuristic' reuses random until B4 lands
 
+  switch (kind) {
+    case 'strong':
+      // The search never peeks: `strongIntent`'s clairvoyant option is
+      // test-only and unreachable from this seam (ADR-0012 honesty boundary).
+      return strongIntent(state, playerId, { rng });
+    case 'core':
+      return coreIntent(state, playerId, rng);
+    case 'random':
+      return randomIntent(state, playerId, rng);
+  }
+}
+
+/** The random brain: any legal move, uniformly. */
+export function randomIntent(state: GameState, playerId: string, rng: () => number): Intent {
   const pc = state.pendingChoice;
   if (pc !== null) {
     if (pc.playerId !== playerId) {
