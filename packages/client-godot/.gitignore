@@ -1,0 +1,4 @@
+# Godot import/cache
+.godot/
+# Export artifacts
+builds/
