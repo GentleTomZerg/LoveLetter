@@ -9,13 +9,17 @@ signal error_occurred(message: String)
 var sent: Array = []
 var connect_calls: Array[String] = []
 var open := false
+var auto_open := true
 var current_url := ""
 
 func connect_to(url: String) -> bool:
 	connect_calls.append(url)
 	current_url = url
-	open = true
+	open = auto_open
 	return true
+
+func complete_connect() -> void:
+	open = true
 
 func poll() -> void:
 	pass

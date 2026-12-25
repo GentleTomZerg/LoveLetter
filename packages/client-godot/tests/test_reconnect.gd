@@ -199,3 +199,37 @@ func test_game_shows_reconnect_banner_and_away_badges() -> void:
 	game.director.clear()
 	game.free()
 	_cleanup(prefs)
+
+
+func test_reconnect_does_not_recreate_a_connecting_socket_every_poll() -> void:
+	# A real WebSocketPeer connects asynchronously (is_open false while
+	# CONNECTING); the session must wait for that attempt instead of calling
+	# connect_to again on every frame.
+	var prefs := _fresh_prefs("slow_connect")
+	var stub := StubTransport.new()
+	stub.auto_open = false
+	var session := SessionScript.new(stub, prefs)
+	session.start()
+	session.poll()
+	stub.complete_connect()
+	session.poll()
+	assert_eq(session.status, "open")
+	var fixture := Fixtures.load_fixture("reconnect-resume.json")
+	_feed_stream(session, stub, fixture["clients"]["alice-initial"])
+	stub.emit_disconnect()
+	session.poll()
+	assert_eq(stub.connect_calls.size(), 2)
+	# Several polls while the new socket is still CONNECTING must not churn it.
+	for i in 5:
+		session.poll()
+	assert_eq(stub.connect_calls.size(), 2, "one in-flight reconnect attempt")
+	assert_eq(session.status, "connecting")
+	stub.complete_connect()
+	session.poll()
+	assert_eq(session.status, "open")
+	var resumes := 0
+	for packet in stub.sent:
+		if packet is Packets.Resume:
+			resumes += 1
+	assert_eq(resumes, 1)
+	_cleanup(prefs)

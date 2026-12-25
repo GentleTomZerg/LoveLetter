@@ -64,6 +64,7 @@ var _leaving := false
 var _auto_reconnect := false
 var _reconnect_attempt := 0
 var _reconnect_at_ms := 0
+var _connect_in_flight := false
 
 func _init(p_transport: Variant = null, p_prefs: Prefs = null) -> void:
 	_transport = p_transport if p_transport != null else NetScript.new()
@@ -97,7 +98,7 @@ func poll() -> void:
 		_was_open = true
 		_on_connected()
 		return
-	if _auto_reconnect and status == STATUS_CONNECTING and not _transport.is_open():
+	if _auto_reconnect and status == STATUS_CONNECTING and not _transport.is_open() and not _connect_in_flight:
 		if Time.get_ticks_msec() >= _reconnect_at_ms:
 			_connect()
 
@@ -272,6 +273,7 @@ func reconnect() -> bool:
 	_reconnect_on_disconnect = false
 	_leaving = false
 	_auto_reconnect = false
+	_connect_in_flight = false
 	reconnecting = view != null and _prefs.player_id != ""
 	if _transport.is_open():
 		_transport.close()
@@ -288,8 +290,10 @@ func _connect() -> bool:
 	connection_error = ""
 	_resume_pending = false
 	_prefs.set_server_url(server_url)
+	_connect_in_flight = true
 	var ok: bool = _transport.connect_to(server_url)
 	if not ok:
+		_connect_in_flight = false
 		if _auto_reconnect:
 			status = STATUS_CONNECTING
 			_schedule_reconnect()
@@ -299,6 +303,7 @@ func _connect() -> bool:
 	return ok
 
 func _on_connected() -> void:
+	_connect_in_flight = false
 	status = STATUS_OPEN
 	_leaving = false
 	connection_error = ""
@@ -452,6 +457,7 @@ func _on_error(packet: Packets.ErrorPacket) -> void:
 
 func _on_disconnected(_code: int, _reason: String) -> void:
 	_was_open = false
+	_connect_in_flight = false
 	if _reconnect_on_disconnect:
 		_reconnect_on_disconnect = false
 		_connect()
@@ -478,6 +484,7 @@ func _reconnecting_reset() -> void:
 	_auto_reconnect = false
 	_reconnect_attempt = 0
 	_reconnect_at_ms = 0
+	_connect_in_flight = false
 
 func _schedule_reconnect() -> void:
 	var delay_ms := 500 * int(pow(2, mini(_reconnect_attempt, 3)))
