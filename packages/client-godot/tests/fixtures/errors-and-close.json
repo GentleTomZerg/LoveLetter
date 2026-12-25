@@ -1,0 +1,137 @@
+{
+  "name": "errors-and-close",
+  "description": "Wire error codes (room_not_found, invalid_json, not_in_room, unknown_packet with params, invalid_resume_packet, empty_chat) and a 2-seat player_left roomClosed notice.",
+  "clients": {
+    "errors": [
+      {
+        "type": "error",
+        "code": "room_not_found"
+      },
+      {
+        "type": "error",
+        "code": "invalid_json"
+      },
+      {
+        "type": "error",
+        "code": "not_in_room"
+      },
+      {
+        "type": "error",
+        "code": "unknown_packet",
+        "params": {
+          "type": "bogus"
+        }
+      },
+      {
+        "type": "error",
+        "code": "invalid_resume_packet"
+      },
+      {
+        "type": "roomList",
+        "rooms": [
+          {
+            "code": "AAAA",
+            "host": "Alice",
+            "names": [
+              "Alice"
+            ],
+            "seated": 1,
+            "capacity": 2
+          }
+        ]
+      },
+      {
+        "type": "roomList",
+        "rooms": []
+      },
+      {
+        "type": "roomList",
+        "rooms": []
+      }
+    ],
+    "bob": [
+      {
+        "type": "hello",
+        "playerId": "p1",
+        "roomCode": "AAAA"
+      },
+      {
+        "type": "snapshot",
+        "view": {
+          "phase": "round",
+          "roomCode": "AAAA",
+          "capacity": 2,
+          "tokenTarget": 7,
+          "roundNumber": 1,
+          "players": [
+            {
+              "id": "p0",
+              "name": "Alice",
+              "robot": false,
+              "tokens": 0,
+              "out": false,
+              "protected": false,
+              "discardPile": [],
+              "handCount": 2
+            },
+            {
+              "id": "p1",
+              "name": "Bob",
+              "robot": false,
+              "tokens": 0,
+              "out": false,
+              "protected": false,
+              "discardPile": [],
+              "handCount": 1
+            }
+          ],
+          "currentTurn": "p0",
+          "pendingChoice": null,
+          "deckCount": 9,
+          "burnedCount": 1,
+          "faceUpRemoved": [
+            {
+              "rank": 6,
+              "name": "King"
+            },
+            {
+              "rank": 4,
+              "name": "Handmaid"
+            },
+            {
+              "rank": 3,
+              "name": "Baron"
+            }
+          ],
+          "roundWinnerIds": [],
+          "matchWinnerId": null,
+          "hand": [
+            {
+              "rank": 1,
+              "name": "Guard"
+            }
+          ],
+          "log": [],
+          "logSeq": 0,
+          "roster": {
+            "p0": "Alice",
+            "p1": "Bob"
+          }
+        },
+        "lastEventId": 7,
+        "away": []
+      },
+      {
+        "type": "error",
+        "code": "empty_chat"
+      },
+      {
+        "type": "roomClosed",
+        "code": "player_left",
+        "params": {
+          "name": "Alice"
+        }
+      }
+    ]
+  }
+}

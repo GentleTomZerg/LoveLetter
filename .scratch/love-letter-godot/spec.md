@@ -1,6 +1,6 @@
 # Love Letter — Godot client
 
-**Status:** active — 1/11 tickets resolved
+**Status:** active — 2/11 tickets resolved
 
 **Type:** spec
 
@@ -74,7 +74,7 @@ in `DESIGN.md`; ADR-0013 (second client on a frozen protocol) and ADR-0014
 | # | Ticket | Blocked by | Status |
 |---|---|---|---|
 | 01 | godot-project-scaffold | — | resolved |
-| 02 | protocol-transport-and-fixtures | 01 | ready-for-agent |
+| 02 | protocol-transport-and-fixtures | 01 | resolved |
 | 03 | view-state-port | 02 | ready-for-agent |
 | 04 | log-format-and-messages | 03 | ready-for-agent |
 | 05 | moment-grouping-and-held-draws | 03 | ready-for-agent |

@@ -1,0 +1,60 @@
+{
+  "name": "room-directory",
+  "description": "A browsing Home socket: roomList request/response and pushes as an open room fills (create, join, re-request, auto-start removal).",
+  "clients": {
+    "browser": [
+      {
+        "type": "roomList",
+        "rooms": []
+      },
+      {
+        "type": "roomList",
+        "rooms": [
+          {
+            "code": "AAAA",
+            "host": "Alice",
+            "names": [
+              "Alice"
+            ],
+            "seated": 1,
+            "capacity": 3
+          }
+        ]
+      },
+      {
+        "type": "roomList",
+        "rooms": [
+          {
+            "code": "AAAA",
+            "host": "Alice",
+            "names": [
+              "Alice",
+              "Bob"
+            ],
+            "seated": 2,
+            "capacity": 3
+          }
+        ]
+      },
+      {
+        "type": "roomList",
+        "rooms": [
+          {
+            "code": "AAAA",
+            "host": "Alice",
+            "names": [
+              "Alice",
+              "Bob"
+            ],
+            "seated": 2,
+            "capacity": 3
+          }
+        ]
+      },
+      {
+        "type": "roomList",
+        "rooms": []
+      }
+    ]
+  }
+}

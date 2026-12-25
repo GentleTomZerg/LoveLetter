@@ -9,6 +9,8 @@
     "start": "tsx src/index.ts",
     "smoke": "tsx scripts/smoke.ts",
     "ui-smoke": "tsx scripts/ui-smoke.ts",
+    "protocol:fixtures": "tsx scripts/export-fixtures.ts",
+    "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -19,6 +21,7 @@
     "@types/node": "^24.0.0",
     "@types/ws": "^8.18.0",
     "tsx": "^4.19.0",
-    "typescript": "^5.8.0"
+    "typescript": "^5.8.0",
+    "vitest": "^3.1.0"
   }
 }

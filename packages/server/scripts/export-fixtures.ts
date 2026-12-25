@@ -1,0 +1,596 @@
+/**
+ * Protocol fixtures for the Godot client (love-letter-godot/02).
+ *
+ * Drives the *real* server with real WebSocket clients through deterministic
+ * scripted scenarios and writes the packets each client received into
+ * `packages/client-godot/tests/fixtures/`. The Godot test suite parses those
+ * files with its hand-written packet classes; the TS drift test
+ * (`test/fixtures.test.ts`) re-runs this capture and fails when the server's
+ * wire output no longer matches the committed fixtures.
+ *
+ * Determinism: `Math.random` is replaced by a seeded LCG while a scenario
+ * runs (the engine's shuffle and room codes draw from it), and volatile
+ * identifiers (random playerIds, 4-letter room codes) are replaced by stable
+ * aliases (`p0`, `p1`, ...; `AAAA`, `BBBB`, ...). Everything else — cards,
+ * events, ids, text — is exactly what the server emitted.
+ *
+ * Run: npm run protocol:fixtures --workspace @love-letter/server
+ */
+
+import { once } from 'node:events';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { join, resolve } from 'node:path';
+import WebSocket from 'ws';
+import { reduceView } from '@love-letter/core';
+import type { Choice, ClientPacket, ServerPacket, ViewState } from '@love-letter/core';
+import { createApp } from '../src/app.js';
+
+export const FIXTURE_DIR = fileURLToPath(new URL('../../client-godot/tests/fixtures/', import.meta.url));
+
+export interface FixtureFile {
+  fileName: string;
+  /** Parsed fixture document (committed as pretty JSON). */
+  data: { name: string; description: string; clients: Record<string, ServerPacket[]> };
+  /** Exact file contents; the TS drift test compares byte for byte. */
+  serialized: string;
+}
+
+type HelloPacket = Extract<ServerPacket, { type: 'hello' }>;
+type ErrorPacket = Extract<ServerPacket, { type: 'error' }>;
+type RoomClosedPacket = Extract<ServerPacket, { type: 'roomClosed' }>;
+type RoomListPacket = Extract<ServerPacket, { type: 'roomList' }>;
+
+const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
+
+/** Small deterministic LCG used in place of Math.random during a capture. */
+function seededRandom(seed: number): () => number {
+  let state = seed >>> 0;
+  return () => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return state / 0x100000000;
+  };
+}
+
+/** Replaces volatile identifiers with stable aliases, in first-seen order. */
+class Normalizer {
+  private players = new Map<string, string>();
+  private rooms = new Map<string, string>();
+
+  observe(packet: ServerPacket): void {
+    switch (packet.type) {
+      case 'hello':
+        this.addPlayer(packet.playerId);
+        this.addRoom(packet.roomCode);
+        break;
+      case 'snapshot':
+        this.addRoom(packet.view.roomCode);
+        for (const p of packet.view.players) this.addPlayer(p.id);
+        for (const id of Object.keys(packet.view.roster)) this.addPlayer(id);
+        for (const id of packet.away) this.addPlayer(id);
+        break;
+      case 'chat':
+        this.addPlayer(packet.message.from);
+        break;
+      case 'chatLog':
+        for (const m of packet.messages) this.addPlayer(m.from);
+        break;
+      case 'roomList':
+        for (const room of packet.rooms) this.addRoom(room.code);
+        break;
+      case 'playerGone':
+      case 'playerBack':
+        this.addPlayer(packet.playerId);
+        break;
+      default:
+        break;
+    }
+  }
+
+  normalize<T>(value: T): T {
+    return this.normalizeValue(value) as T;
+  }
+
+  private addPlayer(id: string): void {
+    if (!this.players.has(id)) this.players.set(id, `p${this.players.size}`);
+  }
+
+  private addRoom(code: string): void {
+    if (!this.rooms.has(code)) {
+      const letter = String.fromCharCode(65 + (this.rooms.size % 26));
+      this.rooms.set(code, letter.repeat(4));
+    }
+  }
+
+  private normalizeValue(value: unknown): unknown {
+    if (typeof value === 'string') {
+      return this.players.get(value) ?? this.rooms.get(value) ?? value;
+    }
+    if (Array.isArray(value)) {
+      return value.map((v) => this.normalizeValue(v));
+    }
+    if (value !== null && typeof value === 'object') {
+      const out: Record<string, unknown> = {};
+      for (const [k, v] of Object.entries(value)) {
+        const key = this.players.get(k) ?? this.rooms.get(k) ?? k;
+        out[key] = this.normalizeValue(v);
+      }
+      return out;
+    }
+    return value;
+  }
+}
+
+/** One real WS client that captures every server packet it receives. */
+class CaptureClient {
+  readonly packets: ServerPacket[] = [];
+  selfId: string | null = null;
+  view: ViewState | null = null;
+  lastEventId = -1;
+  private waiters: Array<{
+    pred: (p: ServerPacket) => boolean;
+    resolve: (p: ServerPacket) => void;
+    timer: NodeJS.Timeout;
+  }> = [];
+
+  constructor(
+    readonly ws: WebSocket,
+    private readonly normalizer: Normalizer,
+  ) {
+    ws.on('message', (raw) => this.onPacket(JSON.parse(raw.toString()) as ServerPacket));
+  }
+
+  private onPacket(packet: ServerPacket): void {
+    this.packets.push(packet);
+    this.normalizer.observe(packet);
+    if (packet.type === 'hello') this.selfId = packet.playerId;
+    if (packet.type === 'snapshot' && this.view === null) {
+      this.view = packet.view;
+      this.lastEventId = packet.lastEventId;
+    }
+    if (packet.type === 'event' && this.view !== null && this.selfId !== null && packet.id > this.lastEventId) {
+      this.view = reduceView(this.view, packet.event, this.selfId);
+      this.lastEventId = packet.id;
+    }
+    for (const waiter of [...this.waiters]) {
+      if (waiter.pred(packet)) {
+        clearTimeout(waiter.timer);
+        this.waiters = this.waiters.filter((w) => w !== waiter);
+        waiter.resolve(packet);
+      }
+    }
+  }
+
+  send(packet: ClientPacket): void {
+    this.ws.send(JSON.stringify(packet));
+  }
+
+  sendRaw(text: string): void {
+    this.ws.send(text);
+  }
+
+  waitFor(pred: (p: ServerPacket) => boolean, timeoutMs = 5000): Promise<ServerPacket> {
+    const hit = this.packets.find(pred);
+    if (hit !== undefined) return Promise.resolve(hit);
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        this.waiters = this.waiters.filter((w) => w.resolve !== resolve);
+        reject(new Error(`timeout waiting for packet (received ${this.packets.length} so far)`));
+      }, timeoutMs);
+      this.waiters.push({ pred, resolve, timer });
+    });
+  }
+
+  async close(): Promise<void> {
+    if (this.ws.readyState === WebSocket.CLOSED) return;
+    const closed = once(this.ws, 'close');
+    this.ws.close();
+    await closed;
+  }
+}
+
+async function connect(port: number, normalizer: Normalizer): Promise<CaptureClient> {
+  const ws = new WebSocket(`ws://localhost:${port}/ws`);
+  await once(ws, 'open');
+  return new CaptureClient(ws, normalizer);
+}
+
+/** Wait until every client's packet count stays unchanged for a quiet beat. */
+async function settle(clients: CaptureClient[], quietMs = 20): Promise<void> {
+  let lastCounts = '';
+  let quietSince = Date.now();
+  const deadline = Date.now() + 5000;
+  while (Date.now() < deadline) {
+    const counts = clients.map((c) => c.packets.length).join(',');
+    if (counts !== lastCounts) {
+      lastCounts = counts;
+      quietSince = Date.now();
+    } else if (Date.now() - quietSince >= quietMs) {
+      return;
+    }
+    await sleep(4);
+  }
+  throw new Error('clients did not settle');
+}
+
+async function waitForCount(
+  client: CaptureClient,
+  pred: (p: ServerPacket) => boolean,
+  count: number,
+  timeoutMs = 5000,
+): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (client.packets.filter(pred).length >= count) return;
+    await sleep(5);
+  }
+  throw new Error(`timeout waiting for ${count} matching packets`);
+}
+
+/** Run one capture against a fresh server with a seeded random source. */
+async function withServer<T>(seed: number, fn: (port: number) => Promise<T>): Promise<T> {
+  const originalRandom = Math.random;
+  Math.random = seededRandom(seed);
+  const app = await createApp({ port: 0, staticRoot: null });
+  try {
+    return await fn(app.port);
+  } finally {
+    await app.close();
+    Math.random = originalRandom;
+  }
+}
+
+async function closeAll(clients: CaptureClient[]): Promise<void> {
+  for (const c of clients) await c.close();
+}
+
+interface RoomHandles {
+  clients: CaptureClient[];
+  roomCode: string;
+}
+
+/** Create a room and fill it to capacity (the final join auto-starts). */
+async function openRoom(
+  port: number,
+  normalizer: Normalizer,
+  capacity: 2 | 3 | 4,
+  names: string[],
+): Promise<RoomHandles> {
+  const first = await connect(port, normalizer);
+  first.send({ type: 'createRoom', name: names[0]!, capacity });
+  const hello = (await first.waitFor((p) => p.type === 'hello')) as HelloPacket;
+  await first.waitFor((p) => p.type === 'snapshot');
+  const clients = [first];
+  for (let i = 1; i < capacity; i++) {
+    const client = await connect(port, normalizer);
+    client.send({ type: 'joinRoom', roomCode: hello.roomCode, name: names[i]! });
+    await client.waitFor((p) => p.type === 'snapshot');
+    clients.push(client);
+    await settle(clients);
+  }
+  await settle(clients);
+  return { clients, roomCode: hello.roomCode };
+}
+
+/**
+ * Play deterministic legal moves (always `which: 0`, first target, first
+ * named rank) until `stopWhen()` is true. Round ends are advanced with
+ * `nextRound`; match ends stop the loop.
+ */
+async function playMoves(
+  clients: CaptureClient[],
+  stopWhen: () => boolean,
+  maxSteps = 4000,
+): Promise<void> {
+  for (let step = 0; step < maxSteps; step++) {
+    if (stopWhen()) return;
+    let acted = false;
+    for (const client of clients) {
+      const v = client.view;
+      if (v === null) continue;
+      if (v.phase === 'roundEnded') {
+        client.send({ type: 'nextRound' });
+        await settle(clients);
+        acted = true;
+        break;
+      }
+      if (v.phase === 'matchEnded') {
+        acted = true;
+        break;
+      }
+      if (v.phase === 'round' && v.pendingChoice !== null && v.pendingChoice.playerId === client.selfId) {
+        const pc = v.pendingChoice;
+        const choice: Choice = pc.kind === 'guard'
+          ? { kind: 'guard', targetPlayerId: pc.targets[0]!, namedRank: pc.namedOptions[0]! }
+          : { kind: pc.kind, targetPlayerId: pc.targets[0]! };
+        client.send({ type: 'choice', choice });
+        await settle(clients);
+        acted = true;
+        break;
+      }
+      if (v.phase === 'round' && v.pendingChoice === null && v.currentTurn === client.selfId) {
+        client.send({ type: 'playCard', which: 0 });
+        await settle(clients);
+        acted = true;
+        break;
+      }
+    }
+    if (!acted) await sleep(5);
+  }
+  if (!stopWhen()) throw new Error('playMoves exceeded max steps');
+}
+
+function eventTypesSeen(packets: ServerPacket[]): Set<string> {
+  const types = new Set<string>();
+  for (const p of packets) {
+    if (p.type === 'event') types.add(p.event.type);
+  }
+  return types;
+}
+
+function normalizeClients(
+  normalizer: Normalizer,
+  clients: Record<string, CaptureClient[] | CaptureClient>,
+): Record<string, ServerPacket[]> {
+  const out: Record<string, ServerPacket[]> = {};
+  for (const [label, value] of Object.entries(clients)) {
+    const list = Array.isArray(value) ? value : [value];
+    out[label] = list.flatMap((c) => c.packets).map((p) => normalizer.normalize(p));
+  }
+  return out;
+}
+
+function fixture(name: string, description: string, clients: Record<string, ServerPacket[]>): FixtureFile {
+  const data = { name, description, clients };
+  return { fileName: `${name}.json`, data, serialized: JSON.stringify(data, null, 2) + '\n' };
+}
+
+// ---------------------------------------------------------------------------
+// Scenarios
+// ---------------------------------------------------------------------------
+
+/** 2-seat room: hello, snapshot, full match event streams (private payloads
+ *  per seat), chat; rematches if a needed private event did not surface. */
+async function captureTwoPlayer(): Promise<FixtureFile> {
+  return withServer(0x2b1e, async (port) => {
+    const normalizer = new Normalizer();
+    const { clients } = await openRoom(port, normalizer, 2, ['Alice', 'Bob']);
+    const [alice] = clients;
+    try {
+      alice!.send({ type: 'chat', text: 'good luck' });
+      await settle(clients);
+      const wanted = ['cardDealt', 'cardDrawn', 'handPeeked', 'handTraded'];
+      for (let match = 0; match < 5; match++) {
+        await playMoves(clients, () => clients.some((c) => c.view?.phase === 'matchEnded'));
+        const seen = eventTypesSeen(clients.flatMap((c) => c.packets));
+        if (wanted.every((t) => seen.has(t))) break;
+        if (match === 4) throw new Error(`2p fixture never saw: ${wanted.filter((t) => !seen.has(t)).join(', ')}`);
+        alice!.send({ type: 'rematch' });
+        await settle(clients);
+      }
+      await settle(clients);
+      return fixture(
+        'two-player-room',
+        'Two-seat room: hello, private-hand snapshots, chat, and full-match event streams with per-seat private payloads (deal, draw, peek, trade).',
+        normalizeClients(normalizer, { seat0: clients[0]!, seat1: clients[1]! }),
+      );
+    } finally {
+      await closeAll(clients);
+    }
+  });
+}
+
+/** 3- and 4-seat rooms: snapshot + event stream through one complete round. */
+async function captureMultiPlayer(capacity: 3 | 4): Promise<FixtureFile> {
+  const names = capacity === 3 ? ['Alice', 'Bob', 'Carol'] : ['Alice', 'Bob', 'Carol', 'Dave'];
+  return withServer(0x3000 + capacity, async (port) => {
+    const normalizer = new Normalizer();
+    const { clients } = await openRoom(port, normalizer, capacity, names);
+    try {
+      await playMoves(clients, () => clients.some((c) => c.view?.phase === 'roundEnded' || c.view?.phase === 'matchEnded'));
+      await settle(clients);
+      const clientsMap: Record<string, CaptureClient> = {};
+      clients.forEach((c, i) => { clientsMap[`seat${i}`] = c; });
+      return fixture(
+        `${capacity === 3 ? 'three' : 'four'}-player-room`,
+        `${capacity}-seat room: private-hand snapshots and one complete round of event streams for every seat.`,
+        normalizeClients(normalizer, clientsMap),
+      );
+    } finally {
+      await closeAll(clients);
+    }
+  });
+}
+
+/** The room directory pushes and request responses a Home browser receives. */
+async function captureRoomDirectory(): Promise<FixtureFile> {
+  return withServer(0xd1ec, async (port) => {
+    const normalizer = new Normalizer();
+    const browser = await connect(port, normalizer);
+    const others: CaptureClient[] = [];
+    try {
+      browser.send({ type: 'roomList' });
+      await waitForCount(browser, (p) => p.type === 'roomList', 1);
+      await settle([browser]);
+
+      const host = await connect(port, normalizer);
+      others.push(host);
+      host.send({ type: 'createRoom', name: 'Alice', capacity: 3 });
+      const hello = (await host.waitFor((p) => p.type === 'hello')) as HelloPacket;
+      await host.waitFor((p) => p.type === 'snapshot');
+      await waitForCount(browser, (p) => p.type === 'roomList', 2);
+      await settle([browser, host]);
+
+      const bob = await connect(port, normalizer);
+      others.push(bob);
+      bob.send({ type: 'joinRoom', roomCode: hello.roomCode, name: 'Bob' });
+      await bob.waitFor((p) => p.type === 'snapshot');
+      await waitForCount(browser, (p) => p.type === 'roomList', 3);
+      await settle([browser, host, bob]);
+
+      browser.send({ type: 'roomList' });
+      await waitForCount(browser, (p) => p.type === 'roomList', 4);
+      await settle([browser, host, bob]);
+
+      const carol = await connect(port, normalizer);
+      others.push(carol);
+      carol.send({ type: 'joinRoom', roomCode: hello.roomCode, name: 'Carol' });
+      await carol.waitFor((p) => p.type === 'snapshot');
+      await waitForCount(browser, (p) => p.type === 'roomList', 5);
+      await settle([browser, host, bob, carol]);
+
+      const lists = browser.packets.filter((p): p is RoomListPacket => p.type === 'roomList');
+      const seated = lists.map((l) => l.rooms[0]?.seated ?? 0);
+      if (seated.join(',') !== '0,1,2,2,0') {
+        throw new Error(`unexpected room directory sequence: ${seated.join(',')}`);
+      }
+
+      return fixture(
+        'room-directory',
+        'A browsing Home socket: roomList request/response and pushes as an open room fills (create, join, re-request, auto-start removal).',
+        { browser: normalizeClients(normalizer, { browser }).browser! },
+      );
+    } finally {
+      await browser.close();
+      await closeAll(others);
+    }
+  });
+}
+
+/** Drop, resume keeping the stale view, then fresh resume — replay + chatLog. */
+async function captureReconnectResume(): Promise<FixtureFile> {
+  return withServer(0x7e51, async (port) => {
+    const normalizer = new Normalizer();
+    const { clients } = await openRoom(port, normalizer, 2, ['Alice', 'Bob']);
+    const [alice, bob] = clients as [CaptureClient, CaptureClient];
+    let resumed: CaptureClient | null = null;
+    let fresh: CaptureClient | null = null;
+    try {
+      alice.send({ type: 'chat', text: 'before drop' });
+      await settle(clients);
+      // Play until Alice has finished a turn and the turn sits with Bob.
+      await playMoves(
+        clients,
+        () => bob.view?.phase === 'round' && bob.view.pendingChoice === null && bob.view.currentTurn === bob.selfId,
+      );
+
+      await alice.close();
+      await bob.waitFor((p) => p.type === 'playerGone');
+      await settle([bob]);
+
+      // Bob plays one turn while Alice is gone.
+      await playMoves(
+        [bob],
+        () => bob.view?.pendingChoice === null && (bob.view?.phase !== 'round' || bob.view?.currentTurn !== bob.selfId),
+      );
+      await settle([bob]);
+
+      const aliceId = alice.selfId!;
+      const aliceLastEventId = alice.lastEventId;
+
+      // Resume keeping the stale view: replay events after lastEventId + chatLog.
+      resumed = await connect(port, normalizer);
+      resumed.send({ type: 'resume', playerId: aliceId, lastEventId: aliceLastEventId });
+      await resumed.waitFor((p) => p.type === 'chatLog');
+      await settle([bob, resumed]);
+
+      // Drop again, then resume with lastEventId -1 (fresh client path).
+      await resumed.close();
+      await waitForCount(bob, (p) => p.type === 'playerGone', 2);
+      await settle([bob]);
+
+      fresh = await connect(port, normalizer);
+      fresh.send({ type: 'resume', playerId: aliceId, lastEventId: -1 });
+      await fresh.waitFor((p) => p.type === 'chatLog');
+      await settle([bob, fresh]);
+
+      return fixture(
+        'reconnect-resume',
+        'Mid-round drop: playerGone, a keep-view resume (events after lastEventId + chatLog), a second drop, and a fresh resume (snapshot + full replay).',
+        normalizeClients(normalizer, { 'alice-initial': alice, bob, 'alice-resumed': resumed, 'alice-resumed-fresh': fresh }),
+      );
+    } finally {
+      await closeAll([alice, bob]);
+      if (resumed !== null) await resumed.close();
+      if (fresh !== null) await fresh.close();
+    }
+  });
+}
+
+/** Error packets (with and without params) and the roomClosed teardown. */
+async function captureErrorsAndClose(): Promise<FixtureFile> {
+  return withServer(0xe220, async (port) => {
+    const normalizer = new Normalizer();
+    const errors = await connect(port, normalizer);
+    const otherClients: CaptureClient[] = [];
+    try {
+      errors.send({ type: 'joinRoom', roomCode: 'ZZZZ', name: 'Lost' });
+      await errors.waitFor((p) => p.type === 'error' && (p as ErrorPacket).code === 'room_not_found');
+
+      errors.sendRaw('not json');
+      await errors.waitFor((p) => p.type === 'error' && (p as ErrorPacket).code === 'invalid_json');
+
+      errors.send({ type: 'playCard', which: 0 });
+      await errors.waitFor((p) => p.type === 'error' && (p as ErrorPacket).code === 'not_in_room');
+
+      errors.sendRaw(JSON.stringify({ type: 'bogus' }));
+      await errors.waitFor((p) => p.type === 'error' && (p as ErrorPacket).code === 'unknown_packet');
+
+      errors.sendRaw(JSON.stringify({ type: 'resume', playerId: 123, lastEventId: 'x' }));
+      await errors.waitFor((p) => p.type === 'error' && (p as ErrorPacket).code === 'invalid_resume_packet');
+      await settle([errors]);
+
+      // roomClosed: the other player deliberately leaves a 2-seat match.
+      const { clients } = await openRoom(port, normalizer, 2, ['Alice', 'Bob']);
+      const [alice, bob] = clients as [CaptureClient, CaptureClient];
+      otherClients.push(alice, bob);
+      bob.send({ type: 'chat', text: '   ' });
+      await bob.waitFor((p) => p.type === 'error' && (p as ErrorPacket).code === 'empty_chat');
+      await settle(clients);
+
+      alice.send({ type: 'leave' });
+      await bob.waitFor((p) => p.type === 'roomClosed');
+      const closed = bob.packets.find((p): p is RoomClosedPacket => p.type === 'roomClosed')!;
+      if (closed.code !== 'player_left') throw new Error(`unexpected roomClosed code ${closed.code}`);
+      await settle([bob]);
+
+      return fixture(
+        'errors-and-close',
+        'Wire error codes (room_not_found, invalid_json, not_in_room, unknown_packet with params, invalid_resume_packet, empty_chat) and a 2-seat player_left roomClosed notice.',
+        normalizeClients(normalizer, { errors, bob }),
+      );
+    } finally {
+      await errors.close();
+      await closeAll(otherClients);
+    }
+  });
+}
+
+/** Build and normalize every committed fixture (no disk writes). */
+export async function buildFixtures(): Promise<FixtureFile[]> {
+  return [
+    await captureTwoPlayer(),
+    await captureMultiPlayer(3),
+    await captureMultiPlayer(4),
+    await captureRoomDirectory(),
+    await captureReconnectResume(),
+    await captureErrorsAndClose(),
+  ];
+}
+
+async function main(): Promise<void> {
+  const fixtures = await buildFixtures();
+  await mkdir(FIXTURE_DIR, { recursive: true });
+  for (const f of fixtures) {
+    await writeFile(join(FIXTURE_DIR, f.fileName), f.serialized, 'utf8');
+    console.log(`wrote ${f.fileName} (${f.data.clients ? Object.values(f.data.clients).reduce((n, list) => n + list.length, 0) : 0} packets)`);
+  }
+}
+
+const isMain = process.argv[1] !== undefined && pathToFileURL(resolve(process.argv[1])).href === import.meta.url;
+if (isMain) {
+  main().catch((err) => {
+    console.error(err);
+    process.exitCode = 1;
+  });
+}

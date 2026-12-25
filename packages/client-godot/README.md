@@ -23,6 +23,9 @@ tickets live in `.scratch/love-letter-godot/`.
 
 # Open the project in the editor.
 /Applications/Godot.app/Contents/MacOS/Godot --editor --path packages/client-godot
+
+# Regenerate the committed protocol fixtures from the real server (rarely needed).
+npm run protocol:fixtures --workspace @love-letter/server
 ```
 
 ## Layout
@@ -33,7 +36,9 @@ tickets live in `.scratch/love-letter-godot/`.
 | `assets/cards/` | Existing rank-keyed card PNGs, backs, and logo (art unchanged) |
 | `assets/fonts/` | Bundled OFL fonts — Cinzel Decorative (display) + Inter (HUD) — with licenses |
 | `theme/` | `palette.gd` (oxblood & gold palette) and `court_theme.tres` (`Theme` skeleton) |
+| `net/` | Wire protocol packet classes (`packets.gd`) and WebSocket transport (`net.gd`) |
 | `tests/` | Zero-addon headless runner (`run.gd`), base class (`test_case.gd`), `test_*.gd` suites |
+| `tests/fixtures/` | Server-generated JSON wire fixtures parsed by the Godot tests |
 | `.godot/`, `builds/` | Gitignored import cache and export artifacts |
 
 ## Tests

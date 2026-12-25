@@ -7,7 +7,7 @@ set that makes protocol drift a failing test in both languages.
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 ## Scope
 
@@ -35,3 +35,7 @@ set that makes protocol drift a failing test in both languages.
 - Round-trip encode of each `ClientPacket` matches the protocol shape
   (including `which: 0|1`, `choice` variants, `resume` ids).
 - Fixture export is deterministic/modulo ids; TS drift test passes.
+
+## Comments
+
+- **2026-12-25** — implemented: `packages/client-godot/net/packets.gd` (typed Server/Client packet classes, validation, encode/decode), `net/net.gd` (WebSocketPeer transport, URL normalization, signals), `packages/server/scripts/export-fixtures.ts` + `protocol:fixtures` npm script, committed fixtures under `packages/client-godot/tests/fixtures/`, TS drift test (`packages/server/test/fixtures.test.ts`), and Godot tests (27 total passing, 7933 assertions). Verified Net end-to-end against the real server (connect → send `roomList` → poll → decoded `RoomList` received).

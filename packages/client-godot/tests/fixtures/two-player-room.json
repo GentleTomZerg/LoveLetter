@@ -1,0 +1,9189 @@
+{
+  "name": "two-player-room",
+  "description": "Two-seat room: hello, private-hand snapshots, chat, and full-match event streams with per-seat private payloads (deal, draw, peek, trade).",
+  "clients": {
+    "seat0": [
+      {
+        "type": "hello",
+        "playerId": "p0",
+        "roomCode": "AAAA"
+      },
+      {
+        "type": "snapshot",
+        "view": {
+          "phase": "lobby",
+          "roomCode": "AAAA",
+          "capacity": 2,
+          "tokenTarget": 7,
+          "roundNumber": 0,
+          "players": [
+            {
+              "id": "p0",
+              "name": "Alice",
+              "robot": false,
+              "tokens": 0,
+              "out": false,
+              "protected": false,
+              "discardPile": [],
+              "handCount": 0
+            }
+          ],
+          "currentTurn": null,
+          "pendingChoice": null,
+          "deckCount": 0,
+          "burnedCount": 0,
+          "faceUpRemoved": [],
+          "roundWinnerIds": [],
+          "matchWinnerId": null,
+          "hand": [],
+          "log": [],
+          "logSeq": 0,
+          "roster": {
+            "p0": "Alice"
+          }
+        },
+        "lastEventId": 1,
+        "away": []
+      },
+      {
+        "type": "event",
+        "id": 2,
+        "event": {
+          "type": "playerJoined",
+          "player": {
+            "id": "p1",
+            "name": "Bob",
+            "robot": false
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 3,
+        "event": {
+          "type": "roundStarted",
+          "roundNumber": 1,
+          "firstPlayerId": "p0",
+          "deckCount": 10,
+          "faceUpRemoved": [
+            {
+              "rank": 1,
+              "name": "Guard"
+            },
+            {
+              "rank": 1,
+              "name": "Guard"
+            },
+            {
+              "rank": 5,
+              "name": "Prince"
+            }
+          ]
+        }
+      },
+      {
+        "type": "event",
+        "id": 4,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p0",
+          "card": {
+            "rank": 2,
+            "name": "Priest"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 5,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p1",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 6,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 7,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": {
+            "rank": 4,
+            "name": "Handmaid"
+          }
+        }
+      },
+      {
+        "type": "chat",
+        "message": {
+          "from": "p0",
+          "name": "Alice",
+          "text": "good luck"
+        }
+      },
+      {
+        "type": "event",
+        "id": 8,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 2,
+            "name": "Priest"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 9,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p0",
+          "pendingChoice": {
+            "kind": "priest",
+            "playerId": "p0",
+            "targets": [
+              "p1"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 10,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p0",
+          "choice": {
+            "kind": "priest",
+            "targetPlayerId": "p1"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 11,
+        "event": {
+          "type": "handPeeked",
+          "playerId": "p0",
+          "targetPlayerId": "p1",
+          "card": {
+            "rank": 4,
+            "name": "Handmaid"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 12,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 13,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 14,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 4,
+            "name": "Handmaid"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 15,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 16,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": {
+            "rank": 2,
+            "name": "Priest"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 17,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 4,
+            "name": "Handmaid"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 18,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 19,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 20,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 7,
+            "name": "Countess"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 21,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 22,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 23,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 2,
+            "name": "Priest"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 24,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p0",
+          "pendingChoice": {
+            "kind": "priest",
+            "playerId": "p0",
+            "targets": [
+              "p1"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 25,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p0",
+          "choice": {
+            "kind": "priest",
+            "targetPlayerId": "p1"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 26,
+        "event": {
+          "type": "handPeeked",
+          "playerId": "p0",
+          "targetPlayerId": "p1",
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 27,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 28,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 29,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 30,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p1",
+          "pendingChoice": {
+            "kind": "guard",
+            "playerId": "p1",
+            "targets": [
+              "p0"
+            ],
+            "namedOptions": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 31,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p1",
+          "choice": {
+            "kind": "guard",
+            "targetPlayerId": "p0",
+            "namedRank": 2
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 32,
+        "event": {
+          "type": "guardMissed",
+          "playerId": "p1",
+          "targetId": "p0",
+          "guessRank": 2,
+          "rank": 1
+        }
+      },
+      {
+        "type": "event",
+        "id": 33,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 34,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": {
+            "rank": 8,
+            "name": "Princess"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 35,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 36,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p0",
+          "pendingChoice": {
+            "kind": "baron",
+            "playerId": "p0",
+            "targets": [
+              "p1"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 37,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p0",
+          "choice": {
+            "kind": "baron",
+            "targetPlayerId": "p1"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 38,
+        "event": {
+          "type": "handRevealed",
+          "playerId": "p1",
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 39,
+        "event": {
+          "type": "playerEliminated",
+          "playerId": "p1",
+          "reason": "baron"
+        }
+      },
+      {
+        "type": "event",
+        "id": 40,
+        "event": {
+          "type": "roundEnded",
+          "winnerIds": [
+            "p0"
+          ],
+          "reason": "last-standing"
+        }
+      },
+      {
+        "type": "event",
+        "id": 41,
+        "event": {
+          "type": "roundStarted",
+          "roundNumber": 2,
+          "firstPlayerId": "p0",
+          "deckCount": 10,
+          "faceUpRemoved": [
+            {
+              "rank": 1,
+              "name": "Guard"
+            },
+            {
+              "rank": 3,
+              "name": "Baron"
+            },
+            {
+              "rank": 2,
+              "name": "Priest"
+            }
+          ]
+        }
+      },
+      {
+        "type": "event",
+        "id": 42,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p0",
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 43,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p1",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 44,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 45,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 46,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 47,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p0",
+          "pendingChoice": {
+            "kind": "guard",
+            "playerId": "p0",
+            "targets": [
+              "p1"
+            ],
+            "namedOptions": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 48,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p0",
+          "choice": {
+            "kind": "guard",
+            "targetPlayerId": "p1",
+            "namedRank": 2
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 49,
+        "event": {
+          "type": "guardMissed",
+          "playerId": "p0",
+          "targetId": "p1",
+          "guessRank": 2,
+          "rank": 1
+        }
+      },
+      {
+        "type": "event",
+        "id": 50,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 51,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 52,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 6,
+            "name": "King"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 53,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p1",
+          "pendingChoice": {
+            "kind": "king",
+            "playerId": "p1",
+            "targets": [
+              "p0"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 54,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p1",
+          "choice": {
+            "kind": "king",
+            "targetPlayerId": "p0"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 55,
+        "event": {
+          "type": "handTraded",
+          "playerId": "p1",
+          "cards": null,
+          "count": 1
+        }
+      },
+      {
+        "type": "event",
+        "id": 56,
+        "event": {
+          "type": "handTraded",
+          "playerId": "p0",
+          "cards": [
+            {
+              "rank": 1,
+              "name": "Guard"
+            }
+          ],
+          "count": 1
+        }
+      },
+      {
+        "type": "event",
+        "id": 57,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 58,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 59,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 60,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p0",
+          "pendingChoice": {
+            "kind": "guard",
+            "playerId": "p0",
+            "targets": [
+              "p1"
+            ],
+            "namedOptions": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 61,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p0",
+          "choice": {
+            "kind": "guard",
+            "targetPlayerId": "p1",
+            "namedRank": 2
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 62,
+        "event": {
+          "type": "guardMissed",
+          "playerId": "p0",
+          "targetId": "p1",
+          "guessRank": 2,
+          "rank": 1
+        }
+      },
+      {
+        "type": "event",
+        "id": 63,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 64,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 65,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 66,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p1",
+          "pendingChoice": {
+            "kind": "baron",
+            "playerId": "p1",
+            "targets": [
+              "p0"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 67,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p1",
+          "choice": {
+            "kind": "baron",
+            "targetPlayerId": "p0"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 68,
+        "event": {
+          "type": "handRevealed",
+          "playerId": "p0",
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 69,
+        "event": {
+          "type": "playerEliminated",
+          "playerId": "p0",
+          "reason": "baron"
+        }
+      },
+      {
+        "type": "event",
+        "id": 70,
+        "event": {
+          "type": "roundEnded",
+          "winnerIds": [
+            "p1"
+          ],
+          "reason": "last-standing"
+        }
+      },
+      {
+        "type": "event",
+        "id": 71,
+        "event": {
+          "type": "roundStarted",
+          "roundNumber": 3,
+          "firstPlayerId": "p1",
+          "deckCount": 10,
+          "faceUpRemoved": [
+            {
+              "rank": 3,
+              "name": "Baron"
+            },
+            {
+              "rank": 8,
+              "name": "Princess"
+            },
+            {
+              "rank": 5,
+              "name": "Prince"
+            }
+          ]
+        }
+      },
+      {
+        "type": "event",
+        "id": 72,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p0",
+          "card": {
+            "rank": 4,
+            "name": "Handmaid"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 73,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p1",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 74,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 75,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 76,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 7,
+            "name": "Countess"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 77,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 78,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 79,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 4,
+            "name": "Handmaid"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 80,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 81,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 82,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 83,
+        "event": {
+          "type": "cardFizzled",
+          "playerId": "p1",
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 84,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 85,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": {
+            "rank": 5,
+            "name": "Prince"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 86,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 87,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p0",
+          "pendingChoice": {
+            "kind": "guard",
+            "playerId": "p0",
+            "targets": [
+              "p1"
+            ],
+            "namedOptions": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 88,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p0",
+          "choice": {
+            "kind": "guard",
+            "targetPlayerId": "p1",
+            "namedRank": 2
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 89,
+        "event": {
+          "type": "guardMissed",
+          "playerId": "p0",
+          "targetId": "p1",
+          "guessRank": 2,
+          "rank": 1
+        }
+      },
+      {
+        "type": "event",
+        "id": 90,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 91,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 92,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 93,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p1",
+          "pendingChoice": {
+            "kind": "baron",
+            "playerId": "p1",
+            "targets": [
+              "p0"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 94,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p1",
+          "choice": {
+            "kind": "baron",
+            "targetPlayerId": "p0"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 95,
+        "event": {
+          "type": "handRevealed",
+          "playerId": "p1",
+          "card": {
+            "rank": 4,
+            "name": "Handmaid"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 96,
+        "event": {
+          "type": "playerEliminated",
+          "playerId": "p1",
+          "reason": "baron"
+        }
+      },
+      {
+        "type": "event",
+        "id": 97,
+        "event": {
+          "type": "roundEnded",
+          "winnerIds": [
+            "p0"
+          ],
+          "reason": "last-standing"
+        }
+      },
+      {
+        "type": "event",
+        "id": 98,
+        "event": {
+          "type": "roundStarted",
+          "roundNumber": 4,
+          "firstPlayerId": "p0",
+          "deckCount": 10,
+          "faceUpRemoved": [
+            {
+              "rank": 1,
+              "name": "Guard"
+            },
+            {
+              "rank": 1,
+              "name": "Guard"
+            },
+            {
+              "rank": 1,
+              "name": "Guard"
+            }
+          ]
+        }
+      },
+      {
+        "type": "event",
+        "id": 99,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p0",
+          "card": {
+            "rank": 2,
+            "name": "Priest"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 100,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p1",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 101,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 102,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": {
+            "rank": 5,
+            "name": "Prince"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 103,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 2,
+            "name": "Priest"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 104,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p0",
+          "pendingChoice": {
+            "kind": "priest",
+            "playerId": "p0",
+            "targets": [
+              "p1"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 105,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p0",
+          "choice": {
+            "kind": "priest",
+            "targetPlayerId": "p1"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 106,
+        "event": {
+          "type": "handPeeked",
+          "playerId": "p0",
+          "targetPlayerId": "p1",
+          "card": {
+            "rank": 4,
+            "name": "Handmaid"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 107,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 108,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 109,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 4,
+            "name": "Handmaid"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 110,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 111,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": {
+            "rank": 4,
+            "name": "Handmaid"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 112,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 5,
+            "name": "Prince"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 113,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p0",
+          "pendingChoice": {
+            "kind": "prince",
+            "playerId": "p0",
+            "targets": [
+              "p0"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 114,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p0",
+          "choice": {
+            "kind": "prince",
+            "targetPlayerId": "p0"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 115,
+        "event": {
+          "type": "cardDiscarded",
+          "playerId": "p0",
+          "card": {
+            "rank": 4,
+            "name": "Handmaid"
+          },
+          "reason": "prince"
+        }
+      },
+      {
+        "type": "event",
+        "id": 116,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": {
+            "rank": 6,
+            "name": "King"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 117,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 118,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 119,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 2,
+            "name": "Priest"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 120,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p1",
+          "pendingChoice": {
+            "kind": "priest",
+            "playerId": "p1",
+            "targets": [
+              "p0"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 121,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p1",
+          "choice": {
+            "kind": "priest",
+            "targetPlayerId": "p0"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 122,
+        "event": {
+          "type": "handPeeked",
+          "playerId": "p1",
+          "targetPlayerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 123,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 124,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 125,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 6,
+            "name": "King"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 126,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p0",
+          "pendingChoice": {
+            "kind": "king",
+            "playerId": "p0",
+            "targets": [
+              "p1"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 127,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p0",
+          "choice": {
+            "kind": "king",
+            "targetPlayerId": "p1"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 128,
+        "event": {
+          "type": "handTraded",
+          "playerId": "p0",
+          "cards": [
+            {
+              "rank": 1,
+              "name": "Guard"
+            }
+          ],
+          "count": 1
+        }
+      },
+      {
+        "type": "event",
+        "id": 129,
+        "event": {
+          "type": "handTraded",
+          "playerId": "p1",
+          "cards": null,
+          "count": 1
+        }
+      },
+      {
+        "type": "event",
+        "id": 130,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 131,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 132,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 133,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p1",
+          "pendingChoice": {
+            "kind": "guard",
+            "playerId": "p1",
+            "targets": [
+              "p0"
+            ],
+            "namedOptions": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 134,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p1",
+          "choice": {
+            "kind": "guard",
+            "targetPlayerId": "p0",
+            "namedRank": 2
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 135,
+        "event": {
+          "type": "guardMissed",
+          "playerId": "p1",
+          "targetId": "p0",
+          "guessRank": 2,
+          "rank": 1
+        }
+      },
+      {
+        "type": "event",
+        "id": 136,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 137,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": {
+            "rank": 5,
+            "name": "Prince"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 138,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 139,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p0",
+          "pendingChoice": {
+            "kind": "guard",
+            "playerId": "p0",
+            "targets": [
+              "p1"
+            ],
+            "namedOptions": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 140,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p0",
+          "choice": {
+            "kind": "guard",
+            "targetPlayerId": "p1",
+            "namedRank": 2
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 141,
+        "event": {
+          "type": "guardMissed",
+          "playerId": "p0",
+          "targetId": "p1",
+          "guessRank": 2,
+          "rank": 1
+        }
+      },
+      {
+        "type": "event",
+        "id": 142,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 143,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 144,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 145,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p1",
+          "pendingChoice": {
+            "kind": "baron",
+            "playerId": "p1",
+            "targets": [
+              "p0"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 146,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p1",
+          "choice": {
+            "kind": "baron",
+            "targetPlayerId": "p0"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 147,
+        "event": {
+          "type": "handRevealed",
+          "playerId": "p0",
+          "card": {
+            "rank": 5,
+            "name": "Prince"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 148,
+        "event": {
+          "type": "playerEliminated",
+          "playerId": "p0",
+          "reason": "baron"
+        }
+      },
+      {
+        "type": "event",
+        "id": 149,
+        "event": {
+          "type": "roundEnded",
+          "winnerIds": [
+            "p1"
+          ],
+          "reason": "last-standing"
+        }
+      },
+      {
+        "type": "event",
+        "id": 150,
+        "event": {
+          "type": "roundStarted",
+          "roundNumber": 5,
+          "firstPlayerId": "p1",
+          "deckCount": 10,
+          "faceUpRemoved": [
+            {
+              "rank": 6,
+              "name": "King"
+            },
+            {
+              "rank": 2,
+              "name": "Priest"
+            },
+            {
+              "rank": 5,
+              "name": "Prince"
+            }
+          ]
+        }
+      },
+      {
+        "type": "event",
+        "id": 151,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p0",
+          "card": {
+            "rank": 8,
+            "name": "Princess"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 152,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p1",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 153,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 154,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 155,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 5,
+            "name": "Prince"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 156,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p1",
+          "pendingChoice": {
+            "kind": "prince",
+            "playerId": "p1",
+            "targets": [
+              "p0",
+              "p1"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 157,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p1",
+          "choice": {
+            "kind": "prince",
+            "targetPlayerId": "p0"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 158,
+        "event": {
+          "type": "cardDiscarded",
+          "playerId": "p0",
+          "card": {
+            "rank": 8,
+            "name": "Princess"
+          },
+          "reason": "prince"
+        }
+      },
+      {
+        "type": "event",
+        "id": 159,
+        "event": {
+          "type": "playerEliminated",
+          "playerId": "p0",
+          "reason": "princess"
+        }
+      },
+      {
+        "type": "event",
+        "id": 160,
+        "event": {
+          "type": "roundEnded",
+          "winnerIds": [
+            "p1"
+          ],
+          "reason": "last-standing"
+        }
+      },
+      {
+        "type": "event",
+        "id": 161,
+        "event": {
+          "type": "roundStarted",
+          "roundNumber": 6,
+          "firstPlayerId": "p1",
+          "deckCount": 10,
+          "faceUpRemoved": [
+            {
+              "rank": 7,
+              "name": "Countess"
+            },
+            {
+              "rank": 5,
+              "name": "Prince"
+            },
+            {
+              "rank": 1,
+              "name": "Guard"
+            }
+          ]
+        }
+      },
+      {
+        "type": "event",
+        "id": 162,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p0",
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 163,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p1",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 164,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 165,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 166,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 167,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p1",
+          "pendingChoice": {
+            "kind": "baron",
+            "playerId": "p1",
+            "targets": [
+              "p0"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 168,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p1",
+          "choice": {
+            "kind": "baron",
+            "targetPlayerId": "p0"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 169,
+        "event": {
+          "type": "handRevealed",
+          "playerId": "p0",
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 170,
+        "event": {
+          "type": "playerEliminated",
+          "playerId": "p0",
+          "reason": "baron"
+        }
+      },
+      {
+        "type": "event",
+        "id": 171,
+        "event": {
+          "type": "roundEnded",
+          "winnerIds": [
+            "p1"
+          ],
+          "reason": "last-standing"
+        }
+      },
+      {
+        "type": "event",
+        "id": 172,
+        "event": {
+          "type": "roundStarted",
+          "roundNumber": 7,
+          "firstPlayerId": "p1",
+          "deckCount": 10,
+          "faceUpRemoved": [
+            {
+              "rank": 6,
+              "name": "King"
+            },
+            {
+              "rank": 1,
+              "name": "Guard"
+            },
+            {
+              "rank": 8,
+              "name": "Princess"
+            }
+          ]
+        }
+      },
+      {
+        "type": "event",
+        "id": 173,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p0",
+          "card": {
+            "rank": 5,
+            "name": "Prince"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 174,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p1",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 175,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 176,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 177,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 2,
+            "name": "Priest"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 178,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p1",
+          "pendingChoice": {
+            "kind": "priest",
+            "playerId": "p1",
+            "targets": [
+              "p0"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 179,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p1",
+          "choice": {
+            "kind": "priest",
+            "targetPlayerId": "p0"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 180,
+        "event": {
+          "type": "handPeeked",
+          "playerId": "p1",
+          "targetPlayerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 181,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 182,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 183,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 5,
+            "name": "Prince"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 184,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p0",
+          "pendingChoice": {
+            "kind": "prince",
+            "playerId": "p0",
+            "targets": [
+              "p0",
+              "p1"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 185,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p0",
+          "choice": {
+            "kind": "prince",
+            "targetPlayerId": "p0"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 186,
+        "event": {
+          "type": "cardDiscarded",
+          "playerId": "p0",
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          },
+          "reason": "prince"
+        }
+      },
+      {
+        "type": "event",
+        "id": 187,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 188,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 189,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 190,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 191,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p1",
+          "pendingChoice": {
+            "kind": "guard",
+            "playerId": "p1",
+            "targets": [
+              "p0"
+            ],
+            "namedOptions": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 192,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p1",
+          "choice": {
+            "kind": "guard",
+            "targetPlayerId": "p0",
+            "namedRank": 2
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 193,
+        "event": {
+          "type": "guardMissed",
+          "playerId": "p1",
+          "targetId": "p0",
+          "guessRank": 2,
+          "rank": 1
+        }
+      },
+      {
+        "type": "event",
+        "id": 194,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 195,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": {
+            "rank": 4,
+            "name": "Handmaid"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 196,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 197,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p0",
+          "pendingChoice": {
+            "kind": "guard",
+            "playerId": "p0",
+            "targets": [
+              "p1"
+            ],
+            "namedOptions": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 198,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p0",
+          "choice": {
+            "kind": "guard",
+            "targetPlayerId": "p1",
+            "namedRank": 2
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 199,
+        "event": {
+          "type": "guardMissed",
+          "playerId": "p0",
+          "targetId": "p1",
+          "guessRank": 2,
+          "rank": 1
+        }
+      },
+      {
+        "type": "event",
+        "id": 200,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 201,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 202,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 4,
+            "name": "Handmaid"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 203,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 204,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": {
+            "rank": 7,
+            "name": "Countess"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 205,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 4,
+            "name": "Handmaid"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 206,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 207,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 208,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 209,
+        "event": {
+          "type": "cardFizzled",
+          "playerId": "p1",
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 210,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 211,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 212,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 7,
+            "name": "Countess"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 213,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 214,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 215,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 5,
+            "name": "Prince"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 216,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p1",
+          "pendingChoice": {
+            "kind": "prince",
+            "playerId": "p1",
+            "targets": [
+              "p0",
+              "p1"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 217,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p1",
+          "choice": {
+            "kind": "prince",
+            "targetPlayerId": "p0"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 218,
+        "event": {
+          "type": "cardDiscarded",
+          "playerId": "p0",
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          },
+          "reason": "prince"
+        }
+      },
+      {
+        "type": "event",
+        "id": 219,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": {
+            "rank": 2,
+            "name": "Priest"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 220,
+        "event": {
+          "type": "handRevealed",
+          "playerId": "p0",
+          "card": {
+            "rank": 2,
+            "name": "Priest"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 221,
+        "event": {
+          "type": "handRevealed",
+          "playerId": "p1",
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 222,
+        "event": {
+          "type": "roundEnded",
+          "winnerIds": [
+            "p1"
+          ],
+          "reason": "highest-hand"
+        }
+      },
+      {
+        "type": "event",
+        "id": 223,
+        "event": {
+          "type": "roundStarted",
+          "roundNumber": 8,
+          "firstPlayerId": "p1",
+          "deckCount": 10,
+          "faceUpRemoved": [
+            {
+              "rank": 7,
+              "name": "Countess"
+            },
+            {
+              "rank": 1,
+              "name": "Guard"
+            },
+            {
+              "rank": 3,
+              "name": "Baron"
+            }
+          ]
+        }
+      },
+      {
+        "type": "event",
+        "id": 224,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p0",
+          "card": {
+            "rank": 6,
+            "name": "King"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 225,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p1",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 226,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 227,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 228,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 8,
+            "name": "Princess"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 229,
+        "event": {
+          "type": "handRevealed",
+          "playerId": "p1",
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 230,
+        "event": {
+          "type": "playerEliminated",
+          "playerId": "p1",
+          "reason": "princess"
+        }
+      },
+      {
+        "type": "event",
+        "id": 231,
+        "event": {
+          "type": "roundEnded",
+          "winnerIds": [
+            "p0"
+          ],
+          "reason": "last-standing"
+        }
+      },
+      {
+        "type": "event",
+        "id": 232,
+        "event": {
+          "type": "roundStarted",
+          "roundNumber": 9,
+          "firstPlayerId": "p0",
+          "deckCount": 10,
+          "faceUpRemoved": [
+            {
+              "rank": 1,
+              "name": "Guard"
+            },
+            {
+              "rank": 1,
+              "name": "Guard"
+            },
+            {
+              "rank": 6,
+              "name": "King"
+            }
+          ]
+        }
+      },
+      {
+        "type": "event",
+        "id": 233,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p0",
+          "card": {
+            "rank": 5,
+            "name": "Prince"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 234,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p1",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 235,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 236,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 237,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 5,
+            "name": "Prince"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 238,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p0",
+          "pendingChoice": {
+            "kind": "prince",
+            "playerId": "p0",
+            "targets": [
+              "p0",
+              "p1"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 239,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p0",
+          "choice": {
+            "kind": "prince",
+            "targetPlayerId": "p0"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 240,
+        "event": {
+          "type": "cardDiscarded",
+          "playerId": "p0",
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          },
+          "reason": "prince"
+        }
+      },
+      {
+        "type": "event",
+        "id": 241,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 242,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 243,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 244,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 7,
+            "name": "Countess"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 245,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 246,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": {
+            "rank": 5,
+            "name": "Prince"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 247,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 248,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p0",
+          "pendingChoice": {
+            "kind": "baron",
+            "playerId": "p0",
+            "targets": [
+              "p1"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 249,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p0",
+          "choice": {
+            "kind": "baron",
+            "targetPlayerId": "p1"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 250,
+        "event": {
+          "type": "handRevealed",
+          "playerId": "p1",
+          "card": {
+            "rank": 4,
+            "name": "Handmaid"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 251,
+        "event": {
+          "type": "playerEliminated",
+          "playerId": "p1",
+          "reason": "baron"
+        }
+      },
+      {
+        "type": "event",
+        "id": 252,
+        "event": {
+          "type": "roundEnded",
+          "winnerIds": [
+            "p0"
+          ],
+          "reason": "last-standing"
+        }
+      },
+      {
+        "type": "event",
+        "id": 253,
+        "event": {
+          "type": "roundStarted",
+          "roundNumber": 10,
+          "firstPlayerId": "p0",
+          "deckCount": 10,
+          "faceUpRemoved": [
+            {
+              "rank": 1,
+              "name": "Guard"
+            },
+            {
+              "rank": 1,
+              "name": "Guard"
+            },
+            {
+              "rank": 5,
+              "name": "Prince"
+            }
+          ]
+        }
+      },
+      {
+        "type": "event",
+        "id": 254,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p0",
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 255,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p1",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 256,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 257,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": {
+            "rank": 5,
+            "name": "Prince"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 258,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 259,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p0",
+          "pendingChoice": {
+            "kind": "baron",
+            "playerId": "p0",
+            "targets": [
+              "p1"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 260,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p0",
+          "choice": {
+            "kind": "baron",
+            "targetPlayerId": "p1"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 261,
+        "event": {
+          "type": "handRevealed",
+          "playerId": "p1",
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 262,
+        "event": {
+          "type": "playerEliminated",
+          "playerId": "p1",
+          "reason": "baron"
+        }
+      },
+      {
+        "type": "event",
+        "id": 263,
+        "event": {
+          "type": "roundEnded",
+          "winnerIds": [
+            "p0"
+          ],
+          "reason": "last-standing"
+        }
+      },
+      {
+        "type": "event",
+        "id": 264,
+        "event": {
+          "type": "roundStarted",
+          "roundNumber": 11,
+          "firstPlayerId": "p0",
+          "deckCount": 10,
+          "faceUpRemoved": [
+            {
+              "rank": 5,
+              "name": "Prince"
+            },
+            {
+              "rank": 1,
+              "name": "Guard"
+            },
+            {
+              "rank": 3,
+              "name": "Baron"
+            }
+          ]
+        }
+      },
+      {
+        "type": "event",
+        "id": 265,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p0",
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 266,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p1",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 267,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 268,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": {
+            "rank": 2,
+            "name": "Priest"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 269,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 270,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p0",
+          "pendingChoice": {
+            "kind": "guard",
+            "playerId": "p0",
+            "targets": [
+              "p1"
+            ],
+            "namedOptions": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 271,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p0",
+          "choice": {
+            "kind": "guard",
+            "targetPlayerId": "p1",
+            "namedRank": 2
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 272,
+        "event": {
+          "type": "guardMissed",
+          "playerId": "p0",
+          "targetId": "p1",
+          "guessRank": 2,
+          "rank": 1
+        }
+      },
+      {
+        "type": "event",
+        "id": 273,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 274,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 275,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 4,
+            "name": "Handmaid"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 276,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 277,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 278,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 2,
+            "name": "Priest"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 279,
+        "event": {
+          "type": "cardFizzled",
+          "playerId": "p0",
+          "card": {
+            "rank": 2,
+            "name": "Priest"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 280,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 281,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 282,
+        "event": {
+          "type": "cardDiscarded",
+          "playerId": "p1",
+          "card": {
+            "rank": 7,
+            "name": "Countess"
+          },
+          "reason": "countess"
+        }
+      },
+      {
+        "type": "event",
+        "id": 283,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 6,
+            "name": "King"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 284,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p1",
+          "pendingChoice": {
+            "kind": "king",
+            "playerId": "p1",
+            "targets": [
+              "p0"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 285,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p1",
+          "choice": {
+            "kind": "king",
+            "targetPlayerId": "p0"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 286,
+        "event": {
+          "type": "handTraded",
+          "playerId": "p1",
+          "cards": null,
+          "count": 1
+        }
+      },
+      {
+        "type": "event",
+        "id": 287,
+        "event": {
+          "type": "handTraded",
+          "playerId": "p0",
+          "cards": [],
+          "count": 0
+        }
+      },
+      {
+        "type": "event",
+        "id": 288,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 289,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": {
+            "rank": 4,
+            "name": "Handmaid"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 290,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 4,
+            "name": "Handmaid"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 291,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 292,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 293,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 294,
+        "event": {
+          "type": "cardFizzled",
+          "playerId": "p1",
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 295,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 296,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 297,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 298,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p0",
+          "pendingChoice": {
+            "kind": "guard",
+            "playerId": "p0",
+            "targets": [
+              "p1"
+            ],
+            "namedOptions": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 299,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p0",
+          "choice": {
+            "kind": "guard",
+            "targetPlayerId": "p1",
+            "namedRank": 2
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 300,
+        "event": {
+          "type": "guardMissed",
+          "playerId": "p0",
+          "targetId": "p1",
+          "guessRank": 2,
+          "rank": 1
+        }
+      },
+      {
+        "type": "event",
+        "id": 301,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 302,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 303,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 8,
+            "name": "Princess"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 304,
+        "event": {
+          "type": "handRevealed",
+          "playerId": "p1",
+          "card": {
+            "rank": 5,
+            "name": "Prince"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 305,
+        "event": {
+          "type": "playerEliminated",
+          "playerId": "p1",
+          "reason": "princess"
+        }
+      },
+      {
+        "type": "event",
+        "id": 306,
+        "event": {
+          "type": "roundEnded",
+          "winnerIds": [
+            "p0"
+          ],
+          "reason": "last-standing"
+        }
+      },
+      {
+        "type": "event",
+        "id": 307,
+        "event": {
+          "type": "roundStarted",
+          "roundNumber": 12,
+          "firstPlayerId": "p0",
+          "deckCount": 10,
+          "faceUpRemoved": [
+            {
+              "rank": 2,
+              "name": "Priest"
+            },
+            {
+              "rank": 8,
+              "name": "Princess"
+            },
+            {
+              "rank": 5,
+              "name": "Prince"
+            }
+          ]
+        }
+      },
+      {
+        "type": "event",
+        "id": 308,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p0",
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 309,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p1",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 310,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 311,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": {
+            "rank": 6,
+            "name": "King"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 312,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 313,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p0",
+          "pendingChoice": {
+            "kind": "guard",
+            "playerId": "p0",
+            "targets": [
+              "p1"
+            ],
+            "namedOptions": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 314,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p0",
+          "choice": {
+            "kind": "guard",
+            "targetPlayerId": "p1",
+            "namedRank": 2
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 315,
+        "event": {
+          "type": "guardMissed",
+          "playerId": "p0",
+          "targetId": "p1",
+          "guessRank": 2,
+          "rank": 1
+        }
+      },
+      {
+        "type": "event",
+        "id": 316,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 317,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 318,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 319,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p1",
+          "pendingChoice": {
+            "kind": "guard",
+            "playerId": "p1",
+            "targets": [
+              "p0"
+            ],
+            "namedOptions": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 320,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p1",
+          "choice": {
+            "kind": "guard",
+            "targetPlayerId": "p0",
+            "namedRank": 2
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 321,
+        "event": {
+          "type": "guardMissed",
+          "playerId": "p1",
+          "targetId": "p0",
+          "guessRank": 2,
+          "rank": 1
+        }
+      },
+      {
+        "type": "event",
+        "id": 322,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 323,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": {
+            "rank": 5,
+            "name": "Prince"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 324,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 6,
+            "name": "King"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 325,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p0",
+          "pendingChoice": {
+            "kind": "king",
+            "playerId": "p0",
+            "targets": [
+              "p1"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 326,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p0",
+          "choice": {
+            "kind": "king",
+            "targetPlayerId": "p1"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 327,
+        "event": {
+          "type": "handTraded",
+          "playerId": "p0",
+          "cards": [
+            {
+              "rank": 1,
+              "name": "Guard"
+            }
+          ],
+          "count": 1
+        }
+      },
+      {
+        "type": "event",
+        "id": 328,
+        "event": {
+          "type": "handTraded",
+          "playerId": "p1",
+          "cards": null,
+          "count": 1
+        }
+      },
+      {
+        "type": "event",
+        "id": 329,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 330,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 331,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 5,
+            "name": "Prince"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 332,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p1",
+          "pendingChoice": {
+            "kind": "prince",
+            "playerId": "p1",
+            "targets": [
+              "p0",
+              "p1"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 333,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p1",
+          "choice": {
+            "kind": "prince",
+            "targetPlayerId": "p0"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 334,
+        "event": {
+          "type": "cardDiscarded",
+          "playerId": "p0",
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          },
+          "reason": "prince"
+        }
+      },
+      {
+        "type": "event",
+        "id": 335,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 336,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 337,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": {
+            "rank": 2,
+            "name": "Priest"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 338,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 339,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p0",
+          "pendingChoice": {
+            "kind": "baron",
+            "playerId": "p0",
+            "targets": [
+              "p1"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 340,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p0",
+          "choice": {
+            "kind": "baron",
+            "targetPlayerId": "p1"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 341,
+        "event": {
+          "type": "handRevealed",
+          "playerId": "p0",
+          "card": {
+            "rank": 2,
+            "name": "Priest"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 342,
+        "event": {
+          "type": "playerEliminated",
+          "playerId": "p0",
+          "reason": "baron"
+        }
+      },
+      {
+        "type": "event",
+        "id": 343,
+        "event": {
+          "type": "roundEnded",
+          "winnerIds": [
+            "p1"
+          ],
+          "reason": "last-standing"
+        }
+      },
+      {
+        "type": "event",
+        "id": 344,
+        "event": {
+          "type": "roundStarted",
+          "roundNumber": 13,
+          "firstPlayerId": "p1",
+          "deckCount": 10,
+          "faceUpRemoved": [
+            {
+              "rank": 3,
+              "name": "Baron"
+            },
+            {
+              "rank": 4,
+              "name": "Handmaid"
+            },
+            {
+              "rank": 2,
+              "name": "Priest"
+            }
+          ]
+        }
+      },
+      {
+        "type": "event",
+        "id": 345,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p0",
+          "card": {
+            "rank": 5,
+            "name": "Prince"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 346,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p1",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 347,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 348,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 349,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 350,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p1",
+          "pendingChoice": {
+            "kind": "guard",
+            "playerId": "p1",
+            "targets": [
+              "p0"
+            ],
+            "namedOptions": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 351,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p1",
+          "choice": {
+            "kind": "guard",
+            "targetPlayerId": "p0",
+            "namedRank": 2
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 352,
+        "event": {
+          "type": "guardMissed",
+          "playerId": "p1",
+          "targetId": "p0",
+          "guessRank": 2,
+          "rank": 1
+        }
+      },
+      {
+        "type": "event",
+        "id": 353,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 354,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 355,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 5,
+            "name": "Prince"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 356,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p0",
+          "pendingChoice": {
+            "kind": "prince",
+            "playerId": "p0",
+            "targets": [
+              "p0",
+              "p1"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 357,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p0",
+          "choice": {
+            "kind": "prince",
+            "targetPlayerId": "p0"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 358,
+        "event": {
+          "type": "cardDiscarded",
+          "playerId": "p0",
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          },
+          "reason": "prince"
+        }
+      },
+      {
+        "type": "event",
+        "id": 359,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 360,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 361,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 362,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 7,
+            "name": "Countess"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 363,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 364,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": {
+            "rank": 6,
+            "name": "King"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 365,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 366,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p0",
+          "pendingChoice": {
+            "kind": "guard",
+            "playerId": "p0",
+            "targets": [
+              "p1"
+            ],
+            "namedOptions": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 367,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p0",
+          "choice": {
+            "kind": "guard",
+            "targetPlayerId": "p1",
+            "namedRank": 2
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 368,
+        "event": {
+          "type": "guardMissed",
+          "playerId": "p0",
+          "targetId": "p1",
+          "guessRank": 2,
+          "rank": 1
+        }
+      },
+      {
+        "type": "event",
+        "id": 369,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 370,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 371,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 372,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p1",
+          "pendingChoice": {
+            "kind": "baron",
+            "playerId": "p1",
+            "targets": [
+              "p0"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 373,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p1",
+          "choice": {
+            "kind": "baron",
+            "targetPlayerId": "p0"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 374,
+        "event": {
+          "type": "handRevealed",
+          "playerId": "p1",
+          "card": {
+            "rank": 5,
+            "name": "Prince"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 375,
+        "event": {
+          "type": "playerEliminated",
+          "playerId": "p1",
+          "reason": "baron"
+        }
+      },
+      {
+        "type": "event",
+        "id": 376,
+        "event": {
+          "type": "roundEnded",
+          "winnerIds": [
+            "p0"
+          ],
+          "reason": "last-standing"
+        }
+      },
+      {
+        "type": "event",
+        "id": 377,
+        "event": {
+          "type": "matchEnded",
+          "winnerId": "p0"
+        }
+      }
+    ],
+    "seat1": [
+      {
+        "type": "hello",
+        "playerId": "p1",
+        "roomCode": "AAAA"
+      },
+      {
+        "type": "snapshot",
+        "view": {
+          "phase": "round",
+          "roomCode": "AAAA",
+          "capacity": 2,
+          "tokenTarget": 7,
+          "roundNumber": 1,
+          "players": [
+            {
+              "id": "p0",
+              "name": "Alice",
+              "robot": false,
+              "tokens": 0,
+              "out": false,
+              "protected": false,
+              "discardPile": [],
+              "handCount": 2
+            },
+            {
+              "id": "p1",
+              "name": "Bob",
+              "robot": false,
+              "tokens": 0,
+              "out": false,
+              "protected": false,
+              "discardPile": [],
+              "handCount": 1
+            }
+          ],
+          "currentTurn": "p0",
+          "pendingChoice": null,
+          "deckCount": 9,
+          "burnedCount": 1,
+          "faceUpRemoved": [
+            {
+              "rank": 1,
+              "name": "Guard"
+            },
+            {
+              "rank": 1,
+              "name": "Guard"
+            },
+            {
+              "rank": 5,
+              "name": "Prince"
+            }
+          ],
+          "roundWinnerIds": [],
+          "matchWinnerId": null,
+          "hand": [
+            {
+              "rank": 4,
+              "name": "Handmaid"
+            }
+          ],
+          "log": [],
+          "logSeq": 0,
+          "roster": {
+            "p0": "Alice",
+            "p1": "Bob"
+          }
+        },
+        "lastEventId": 7,
+        "away": []
+      },
+      {
+        "type": "chat",
+        "message": {
+          "from": "p0",
+          "name": "Alice",
+          "text": "good luck"
+        }
+      },
+      {
+        "type": "event",
+        "id": 8,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 2,
+            "name": "Priest"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 9,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p0",
+          "pendingChoice": {
+            "kind": "priest",
+            "playerId": "p0",
+            "targets": [
+              "p1"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 10,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p0",
+          "choice": {
+            "kind": "priest",
+            "targetPlayerId": "p1"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 11,
+        "event": {
+          "type": "handPeeked",
+          "playerId": "p0",
+          "targetPlayerId": "p1",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 12,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 13,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": {
+            "rank": 7,
+            "name": "Countess"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 14,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 4,
+            "name": "Handmaid"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 15,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 16,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 17,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 4,
+            "name": "Handmaid"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 18,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 19,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 20,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 7,
+            "name": "Countess"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 21,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 22,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 23,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 2,
+            "name": "Priest"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 24,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p0",
+          "pendingChoice": {
+            "kind": "priest",
+            "playerId": "p0",
+            "targets": [
+              "p1"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 25,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p0",
+          "choice": {
+            "kind": "priest",
+            "targetPlayerId": "p1"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 26,
+        "event": {
+          "type": "handPeeked",
+          "playerId": "p0",
+          "targetPlayerId": "p1",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 27,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 28,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 29,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 30,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p1",
+          "pendingChoice": {
+            "kind": "guard",
+            "playerId": "p1",
+            "targets": [
+              "p0"
+            ],
+            "namedOptions": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 31,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p1",
+          "choice": {
+            "kind": "guard",
+            "targetPlayerId": "p0",
+            "namedRank": 2
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 32,
+        "event": {
+          "type": "guardMissed",
+          "playerId": "p1",
+          "targetId": "p0",
+          "guessRank": 2,
+          "rank": 1
+        }
+      },
+      {
+        "type": "event",
+        "id": 33,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 34,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 35,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 36,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p0",
+          "pendingChoice": {
+            "kind": "baron",
+            "playerId": "p0",
+            "targets": [
+              "p1"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 37,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p0",
+          "choice": {
+            "kind": "baron",
+            "targetPlayerId": "p1"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 38,
+        "event": {
+          "type": "handRevealed",
+          "playerId": "p1",
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 39,
+        "event": {
+          "type": "playerEliminated",
+          "playerId": "p1",
+          "reason": "baron"
+        }
+      },
+      {
+        "type": "event",
+        "id": 40,
+        "event": {
+          "type": "roundEnded",
+          "winnerIds": [
+            "p0"
+          ],
+          "reason": "last-standing"
+        }
+      },
+      {
+        "type": "event",
+        "id": 41,
+        "event": {
+          "type": "roundStarted",
+          "roundNumber": 2,
+          "firstPlayerId": "p0",
+          "deckCount": 10,
+          "faceUpRemoved": [
+            {
+              "rank": 1,
+              "name": "Guard"
+            },
+            {
+              "rank": 3,
+              "name": "Baron"
+            },
+            {
+              "rank": 2,
+              "name": "Priest"
+            }
+          ]
+        }
+      },
+      {
+        "type": "event",
+        "id": 42,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 43,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p1",
+          "card": {
+            "rank": 6,
+            "name": "King"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 44,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 45,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 46,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 47,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p0",
+          "pendingChoice": {
+            "kind": "guard",
+            "playerId": "p0",
+            "targets": [
+              "p1"
+            ],
+            "namedOptions": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 48,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p0",
+          "choice": {
+            "kind": "guard",
+            "targetPlayerId": "p1",
+            "namedRank": 2
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 49,
+        "event": {
+          "type": "guardMissed",
+          "playerId": "p0",
+          "targetId": "p1",
+          "guessRank": 2,
+          "rank": 1
+        }
+      },
+      {
+        "type": "event",
+        "id": 50,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 51,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 52,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 6,
+            "name": "King"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 53,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p1",
+          "pendingChoice": {
+            "kind": "king",
+            "playerId": "p1",
+            "targets": [
+              "p0"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 54,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p1",
+          "choice": {
+            "kind": "king",
+            "targetPlayerId": "p0"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 55,
+        "event": {
+          "type": "handTraded",
+          "playerId": "p1",
+          "cards": [
+            {
+              "rank": 3,
+              "name": "Baron"
+            }
+          ],
+          "count": 1
+        }
+      },
+      {
+        "type": "event",
+        "id": 56,
+        "event": {
+          "type": "handTraded",
+          "playerId": "p0",
+          "cards": null,
+          "count": 1
+        }
+      },
+      {
+        "type": "event",
+        "id": 57,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 58,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 59,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 60,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p0",
+          "pendingChoice": {
+            "kind": "guard",
+            "playerId": "p0",
+            "targets": [
+              "p1"
+            ],
+            "namedOptions": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 61,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p0",
+          "choice": {
+            "kind": "guard",
+            "targetPlayerId": "p1",
+            "namedRank": 2
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 62,
+        "event": {
+          "type": "guardMissed",
+          "playerId": "p0",
+          "targetId": "p1",
+          "guessRank": 2,
+          "rank": 1
+        }
+      },
+      {
+        "type": "event",
+        "id": 63,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 64,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": {
+            "rank": 4,
+            "name": "Handmaid"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 65,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 66,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p1",
+          "pendingChoice": {
+            "kind": "baron",
+            "playerId": "p1",
+            "targets": [
+              "p0"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 67,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p1",
+          "choice": {
+            "kind": "baron",
+            "targetPlayerId": "p0"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 68,
+        "event": {
+          "type": "handRevealed",
+          "playerId": "p0",
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 69,
+        "event": {
+          "type": "playerEliminated",
+          "playerId": "p0",
+          "reason": "baron"
+        }
+      },
+      {
+        "type": "event",
+        "id": 70,
+        "event": {
+          "type": "roundEnded",
+          "winnerIds": [
+            "p1"
+          ],
+          "reason": "last-standing"
+        }
+      },
+      {
+        "type": "event",
+        "id": 71,
+        "event": {
+          "type": "roundStarted",
+          "roundNumber": 3,
+          "firstPlayerId": "p1",
+          "deckCount": 10,
+          "faceUpRemoved": [
+            {
+              "rank": 3,
+              "name": "Baron"
+            },
+            {
+              "rank": 8,
+              "name": "Princess"
+            },
+            {
+              "rank": 5,
+              "name": "Prince"
+            }
+          ]
+        }
+      },
+      {
+        "type": "event",
+        "id": 72,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 73,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p1",
+          "card": {
+            "rank": 7,
+            "name": "Countess"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 74,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 75,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 76,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 7,
+            "name": "Countess"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 77,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 78,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 79,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 4,
+            "name": "Handmaid"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 80,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 81,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 82,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 83,
+        "event": {
+          "type": "cardFizzled",
+          "playerId": "p1",
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 84,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 85,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 86,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 87,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p0",
+          "pendingChoice": {
+            "kind": "guard",
+            "playerId": "p0",
+            "targets": [
+              "p1"
+            ],
+            "namedOptions": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 88,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p0",
+          "choice": {
+            "kind": "guard",
+            "targetPlayerId": "p1",
+            "namedRank": 2
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 89,
+        "event": {
+          "type": "guardMissed",
+          "playerId": "p0",
+          "targetId": "p1",
+          "guessRank": 2,
+          "rank": 1
+        }
+      },
+      {
+        "type": "event",
+        "id": 90,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 91,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": {
+            "rank": 4,
+            "name": "Handmaid"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 92,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 93,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p1",
+          "pendingChoice": {
+            "kind": "baron",
+            "playerId": "p1",
+            "targets": [
+              "p0"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 94,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p1",
+          "choice": {
+            "kind": "baron",
+            "targetPlayerId": "p0"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 95,
+        "event": {
+          "type": "handRevealed",
+          "playerId": "p1",
+          "card": {
+            "rank": 4,
+            "name": "Handmaid"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 96,
+        "event": {
+          "type": "playerEliminated",
+          "playerId": "p1",
+          "reason": "baron"
+        }
+      },
+      {
+        "type": "event",
+        "id": 97,
+        "event": {
+          "type": "roundEnded",
+          "winnerIds": [
+            "p0"
+          ],
+          "reason": "last-standing"
+        }
+      },
+      {
+        "type": "event",
+        "id": 98,
+        "event": {
+          "type": "roundStarted",
+          "roundNumber": 4,
+          "firstPlayerId": "p0",
+          "deckCount": 10,
+          "faceUpRemoved": [
+            {
+              "rank": 1,
+              "name": "Guard"
+            },
+            {
+              "rank": 1,
+              "name": "Guard"
+            },
+            {
+              "rank": 1,
+              "name": "Guard"
+            }
+          ]
+        }
+      },
+      {
+        "type": "event",
+        "id": 99,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 100,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p1",
+          "card": {
+            "rank": 4,
+            "name": "Handmaid"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 101,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 102,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 103,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 2,
+            "name": "Priest"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 104,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p0",
+          "pendingChoice": {
+            "kind": "priest",
+            "playerId": "p0",
+            "targets": [
+              "p1"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 105,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p0",
+          "choice": {
+            "kind": "priest",
+            "targetPlayerId": "p1"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 106,
+        "event": {
+          "type": "handPeeked",
+          "playerId": "p0",
+          "targetPlayerId": "p1",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 107,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 108,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": {
+            "rank": 2,
+            "name": "Priest"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 109,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 4,
+            "name": "Handmaid"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 110,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 111,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 112,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 5,
+            "name": "Prince"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 113,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p0",
+          "pendingChoice": {
+            "kind": "prince",
+            "playerId": "p0",
+            "targets": [
+              "p0"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 114,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p0",
+          "choice": {
+            "kind": "prince",
+            "targetPlayerId": "p0"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 115,
+        "event": {
+          "type": "cardDiscarded",
+          "playerId": "p0",
+          "card": {
+            "rank": 4,
+            "name": "Handmaid"
+          },
+          "reason": "prince"
+        }
+      },
+      {
+        "type": "event",
+        "id": 116,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 117,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 118,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 119,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 2,
+            "name": "Priest"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 120,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p1",
+          "pendingChoice": {
+            "kind": "priest",
+            "playerId": "p1",
+            "targets": [
+              "p0"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 121,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p1",
+          "choice": {
+            "kind": "priest",
+            "targetPlayerId": "p0"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 122,
+        "event": {
+          "type": "handPeeked",
+          "playerId": "p1",
+          "targetPlayerId": "p0",
+          "card": {
+            "rank": 6,
+            "name": "King"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 123,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 124,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 125,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 6,
+            "name": "King"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 126,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p0",
+          "pendingChoice": {
+            "kind": "king",
+            "playerId": "p0",
+            "targets": [
+              "p1"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 127,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p0",
+          "choice": {
+            "kind": "king",
+            "targetPlayerId": "p1"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 128,
+        "event": {
+          "type": "handTraded",
+          "playerId": "p0",
+          "cards": null,
+          "count": 1
+        }
+      },
+      {
+        "type": "event",
+        "id": 129,
+        "event": {
+          "type": "handTraded",
+          "playerId": "p1",
+          "cards": [
+            {
+              "rank": 1,
+              "name": "Guard"
+            }
+          ],
+          "count": 1
+        }
+      },
+      {
+        "type": "event",
+        "id": 130,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 131,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 132,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 133,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p1",
+          "pendingChoice": {
+            "kind": "guard",
+            "playerId": "p1",
+            "targets": [
+              "p0"
+            ],
+            "namedOptions": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 134,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p1",
+          "choice": {
+            "kind": "guard",
+            "targetPlayerId": "p0",
+            "namedRank": 2
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 135,
+        "event": {
+          "type": "guardMissed",
+          "playerId": "p1",
+          "targetId": "p0",
+          "guessRank": 2,
+          "rank": 1
+        }
+      },
+      {
+        "type": "event",
+        "id": 136,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 137,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 138,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 139,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p0",
+          "pendingChoice": {
+            "kind": "guard",
+            "playerId": "p0",
+            "targets": [
+              "p1"
+            ],
+            "namedOptions": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 140,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p0",
+          "choice": {
+            "kind": "guard",
+            "targetPlayerId": "p1",
+            "namedRank": 2
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 141,
+        "event": {
+          "type": "guardMissed",
+          "playerId": "p0",
+          "targetId": "p1",
+          "guessRank": 2,
+          "rank": 1
+        }
+      },
+      {
+        "type": "event",
+        "id": 142,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 143,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": {
+            "rank": 8,
+            "name": "Princess"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 144,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 145,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p1",
+          "pendingChoice": {
+            "kind": "baron",
+            "playerId": "p1",
+            "targets": [
+              "p0"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 146,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p1",
+          "choice": {
+            "kind": "baron",
+            "targetPlayerId": "p0"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 147,
+        "event": {
+          "type": "handRevealed",
+          "playerId": "p0",
+          "card": {
+            "rank": 5,
+            "name": "Prince"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 148,
+        "event": {
+          "type": "playerEliminated",
+          "playerId": "p0",
+          "reason": "baron"
+        }
+      },
+      {
+        "type": "event",
+        "id": 149,
+        "event": {
+          "type": "roundEnded",
+          "winnerIds": [
+            "p1"
+          ],
+          "reason": "last-standing"
+        }
+      },
+      {
+        "type": "event",
+        "id": 150,
+        "event": {
+          "type": "roundStarted",
+          "roundNumber": 5,
+          "firstPlayerId": "p1",
+          "deckCount": 10,
+          "faceUpRemoved": [
+            {
+              "rank": 6,
+              "name": "King"
+            },
+            {
+              "rank": 2,
+              "name": "Priest"
+            },
+            {
+              "rank": 5,
+              "name": "Prince"
+            }
+          ]
+        }
+      },
+      {
+        "type": "event",
+        "id": 151,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 152,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p1",
+          "card": {
+            "rank": 5,
+            "name": "Prince"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 153,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 154,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 155,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 5,
+            "name": "Prince"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 156,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p1",
+          "pendingChoice": {
+            "kind": "prince",
+            "playerId": "p1",
+            "targets": [
+              "p0",
+              "p1"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 157,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p1",
+          "choice": {
+            "kind": "prince",
+            "targetPlayerId": "p0"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 158,
+        "event": {
+          "type": "cardDiscarded",
+          "playerId": "p0",
+          "card": {
+            "rank": 8,
+            "name": "Princess"
+          },
+          "reason": "prince"
+        }
+      },
+      {
+        "type": "event",
+        "id": 159,
+        "event": {
+          "type": "playerEliminated",
+          "playerId": "p0",
+          "reason": "princess"
+        }
+      },
+      {
+        "type": "event",
+        "id": 160,
+        "event": {
+          "type": "roundEnded",
+          "winnerIds": [
+            "p1"
+          ],
+          "reason": "last-standing"
+        }
+      },
+      {
+        "type": "event",
+        "id": 161,
+        "event": {
+          "type": "roundStarted",
+          "roundNumber": 6,
+          "firstPlayerId": "p1",
+          "deckCount": 10,
+          "faceUpRemoved": [
+            {
+              "rank": 7,
+              "name": "Countess"
+            },
+            {
+              "rank": 5,
+              "name": "Prince"
+            },
+            {
+              "rank": 1,
+              "name": "Guard"
+            }
+          ]
+        }
+      },
+      {
+        "type": "event",
+        "id": 162,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 163,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p1",
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 164,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 165,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": {
+            "rank": 6,
+            "name": "King"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 166,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 167,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p1",
+          "pendingChoice": {
+            "kind": "baron",
+            "playerId": "p1",
+            "targets": [
+              "p0"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 168,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p1",
+          "choice": {
+            "kind": "baron",
+            "targetPlayerId": "p0"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 169,
+        "event": {
+          "type": "handRevealed",
+          "playerId": "p0",
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 170,
+        "event": {
+          "type": "playerEliminated",
+          "playerId": "p0",
+          "reason": "baron"
+        }
+      },
+      {
+        "type": "event",
+        "id": 171,
+        "event": {
+          "type": "roundEnded",
+          "winnerIds": [
+            "p1"
+          ],
+          "reason": "last-standing"
+        }
+      },
+      {
+        "type": "event",
+        "id": 172,
+        "event": {
+          "type": "roundStarted",
+          "roundNumber": 7,
+          "firstPlayerId": "p1",
+          "deckCount": 10,
+          "faceUpRemoved": [
+            {
+              "rank": 6,
+              "name": "King"
+            },
+            {
+              "rank": 1,
+              "name": "Guard"
+            },
+            {
+              "rank": 8,
+              "name": "Princess"
+            }
+          ]
+        }
+      },
+      {
+        "type": "event",
+        "id": 173,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 174,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p1",
+          "card": {
+            "rank": 2,
+            "name": "Priest"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 175,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 176,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 177,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 2,
+            "name": "Priest"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 178,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p1",
+          "pendingChoice": {
+            "kind": "priest",
+            "playerId": "p1",
+            "targets": [
+              "p0"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 179,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p1",
+          "choice": {
+            "kind": "priest",
+            "targetPlayerId": "p0"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 180,
+        "event": {
+          "type": "handPeeked",
+          "playerId": "p1",
+          "targetPlayerId": "p0",
+          "card": {
+            "rank": 5,
+            "name": "Prince"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 181,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 182,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 183,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 5,
+            "name": "Prince"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 184,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p0",
+          "pendingChoice": {
+            "kind": "prince",
+            "playerId": "p0",
+            "targets": [
+              "p0",
+              "p1"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 185,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p0",
+          "choice": {
+            "kind": "prince",
+            "targetPlayerId": "p0"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 186,
+        "event": {
+          "type": "cardDiscarded",
+          "playerId": "p0",
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          },
+          "reason": "prince"
+        }
+      },
+      {
+        "type": "event",
+        "id": 187,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 188,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 189,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": {
+            "rank": 4,
+            "name": "Handmaid"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 190,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 191,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p1",
+          "pendingChoice": {
+            "kind": "guard",
+            "playerId": "p1",
+            "targets": [
+              "p0"
+            ],
+            "namedOptions": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 192,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p1",
+          "choice": {
+            "kind": "guard",
+            "targetPlayerId": "p0",
+            "namedRank": 2
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 193,
+        "event": {
+          "type": "guardMissed",
+          "playerId": "p1",
+          "targetId": "p0",
+          "guessRank": 2,
+          "rank": 1
+        }
+      },
+      {
+        "type": "event",
+        "id": 194,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 195,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 196,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 197,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p0",
+          "pendingChoice": {
+            "kind": "guard",
+            "playerId": "p0",
+            "targets": [
+              "p1"
+            ],
+            "namedOptions": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 198,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p0",
+          "choice": {
+            "kind": "guard",
+            "targetPlayerId": "p1",
+            "namedRank": 2
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 199,
+        "event": {
+          "type": "guardMissed",
+          "playerId": "p0",
+          "targetId": "p1",
+          "guessRank": 2,
+          "rank": 1
+        }
+      },
+      {
+        "type": "event",
+        "id": 200,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 201,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 202,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 4,
+            "name": "Handmaid"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 203,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 204,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 205,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 4,
+            "name": "Handmaid"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 206,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 207,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": {
+            "rank": 5,
+            "name": "Prince"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 208,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 209,
+        "event": {
+          "type": "cardFizzled",
+          "playerId": "p1",
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 210,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 211,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 212,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 7,
+            "name": "Countess"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 213,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 214,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 215,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 5,
+            "name": "Prince"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 216,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p1",
+          "pendingChoice": {
+            "kind": "prince",
+            "playerId": "p1",
+            "targets": [
+              "p0",
+              "p1"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 217,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p1",
+          "choice": {
+            "kind": "prince",
+            "targetPlayerId": "p0"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 218,
+        "event": {
+          "type": "cardDiscarded",
+          "playerId": "p0",
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          },
+          "reason": "prince"
+        }
+      },
+      {
+        "type": "event",
+        "id": 219,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 220,
+        "event": {
+          "type": "handRevealed",
+          "playerId": "p0",
+          "card": {
+            "rank": 2,
+            "name": "Priest"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 221,
+        "event": {
+          "type": "handRevealed",
+          "playerId": "p1",
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 222,
+        "event": {
+          "type": "roundEnded",
+          "winnerIds": [
+            "p1"
+          ],
+          "reason": "highest-hand"
+        }
+      },
+      {
+        "type": "event",
+        "id": 223,
+        "event": {
+          "type": "roundStarted",
+          "roundNumber": 8,
+          "firstPlayerId": "p1",
+          "deckCount": 10,
+          "faceUpRemoved": [
+            {
+              "rank": 7,
+              "name": "Countess"
+            },
+            {
+              "rank": 1,
+              "name": "Guard"
+            },
+            {
+              "rank": 3,
+              "name": "Baron"
+            }
+          ]
+        }
+      },
+      {
+        "type": "event",
+        "id": 224,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 225,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p1",
+          "card": {
+            "rank": 8,
+            "name": "Princess"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 226,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 227,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 228,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 8,
+            "name": "Princess"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 229,
+        "event": {
+          "type": "handRevealed",
+          "playerId": "p1",
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 230,
+        "event": {
+          "type": "playerEliminated",
+          "playerId": "p1",
+          "reason": "princess"
+        }
+      },
+      {
+        "type": "event",
+        "id": 231,
+        "event": {
+          "type": "roundEnded",
+          "winnerIds": [
+            "p0"
+          ],
+          "reason": "last-standing"
+        }
+      },
+      {
+        "type": "event",
+        "id": 232,
+        "event": {
+          "type": "roundStarted",
+          "roundNumber": 9,
+          "firstPlayerId": "p0",
+          "deckCount": 10,
+          "faceUpRemoved": [
+            {
+              "rank": 1,
+              "name": "Guard"
+            },
+            {
+              "rank": 1,
+              "name": "Guard"
+            },
+            {
+              "rank": 6,
+              "name": "King"
+            }
+          ]
+        }
+      },
+      {
+        "type": "event",
+        "id": 233,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 234,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p1",
+          "card": {
+            "rank": 7,
+            "name": "Countess"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 235,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 236,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 237,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 5,
+            "name": "Prince"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 238,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p0",
+          "pendingChoice": {
+            "kind": "prince",
+            "playerId": "p0",
+            "targets": [
+              "p0",
+              "p1"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 239,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p0",
+          "choice": {
+            "kind": "prince",
+            "targetPlayerId": "p0"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 240,
+        "event": {
+          "type": "cardDiscarded",
+          "playerId": "p0",
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          },
+          "reason": "prince"
+        }
+      },
+      {
+        "type": "event",
+        "id": 241,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 242,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 243,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": {
+            "rank": 4,
+            "name": "Handmaid"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 244,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 7,
+            "name": "Countess"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 245,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 246,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 247,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 248,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p0",
+          "pendingChoice": {
+            "kind": "baron",
+            "playerId": "p0",
+            "targets": [
+              "p1"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 249,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p0",
+          "choice": {
+            "kind": "baron",
+            "targetPlayerId": "p1"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 250,
+        "event": {
+          "type": "handRevealed",
+          "playerId": "p1",
+          "card": {
+            "rank": 4,
+            "name": "Handmaid"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 251,
+        "event": {
+          "type": "playerEliminated",
+          "playerId": "p1",
+          "reason": "baron"
+        }
+      },
+      {
+        "type": "event",
+        "id": 252,
+        "event": {
+          "type": "roundEnded",
+          "winnerIds": [
+            "p0"
+          ],
+          "reason": "last-standing"
+        }
+      },
+      {
+        "type": "event",
+        "id": 253,
+        "event": {
+          "type": "roundStarted",
+          "roundNumber": 10,
+          "firstPlayerId": "p0",
+          "deckCount": 10,
+          "faceUpRemoved": [
+            {
+              "rank": 1,
+              "name": "Guard"
+            },
+            {
+              "rank": 1,
+              "name": "Guard"
+            },
+            {
+              "rank": 5,
+              "name": "Prince"
+            }
+          ]
+        }
+      },
+      {
+        "type": "event",
+        "id": 254,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 255,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p1",
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 256,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 257,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 258,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 259,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p0",
+          "pendingChoice": {
+            "kind": "baron",
+            "playerId": "p0",
+            "targets": [
+              "p1"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 260,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p0",
+          "choice": {
+            "kind": "baron",
+            "targetPlayerId": "p1"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 261,
+        "event": {
+          "type": "handRevealed",
+          "playerId": "p1",
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 262,
+        "event": {
+          "type": "playerEliminated",
+          "playerId": "p1",
+          "reason": "baron"
+        }
+      },
+      {
+        "type": "event",
+        "id": 263,
+        "event": {
+          "type": "roundEnded",
+          "winnerIds": [
+            "p0"
+          ],
+          "reason": "last-standing"
+        }
+      },
+      {
+        "type": "event",
+        "id": 264,
+        "event": {
+          "type": "roundStarted",
+          "roundNumber": 11,
+          "firstPlayerId": "p0",
+          "deckCount": 10,
+          "faceUpRemoved": [
+            {
+              "rank": 5,
+              "name": "Prince"
+            },
+            {
+              "rank": 1,
+              "name": "Guard"
+            },
+            {
+              "rank": 3,
+              "name": "Baron"
+            }
+          ]
+        }
+      },
+      {
+        "type": "event",
+        "id": 265,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 266,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p1",
+          "card": {
+            "rank": 4,
+            "name": "Handmaid"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 267,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 268,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 269,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 270,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p0",
+          "pendingChoice": {
+            "kind": "guard",
+            "playerId": "p0",
+            "targets": [
+              "p1"
+            ],
+            "namedOptions": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 271,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p0",
+          "choice": {
+            "kind": "guard",
+            "targetPlayerId": "p1",
+            "namedRank": 2
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 272,
+        "event": {
+          "type": "guardMissed",
+          "playerId": "p0",
+          "targetId": "p1",
+          "guessRank": 2,
+          "rank": 1
+        }
+      },
+      {
+        "type": "event",
+        "id": 273,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 274,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": {
+            "rank": 7,
+            "name": "Countess"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 275,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 4,
+            "name": "Handmaid"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 276,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 277,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 278,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 2,
+            "name": "Priest"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 279,
+        "event": {
+          "type": "cardFizzled",
+          "playerId": "p0",
+          "card": {
+            "rank": 2,
+            "name": "Priest"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 280,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 281,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": {
+            "rank": 6,
+            "name": "King"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 282,
+        "event": {
+          "type": "cardDiscarded",
+          "playerId": "p1",
+          "card": {
+            "rank": 7,
+            "name": "Countess"
+          },
+          "reason": "countess"
+        }
+      },
+      {
+        "type": "event",
+        "id": 283,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 6,
+            "name": "King"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 284,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p1",
+          "pendingChoice": {
+            "kind": "king",
+            "playerId": "p1",
+            "targets": [
+              "p0"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 285,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p1",
+          "choice": {
+            "kind": "king",
+            "targetPlayerId": "p0"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 286,
+        "event": {
+          "type": "handTraded",
+          "playerId": "p1",
+          "cards": [
+            {
+              "rank": 3,
+              "name": "Baron"
+            }
+          ],
+          "count": 1
+        }
+      },
+      {
+        "type": "event",
+        "id": 287,
+        "event": {
+          "type": "handTraded",
+          "playerId": "p0",
+          "cards": null,
+          "count": 0
+        }
+      },
+      {
+        "type": "event",
+        "id": 288,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 289,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 290,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 4,
+            "name": "Handmaid"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 291,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 292,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": {
+            "rank": 8,
+            "name": "Princess"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 293,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 294,
+        "event": {
+          "type": "cardFizzled",
+          "playerId": "p1",
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 295,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 296,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 297,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 298,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p0",
+          "pendingChoice": {
+            "kind": "guard",
+            "playerId": "p0",
+            "targets": [
+              "p1"
+            ],
+            "namedOptions": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 299,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p0",
+          "choice": {
+            "kind": "guard",
+            "targetPlayerId": "p1",
+            "namedRank": 2
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 300,
+        "event": {
+          "type": "guardMissed",
+          "playerId": "p0",
+          "targetId": "p1",
+          "guessRank": 2,
+          "rank": 1
+        }
+      },
+      {
+        "type": "event",
+        "id": 301,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 302,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": {
+            "rank": 5,
+            "name": "Prince"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 303,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 8,
+            "name": "Princess"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 304,
+        "event": {
+          "type": "handRevealed",
+          "playerId": "p1",
+          "card": {
+            "rank": 5,
+            "name": "Prince"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 305,
+        "event": {
+          "type": "playerEliminated",
+          "playerId": "p1",
+          "reason": "princess"
+        }
+      },
+      {
+        "type": "event",
+        "id": 306,
+        "event": {
+          "type": "roundEnded",
+          "winnerIds": [
+            "p0"
+          ],
+          "reason": "last-standing"
+        }
+      },
+      {
+        "type": "event",
+        "id": 307,
+        "event": {
+          "type": "roundStarted",
+          "roundNumber": 12,
+          "firstPlayerId": "p0",
+          "deckCount": 10,
+          "faceUpRemoved": [
+            {
+              "rank": 2,
+              "name": "Priest"
+            },
+            {
+              "rank": 8,
+              "name": "Princess"
+            },
+            {
+              "rank": 5,
+              "name": "Prince"
+            }
+          ]
+        }
+      },
+      {
+        "type": "event",
+        "id": 308,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 309,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p1",
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 310,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 311,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 312,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 313,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p0",
+          "pendingChoice": {
+            "kind": "guard",
+            "playerId": "p0",
+            "targets": [
+              "p1"
+            ],
+            "namedOptions": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 314,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p0",
+          "choice": {
+            "kind": "guard",
+            "targetPlayerId": "p1",
+            "namedRank": 2
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 315,
+        "event": {
+          "type": "guardMissed",
+          "playerId": "p0",
+          "targetId": "p1",
+          "guessRank": 2,
+          "rank": 1
+        }
+      },
+      {
+        "type": "event",
+        "id": 316,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 317,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 318,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 319,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p1",
+          "pendingChoice": {
+            "kind": "guard",
+            "playerId": "p1",
+            "targets": [
+              "p0"
+            ],
+            "namedOptions": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 320,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p1",
+          "choice": {
+            "kind": "guard",
+            "targetPlayerId": "p0",
+            "namedRank": 2
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 321,
+        "event": {
+          "type": "guardMissed",
+          "playerId": "p1",
+          "targetId": "p0",
+          "guessRank": 2,
+          "rank": 1
+        }
+      },
+      {
+        "type": "event",
+        "id": 322,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 323,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 324,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 6,
+            "name": "King"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 325,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p0",
+          "pendingChoice": {
+            "kind": "king",
+            "playerId": "p0",
+            "targets": [
+              "p1"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 326,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p0",
+          "choice": {
+            "kind": "king",
+            "targetPlayerId": "p1"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 327,
+        "event": {
+          "type": "handTraded",
+          "playerId": "p0",
+          "cards": null,
+          "count": 1
+        }
+      },
+      {
+        "type": "event",
+        "id": 328,
+        "event": {
+          "type": "handTraded",
+          "playerId": "p1",
+          "cards": [
+            {
+              "rank": 5,
+              "name": "Prince"
+            }
+          ],
+          "count": 1
+        }
+      },
+      {
+        "type": "event",
+        "id": 329,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 330,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 331,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 5,
+            "name": "Prince"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 332,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p1",
+          "pendingChoice": {
+            "kind": "prince",
+            "playerId": "p1",
+            "targets": [
+              "p0",
+              "p1"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 333,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p1",
+          "choice": {
+            "kind": "prince",
+            "targetPlayerId": "p0"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 334,
+        "event": {
+          "type": "cardDiscarded",
+          "playerId": "p0",
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          },
+          "reason": "prince"
+        }
+      },
+      {
+        "type": "event",
+        "id": 335,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 336,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 337,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 338,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 339,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p0",
+          "pendingChoice": {
+            "kind": "baron",
+            "playerId": "p0",
+            "targets": [
+              "p1"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 340,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p0",
+          "choice": {
+            "kind": "baron",
+            "targetPlayerId": "p1"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 341,
+        "event": {
+          "type": "handRevealed",
+          "playerId": "p0",
+          "card": {
+            "rank": 2,
+            "name": "Priest"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 342,
+        "event": {
+          "type": "playerEliminated",
+          "playerId": "p0",
+          "reason": "baron"
+        }
+      },
+      {
+        "type": "event",
+        "id": 343,
+        "event": {
+          "type": "roundEnded",
+          "winnerIds": [
+            "p1"
+          ],
+          "reason": "last-standing"
+        }
+      },
+      {
+        "type": "event",
+        "id": 344,
+        "event": {
+          "type": "roundStarted",
+          "roundNumber": 13,
+          "firstPlayerId": "p1",
+          "deckCount": 10,
+          "faceUpRemoved": [
+            {
+              "rank": 3,
+              "name": "Baron"
+            },
+            {
+              "rank": 4,
+              "name": "Handmaid"
+            },
+            {
+              "rank": 2,
+              "name": "Priest"
+            }
+          ]
+        }
+      },
+      {
+        "type": "event",
+        "id": 345,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 346,
+        "event": {
+          "type": "cardDealt",
+          "playerId": "p1",
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 347,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 348,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": {
+            "rank": 7,
+            "name": "Countess"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 349,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 350,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p1",
+          "pendingChoice": {
+            "kind": "guard",
+            "playerId": "p1",
+            "targets": [
+              "p0"
+            ],
+            "namedOptions": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 351,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p1",
+          "choice": {
+            "kind": "guard",
+            "targetPlayerId": "p0",
+            "namedRank": 2
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 352,
+        "event": {
+          "type": "guardMissed",
+          "playerId": "p1",
+          "targetId": "p0",
+          "guessRank": 2,
+          "rank": 1
+        }
+      },
+      {
+        "type": "event",
+        "id": 353,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 354,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 355,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 5,
+            "name": "Prince"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 356,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p0",
+          "pendingChoice": {
+            "kind": "prince",
+            "playerId": "p0",
+            "targets": [
+              "p0",
+              "p1"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 357,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p0",
+          "choice": {
+            "kind": "prince",
+            "targetPlayerId": "p0"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 358,
+        "event": {
+          "type": "cardDiscarded",
+          "playerId": "p0",
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          },
+          "reason": "prince"
+        }
+      },
+      {
+        "type": "event",
+        "id": 359,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 360,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 361,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 362,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 7,
+            "name": "Countess"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 363,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p0"
+        }
+      },
+      {
+        "type": "event",
+        "id": 364,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p0",
+          "card": null
+        }
+      },
+      {
+        "type": "event",
+        "id": 365,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p0",
+          "which": 0,
+          "card": {
+            "rank": 1,
+            "name": "Guard"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 366,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p0",
+          "pendingChoice": {
+            "kind": "guard",
+            "playerId": "p0",
+            "targets": [
+              "p1"
+            ],
+            "namedOptions": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 367,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p0",
+          "choice": {
+            "kind": "guard",
+            "targetPlayerId": "p1",
+            "namedRank": 2
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 368,
+        "event": {
+          "type": "guardMissed",
+          "playerId": "p0",
+          "targetId": "p1",
+          "guessRank": 2,
+          "rank": 1
+        }
+      },
+      {
+        "type": "event",
+        "id": 369,
+        "event": {
+          "type": "turnStarted",
+          "playerId": "p1"
+        }
+      },
+      {
+        "type": "event",
+        "id": 370,
+        "event": {
+          "type": "cardDrawn",
+          "playerId": "p1",
+          "card": {
+            "rank": 5,
+            "name": "Prince"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 371,
+        "event": {
+          "type": "cardPlayed",
+          "playerId": "p1",
+          "which": 0,
+          "card": {
+            "rank": 3,
+            "name": "Baron"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 372,
+        "event": {
+          "type": "choiceRequired",
+          "playerId": "p1",
+          "pendingChoice": {
+            "kind": "baron",
+            "playerId": "p1",
+            "targets": [
+              "p0"
+            ]
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 373,
+        "event": {
+          "type": "choiceMade",
+          "playerId": "p1",
+          "choice": {
+            "kind": "baron",
+            "targetPlayerId": "p0"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 374,
+        "event": {
+          "type": "handRevealed",
+          "playerId": "p1",
+          "card": {
+            "rank": 5,
+            "name": "Prince"
+          }
+        }
+      },
+      {
+        "type": "event",
+        "id": 375,
+        "event": {
+          "type": "playerEliminated",
+          "playerId": "p1",
+          "reason": "baron"
+        }
+      },
+      {
+        "type": "event",
+        "id": 376,
+        "event": {
+          "type": "roundEnded",
+          "winnerIds": [
+            "p0"
+          ],
+          "reason": "last-standing"
+        }
+      },
+      {
+        "type": "event",
+        "id": 377,
+        "event": {
+          "type": "matchEnded",
+          "winnerId": "p0"
+        }
+      }
+    ]
+  }
+}
