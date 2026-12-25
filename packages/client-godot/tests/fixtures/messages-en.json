@@ -1,6 +1,6 @@
 {
   "name": "messages-en",
-  "description": "The TypeScript en locale dictionary — exact-string parity oracle for the Godot messages.",
+  "description": "The TypeScript en locale dictionary and core card names — exact-string parity oracles for the Godot messages/cards modules.",
   "clients": {},
   "views": {},
   "messages": {
@@ -195,5 +195,17 @@
     "error.room_needs_two": "the room cannot continue with one player",
     "error.roomClosed.player_left": "{name} left the game — match over",
     "error.roomClosed.no_show": "{name} didn't return — the match is over"
+  },
+  "cards": {
+    "en": {
+      "1": "Guard",
+      "2": "Priest",
+      "3": "Baron",
+      "4": "Handmaid",
+      "5": "Prince",
+      "6": "King",
+      "7": "Countess",
+      "8": "Princess"
+    }
   }
 }

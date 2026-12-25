@@ -22,7 +22,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { join, resolve } from 'node:path';
 import WebSocket from 'ws';
-import { reduceView } from '@love-letter/core';
+import { reduceView, CARD_INFO } from '@love-letter/core';
 import type { Choice, ClientPacket, ServerPacket, ViewState } from '@love-letter/core';
 import { createApp } from '../src/app.js';
 import { en as EN_MESSAGES } from '../../client/src/i18n/messages.js';
@@ -42,6 +42,9 @@ export interface FixtureFile {
     /** Present only on the messages-en fixture: the TypeScript en dictionary
      *  as the exact-string parity oracle for the Godot messages module. */
     messages?: Record<string, string>;
+    /** Present only on the messages-en fixture: localized card names derived
+     *  from core's CARD_INFO (rank -> name), the Godot card-names oracle. */
+    cards?: Record<string, Record<string, string>>;
   };
   /** Exact file contents; the TS drift test compares byte for byte. */
   serialized: string;
@@ -399,12 +402,17 @@ function expectedViews(clients: Record<string, ServerPacket[]>): Record<string, 
 /** The TypeScript en message dictionary as a fixture — the Godot messages
  *  module must match these strings exactly (locale-keyed, en only in v1). */
 function captureMessagesEn(): FixtureFile {
+  const cardNames: Record<string, string> = {};
+  for (const rank of [1, 2, 3, 4, 5, 6, 7, 8] as const) {
+    cardNames[String(rank)] = CARD_INFO[rank].name;
+  }
   const data = {
     name: 'messages-en',
-    description: 'The TypeScript en locale dictionary — exact-string parity oracle for the Godot messages.',
+    description: 'The TypeScript en locale dictionary and core card names — exact-string parity oracles for the Godot messages/cards modules.',
     clients: {},
     views: {},
     messages: { ...EN_MESSAGES } as Record<string, string>,
+    cards: { en: cardNames },
   };
   return { fileName: 'messages-en.json', data, serialized: JSON.stringify(data, null, 2) + '\n' };
 }

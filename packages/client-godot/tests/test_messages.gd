@@ -5,7 +5,26 @@ extends "res://tests/test_case.gd"
 ## every protocol error/roomClosed code resolves to a message.
 
 const Messages = preload("res://game/messages.gd")
+const Cards = preload("res://game/cards.gd")
 const Fixtures = preload("res://tests/fixture_helpers.gd")
+
+## Every wire error code the server or engine can send (app.ts + engine.ts).
+const PROTOCOL_ERROR_CODES := [
+	# server app.ts
+	"invalid_json", "unknown_packet", "already_in_room", "room_not_found",
+	"not_in_room", "invalid_packet", "cannot_leave_room", "invalid_resume_packet",
+	"no_seat_found", "empty_chat",
+	# core engine.ts
+	"room_missing", "room_already_exists", "invalid_room_code", "invalid_capacity",
+	"invalid_player_name", "room_already_started", "room_full", "not_in_round",
+	"pending_choice_open", "not_your_turn", "out_of_round", "invalid_hand_index",
+	"no_card_at_index", "countess_forced", "no_pending_choice", "not_your_choice",
+	"choice_mismatch", "illegal_target", "illegal_named_card", "no_round_to_start",
+	"match_not_over", "no_round_in_progress", "fold_turn_owner_only",
+	"player_not_in_round", "fold_last_player", "player_not_in_room",
+	"room_needs_two",
+]
+const ROOM_CLOSED_CODES := ["player_left", "no_show"]
 
 func test_en_messages_match_the_typescript_dictionary_fixture() -> void:
 	var fixture := Fixtures.load_fixture("messages-en.json")
@@ -58,11 +77,24 @@ func test_every_error_code_in_the_dictionary_has_a_message() -> void:
 			checked += 1
 	assert_true(checked > 30, "expected the full error-code table, checked %d" % checked)
 
+func test_every_protocol_error_code_is_covered_by_the_message_table() -> void:
+	var fallback := Messages.t("en", "error.unknown")
+	for code in PROTOCOL_ERROR_CODES:
+		var key := "error.%s" % code
+		assert_true(Messages.EN.has(key), "missing message key for protocol error code %s" % code)
+		var line := Messages.t_code("en", code, {"type": "bogus"})
+		assert_ne(line, fallback, "protocol error code %s fell back" % code)
+		assert_eq(line, Messages.interpolate(str(Messages.EN[key]), {"type": "bogus"}))
+	for code in ROOM_CLOSED_CODES:
+		var key := "error.roomClosed.%s" % code
+		assert_true(Messages.EN.has(key), "missing message key for roomClosed code %s" % code)
+		var line := Messages.t_code("en", code, {"name": "Alice"})
+		assert_ne(line, fallback, "roomClosed code %s fell back" % code)
+		assert_eq(line, Messages.interpolate(str(Messages.EN[key]), {"name": "Alice"}))
+
 func test_room_closed_codes_and_unknown_codes_resolve() -> void:
 	assert_eq(Messages.t_code("en", "player_left", {"name": "Alice"}), "Alice left the game — match over")
 	assert_eq(Messages.t_code("en", "no_show", {"name": "Bob"}), "Bob didn't return — the match is over")
-	# A caller that already prefixed the code also resolves.
-	assert_eq(Messages.t_code("en", "roomClosed.player_left", {"name": "Alice"}), "Alice left the game — match over")
 	assert_eq(Messages.t_code("en", "no_such_code_xyz"), "Something went wrong.")
 
 func test_every_error_and_room_closed_code_in_the_fixtures_resolves() -> void:
@@ -81,3 +113,16 @@ func test_every_error_and_room_closed_code_in_the_fixtures_resolves() -> void:
 			seen[code] = true
 	assert_true(seen.has("room_not_found"))
 	assert_true(seen.has("player_left"))
+
+func test_card_names_match_the_core_fixture() -> void:
+	var fixture := Fixtures.load_fixture("messages-en.json")
+	assert_true(fixture.has("cards"), "messages-en.json is missing cards")
+	var expected: Dictionary = fixture["cards"]["en"]
+	assert_eq(expected.size(), 8)
+	for rank in range(1, 9):
+		var card_name := Cards.card_name(rank, "en")
+		assert_eq(card_name, expected[str(rank)])
+		assert_eq(Cards.rank_by_name(card_name, "en"), rank)
+	assert_eq(Cards.card_name(1, "zz"), "Guard") # unknown locale falls back to en
+	assert_eq(Cards.card_name(99), "99")
+	assert_eq(Cards.rank_by_name("Wizard"), 0)

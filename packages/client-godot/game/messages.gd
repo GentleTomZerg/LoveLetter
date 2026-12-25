@@ -6,6 +6,13 @@
 ## are in place so adding a locale is data only. `tests/test_messages.gd`
 ## compares `EN` against the committed `messages-en.json` fixture generated
 ## from the TypeScript dictionary, so the two cannot drift.
+##
+## Note: unlike the web `tCode` (which looks up only `error.<code>` and falls
+## back for bare roomClosed codes like `player_left`), `t_code` also resolves
+## `error.roomClosed.<code>` so every wire code renders its message (ticket 04).
+## Strings are copied verbatim from `messages.ts` for exact parity; that
+## includes a few legacy web phrasings the glossary would otherwise avoid
+## (e.g. "hearts (tokens)", "left the game") until the web dictionary changes.
 extends RefCounted
 
 const DEFAULT_LOCALE := "en"
@@ -212,10 +219,9 @@ const MESSAGES := {
 ## Interpolate {token} placeholders; an unknown key falls back to English, then
 ## the key itself.
 static func t(locale: String, key: String, params: Dictionary = {}) -> String:
-	var dict: Dictionary = MESSAGES.get(locale, EN)
-	var template: Variant = dict.get(key)
+	var template: Variant = _template(locale, key)
 	if template == null:
-		template = EN.get(key, key)
+		return interpolate(key, params)
 	return interpolate(str(template), params)
 
 
@@ -223,17 +229,21 @@ static func t(locale: String, key: String, params: Dictionary = {}) -> String:
 ## roomClosed codes (e.g. `player_left`) also try `error.roomClosed.<code>`.
 ## Unknown codes fall back to the generic `error.unknown` line.
 static func t_code(locale: String, code: String, params: Dictionary = {}) -> String:
-	var dict: Dictionary = MESSAGES.get(locale, EN)
-	var template: Variant = dict.get("error.%s" % code)
+	var template: Variant = _template(locale, "error.%s" % code)
 	if template == null:
-		template = dict.get("error.roomClosed.%s" % code)
+		template = _template(locale, "error.roomClosed.%s" % code)
 	if template == null:
-		template = EN.get("error.%s" % code)
+		template = _template(locale, "error.unknown")
 	if template == null:
-		template = EN.get("error.roomClosed.%s" % code)
-	if template == null:
-		template = dict.get("error.unknown", EN.get("error.unknown", "Something went wrong."))
+		template = "Something went wrong."
 	return interpolate(str(template), params)
+
+
+## Look a key up in the requested locale, falling back to English.
+static func _template(locale: String, key: String) -> Variant:
+	var dict: Dictionary = MESSAGES.get(locale, EN)
+	var value: Variant = dict.get(key)
+	return value if value != null else EN.get(key)
 
 
 ## Interpolate {token} placeholders. Unknown tokens keep their braces;
