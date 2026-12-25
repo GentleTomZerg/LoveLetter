@@ -1,0 +1,244 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://screens/game.gd" id="1_game"]
+[ext_resource type="Theme" path="res://theme/court_theme.tres" id="2_theme"]
+[ext_resource type="Texture2D" path="res://assets/cards/back-light.png" id="3_back"]
+
+[node name="Game" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_game")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.23137255, 0.050980393, 0.078431375, 1)
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 20
+
+[node name="Stage" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TopBar" type="HBoxContainer" parent="Margin/Stage"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="RoomLabel" type="Label" parent="Margin/Stage/TopBar"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Room"
+
+[node name="RoundLabel" type="Label" parent="Margin/Stage/TopBar"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Round"
+
+[node name="DeckLabel" type="Label" parent="Margin/Stage/TopBar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Deck: 0"
+
+[node name="LeaveButton" type="Button" parent="Margin/Stage/TopBar"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Leave game"
+
+[node name="TableBand" type="Control" parent="Margin/Stage"]
+custom_minimum_size = Vector2(0, 500)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="TableRing" type="Control" parent="Margin/Stage/TableBand"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+
+[node name="CenterTable" type="PanelContainer" parent="Margin/Stage/TableBand/TableRing"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300.0
+offset_top = -150.0
+offset_right = 300.0
+offset_bottom = 150.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CenterRow" type="HBoxContainer" parent="Margin/Stage/TableBand/TableRing/CenterTable"]
+layout_mode = 2
+theme_override_constants/separation = 32
+alignment = 1
+
+[node name="DeckBox" type="Control" parent="Margin/Stage/TableBand/TableRing/CenterTable/CenterRow"]
+custom_minimum_size = Vector2(140, 200)
+layout_mode = 2
+
+[node name="DeckStack" type="TextureRect" parent="Margin/Stage/TableBand/TableRing/CenterTable/CenterRow/DeckBox"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("3_back")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DeckCount" type="Label" parent="Margin/Stage/TableBand/TableRing/CenterTable/CenterRow/DeckBox"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 44
+text = "0"
+
+[node name="BurnedCard" type="TextureRect" parent="Margin/Stage/TableBand/TableRing/CenterTable/CenterRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 158)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("3_back")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="FaceUpRemoved" type="HBoxContainer" parent="Margin/Stage/TableBand/TableRing/CenterTable/CenterRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 8
+
+[node name="Bottom" type="VBoxContainer" parent="Margin/Stage"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ChoiceSlot" type="PanelContainer" parent="Margin/Stage/Bottom"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+
+[node name="ChoiceBox" type="VBoxContainer" parent="Margin/Stage/Bottom/ChoiceSlot"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="ChoiceHint" type="Label" parent="Margin/Stage/Bottom/ChoiceSlot/ChoiceBox"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+text = ""
+
+[node name="GuardChips" type="HBoxContainer" parent="Margin/Stage/Bottom/ChoiceSlot/ChoiceBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 10
+
+[node name="OwnDock" type="PanelContainer" parent="Margin/Stage/Bottom"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 390)
+layout_mode = 2
+
+[node name="OwnBox" type="VBoxContainer" parent="Margin/Stage/Bottom/OwnDock"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="OwnHeader" type="HBoxContainer" parent="Margin/Stage/Bottom/OwnDock/OwnBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="OwnName" type="Label" parent="Margin/Stage/Bottom/OwnDock/OwnBox/OwnHeader"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "You"
+
+[node name="OwnTokens" type="Label" parent="Margin/Stage/Bottom/OwnDock/OwnBox/OwnHeader"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "♥ 0 / 7"
+
+[node name="OwnBadges" type="HBoxContainer" parent="Margin/Stage/Bottom/OwnDock/OwnBox/OwnHeader"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="OwnCards" type="HBoxContainer" parent="Margin/Stage/Bottom/OwnDock/OwnBox/OwnHeader"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="OwnHandInfo" type="HBoxContainer" parent="Margin/Stage/Bottom/OwnDock/OwnBox/OwnHeader"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="TurnBanner" type="Label" parent="Margin/Stage/Bottom/OwnDock/OwnBox"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+text = ""
+
+[node name="HandArea" type="Control" parent="Margin/Stage/Bottom/OwnDock/OwnBox"]
+custom_minimum_size = Vector2(0, 260)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="HandFan" type="Control" parent="Margin/Stage/Bottom/OwnDock/OwnBox/HandArea"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+
+[node name="EmptyHand" type="Label" parent="Margin/Stage/Bottom/OwnDock/OwnBox/HandArea"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+text = ""

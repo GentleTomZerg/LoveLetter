@@ -5,13 +5,12 @@ extends Control
 const SessionScript = preload("res://app/session.gd")
 const HomeScene = preload("res://screens/home.tscn")
 const LobbyScene = preload("res://screens/lobby.tscn")
-const Messages = preload("res://game/messages.gd")
+const GameScene = preload("res://screens/game.tscn")
 
 var session
 var _home: Control
 var _lobby: Control
-
-@onready var _room_label: Label = %RoomLabel
+var _game: Control
 
 func _ready() -> void:
 	session = SessionScript.new()
@@ -21,6 +20,9 @@ func _ready() -> void:
 	_lobby = LobbyScene.instantiate()
 	add_child(_lobby)
 	_lobby.bind(session)
+	_game = GameScene.instantiate()
+	add_child(_game)
+	_game.bind(session)
 	session.changed.connect(_refresh)
 	session.start()
 	_refresh()
@@ -37,6 +39,4 @@ func _refresh() -> void:
 	var in_game: bool = has_view and not in_lobby
 	_home.visible = not has_view
 	_lobby.visible = in_lobby
-	_room_label.visible = in_game
-	if in_game:
-		_room_label.text = Messages.t("en", "game.room", {"code": session.view.room_code})
+	_game.visible = in_game

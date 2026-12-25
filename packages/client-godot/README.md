@@ -35,7 +35,7 @@ npm run protocol:fixtures --workspace @love-letter/server
 | `project.godot` | 1920×1080 16:9 stage, `canvas_items` stretch, aspect keep (Godot default), GL Compatibility, main scene `main.tscn` |
 | `main.tscn`, `main.gd` | App shell: owns the `Session`, polls it each frame, routes Home vs room |
 | `app/` | `prefs.gd` (`user://` settings/identity persistence) and `session.gd` (connection/identity controller) |
-| `screens/` | Screen scenes + scripts (`home.tscn` / `home.gd`, `lobby.tscn` / `lobby.gd`) |
+| `screens/` | Screen scenes + scripts (`home.tscn` / `home.gd`, `lobby.tscn` / `lobby.gd`, `game.tscn` / `game.gd`) |
 | `assets/cards/` | Existing rank-keyed card PNGs, backs, and logo (art unchanged) |
 | `assets/fonts/` | Bundled OFL fonts — Cinzel Decorative (display) + Inter (HUD) — with licenses |
 | `theme/` | `palette.gd` (oxblood & gold palette) and `court_theme.tres` (`Theme` skeleton) |

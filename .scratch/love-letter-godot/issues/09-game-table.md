@@ -7,7 +7,7 @@ dock with a fanned hand, center table, choice prompts, and card interaction.
 
 **Blocked by:** 06, 08
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 ## Scope
 
@@ -38,3 +38,8 @@ dock with a fanned hand, center table, choice prompts, and card interaction.
   targets are selectable.
 - Manual: full round renders the ring, piles, hand, and prompts without
   overlap or scrolling.
+
+
+## Comments
+
+- **2026-12-26** — implemented: `game/interaction.gd` (pure selection/drag/target/Guard-rank state, legality gating, world-change reset, at-most-one intent), `screens/game.tscn` + `screens/game.gd` (fixed non-scrolling 1920×1080 stage: opponent ring tiles with name/tokens/badges/discard piles/hand counts, center deck stack + count + burned card + face-up removals, own dock with fanned hand, click-select + Play chip/second click/Enter, right-click/Escape cancel, drag-to-table, lit/dimmed target tiles, Guard rank chips, pendingChoice prompts, leave action). `main.gd` now routes the folded phase to the Game screen. Tests: `tests/test_interaction.gd` (selection/confirm/cancel, drag commit/cancel, legal targets, Guard two-step, sync reset) and `tests/test_game.gd` (ring/center/dock render, playCard exactly once, second-click commit/right-click cancel, target choice, Guard rank chips, other-choice hint/leave). Godot suite: 135 passed. Manual overlap/scroll visual check remains for ticket 11 playtest.
