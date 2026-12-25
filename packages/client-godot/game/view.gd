@@ -8,9 +8,16 @@
 ## `tests/test_view_fixtures.gd` guards fold parity with the web client.
 ##
 ## Model vocabulary follows the domain glossary (Card, PlayerView, LogEntry,
-## ViewState, Roster). `LogKind` is a string constant (see LOG_KINDS) and a
-## `LogParams` dictionary holds structured ids/ranks/flags only — never display
-## text (ADR-0003). Roster is a `Dictionary` of player id -> name.
+## ViewState, Roster). GDScript has no value-alias types, so three wire concepts
+## are represented by primitives with documented shapes:
+## - LogKind: a String whose values are listed in LOG_KINDS (asserted in
+##   `_append_log`).
+## - LogParams: a Dictionary with String keys and string/int/bool/Array values —
+##   structured ids/ranks/flags only, never display text (ADR-0003).
+## - Roster: a Dictionary mapping player id -> name.
+## Engine events arrive as wire-shaped Dictionaries (the protocol layer's
+## EventPacket keeps the payload raw); the reducer reads them defensively and
+## the fixture oracle catches any protocol drift.
 
 # ---------------------------------------------------------------------------
 # Typed models
@@ -167,13 +174,6 @@ static func choice_from_dict(d: Dictionary) -> Choice:
 	return Choice.new(kind, str(d.get("targetPlayerId", "")), named_rank)
 
 
-static func choice_to_dict(choice: Choice) -> Dictionary:
-	var d := {"kind": choice.kind, "targetPlayerId": choice.target_player_id}
-	if choice.kind == "guard":
-		d["namedRank"] = choice.named_rank
-	return d
-
-
 static func pending_choice_from_dict(value: Variant) -> PendingChoice:
 	if typeof(value) != TYPE_DICTIONARY:
 		return null
@@ -283,9 +283,6 @@ static func view_to_dict(v: ViewState) -> Dictionary:
 	var log: Array = []
 	for entry in v.log:
 		log.append(log_entry_to_dict(entry))
-	var winners: Array = []
-	for winner_id in v.round_winner_ids:
-		winners.append(winner_id)
 	var pending: Variant = null
 	if v.pending_choice != null:
 		pending = pending_choice_to_dict(v.pending_choice)
@@ -301,7 +298,7 @@ static func view_to_dict(v: ViewState) -> Dictionary:
 		"deckCount": v.deck_count,
 		"burnedCount": v.burned_count,
 		"faceUpRemoved": cards_to_array(v.face_up_removed),
-		"roundWinnerIds": winners,
+		"roundWinnerIds": v.round_winner_ids,
 		"matchWinnerId": v.match_winner_id,
 		"hand": cards_to_array(v.hand),
 		"log": log,
@@ -316,10 +313,13 @@ static func view_to_dict(v: ViewState) -> Dictionary:
 
 ## Fold one engine event into a clone of `view` and return the clone.
 ## Returns null when `view` is null (events before the first snapshot).
+## (`view` admits null even though the annotation is non-nullable — GDScript
+## object types are nullable; returns null in that case.)
 static func reduce_view(view: ViewState, event: Dictionary, self_id: String) -> ViewState:
 	if view == null:
 		return null
-	var v := _clone_view(view)
+	# Structured clone through the codec (mirrors TS structuredClone).
+	var v := view_from_dict(view_to_dict(view))
 	var event_type: Variant = event.get("type")
 	if typeof(event_type) != TYPE_STRING:
 		return v
@@ -373,7 +373,7 @@ static func reduce_view(view: ViewState, event: Dictionary, self_id: String) -> 
 			_append_log(v, "info", {"what": "roundStarted", "roundNumber": v.round_number})
 		"cardDealt":
 			var player_id := str(event.get("playerId", ""))
-			var dealt_player := _find_player(v, player_id)
+			var dealt_player := player_by_id(v, player_id)
 			if dealt_player != null:
 				dealt_player.hand_count = 1
 			if player_id == self_id and event.get("card") != null:
@@ -382,7 +382,7 @@ static func reduce_view(view: ViewState, event: Dictionary, self_id: String) -> 
 			var player_id := str(event.get("playerId", ""))
 			v.current_turn = player_id
 			# Handmaid immunity ends at the start of your next turn (§8.3).
-			var turn_player := _find_player(v, player_id)
+			var turn_player := player_by_id(v, player_id)
 			if turn_player != null:
 				turn_player.is_protected = false
 		"cardDrawn":
@@ -393,7 +393,7 @@ static func reduce_view(view: ViewState, event: Dictionary, self_id: String) -> 
 			if v.deck_count == 0:
 				v.burned_count = 0
 			v.deck_count = maxi(0, v.deck_count - 1)
-			var draw_player := _find_player(v, player_id)
+			var draw_player := player_by_id(v, player_id)
 			if draw_player != null:
 				draw_player.hand_count += 1
 			var drawn_card: Card = null
@@ -408,7 +408,7 @@ static func reduce_view(view: ViewState, event: Dictionary, self_id: String) -> 
 		"cardPlayed":
 			var player_id := str(event.get("playerId", ""))
 			var card := card_from_dict(event.get("card"))
-			var play_player := _find_player(v, player_id)
+			var play_player := player_by_id(v, player_id)
 			if play_player != null:
 				play_player.discard_pile.append(card)
 				play_player.hand_count -= 1
@@ -467,7 +467,7 @@ static func reduce_view(view: ViewState, event: Dictionary, self_id: String) -> 
 			})
 		"handTraded":
 			var player_id := str(event.get("playerId", ""))
-			var traded_player := _find_player(v, player_id)
+			var traded_player := player_by_id(v, player_id)
 			if traded_player != null:
 				traded_player.hand_count = int(event.get("count", 0))
 			if player_id == self_id and event.get("cards") != null:
@@ -485,7 +485,7 @@ static func reduce_view(view: ViewState, event: Dictionary, self_id: String) -> 
 		"cardDiscarded":
 			var player_id := str(event.get("playerId", ""))
 			var card := card_from_dict(event.get("card"))
-			var discard_player := _find_player(v, player_id)
+			var discard_player := player_by_id(v, player_id)
 			if discard_player != null:
 				discard_player.discard_pile.append(card)
 				discard_player.hand_count -= 1
@@ -499,7 +499,7 @@ static func reduce_view(view: ViewState, event: Dictionary, self_id: String) -> 
 		"handRevealed":
 			var player_id := str(event.get("playerId", ""))
 			var card := card_from_dict(event.get("card"))
-			var reveal_player := _find_player(v, player_id)
+			var reveal_player := player_by_id(v, player_id)
 			if reveal_player != null:
 				reveal_player.discard_pile.append(card)
 				reveal_player.hand_count -= 1
@@ -508,7 +508,7 @@ static func reduce_view(view: ViewState, event: Dictionary, self_id: String) -> 
 			_append_log(v, "reveal", {"playerId": player_id, "rank": card.rank})
 		"playerEliminated":
 			var player_id := str(event.get("playerId", ""))
-			var eliminated := _find_player(v, player_id)
+			var eliminated := player_by_id(v, player_id)
 			if eliminated != null:
 				eliminated.out = true
 			_append_log(v, "eliminate", {
@@ -539,14 +539,11 @@ static func reduce_view(view: ViewState, event: Dictionary, self_id: String) -> 
 					winners.append(str(winner_id))
 			v.round_winner_ids = winners
 			for winner_id in winners:
-				var winner := _find_player(v, winner_id)
+				var winner := player_by_id(v, winner_id)
 				if winner != null:
 					winner.tokens += 1
-			var winners_plain: Array = []
-			for winner_id in winners:
-				winners_plain.append(winner_id)
 			_append_log(v, "round", {
-				"winners": winners_plain,
+				"winners": winners,
 				"reason": str(event.get("reason", "")),
 			})
 		"matchEnded":
@@ -564,11 +561,14 @@ static func reduce_view(view: ViewState, event: Dictionary, self_id: String) -> 
 # ---------------------------------------------------------------------------
 
 static func _append_log(v: ViewState, kind: String, params: Dictionary) -> void:
+	assert(LOG_KINDS.has(kind), "unknown log kind: %s" % kind)
 	v.log_seq += 1
 	v.log.append(LogEntry.new(v.log_seq, kind, params))
 
 
-static func _find_player(v: ViewState, player_id: String) -> PlayerView:
+## Find a seat by id, or null when it is gone. Unlike the TS reducer's `find(...)!`,
+## an unknown seat is a no-op here — robust against replayed events for a leaver.
+static func player_by_id(v: ViewState, player_id: String) -> PlayerView:
 	for player in v.players:
 		if player.id == player_id:
 			return player
@@ -580,56 +580,3 @@ static func _remove_card_from_hand(hand: Array[Card], card: Card) -> void:
 		if hand[i].rank == card.rank and hand[i].name == card.name:
 			hand.remove_at(i)
 			return
-
-
-static func _copy_card(card: Card) -> Card:
-	return Card.new(card.rank, card.name)
-
-
-static func _copy_cards(cards: Array[Card]) -> Array[Card]:
-	var out: Array[Card] = []
-	for card in cards:
-		out.append(_copy_card(card))
-	return out
-
-
-static func _clone_view(view: ViewState) -> ViewState:
-	var v := ViewState.new()
-	v.phase = view.phase
-	v.room_code = view.room_code
-	v.capacity = view.capacity
-	v.token_target = view.token_target
-	v.round_number = view.round_number
-	for player in view.players:
-		v.players.append(PlayerView.new(
-			player.id,
-			player.name,
-			player.robot,
-			player.tokens,
-			player.out,
-			player.is_protected,
-			_copy_cards(player.discard_pile),
-			player.hand_count,
-		))
-	v.current_turn = view.current_turn
-	if view.pending_choice != null:
-		var pc := view.pending_choice
-		var targets: Array[String] = []
-		for target in pc.targets:
-			targets.append(target)
-		var options: Array[int] = []
-		for option in pc.named_options:
-			options.append(option)
-		v.pending_choice = PendingChoice.new(pc.kind, pc.player_id, targets, options)
-	v.deck_count = view.deck_count
-	v.burned_count = view.burned_count
-	v.face_up_removed = _copy_cards(view.face_up_removed)
-	for winner_id in view.round_winner_ids:
-		v.round_winner_ids.append(winner_id)
-	v.match_winner_id = view.match_winner_id
-	v.hand = _copy_cards(view.hand)
-	for entry in view.log:
-		v.log.append(LogEntry.new(entry.id, entry.kind, entry.params.duplicate(true)))
-	v.log_seq = view.log_seq
-	v.roster = view.roster.duplicate()
-	return v

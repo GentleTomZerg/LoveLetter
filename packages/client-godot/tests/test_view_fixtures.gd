@@ -22,8 +22,7 @@ const FIXTURE_FILES := [
 func _load_fixture(file_name: String) -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string("%s/%s" % [FIXTURE_DIR, file_name])) as Dictionary
 
-func _fold_stream(raw_packets: Array) -> Dictionary:
-	var fold = ViewFold.new()
+func _feed(fold, raw_packets: Array) -> Array:
 	var decoded: Array = []
 	for raw in raw_packets:
 		var packet = Packets.decode_server(JSON.stringify(raw))
@@ -35,6 +34,11 @@ func _fold_stream(raw_packets: Array) -> Dictionary:
 				fold.apply_snapshot(packet)
 			"event":
 				fold.apply_event(packet)
+	return decoded
+
+func _fold_stream(raw_packets: Array) -> Dictionary:
+	var fold = ViewFold.new()
+	var decoded := _feed(fold, raw_packets)
 	return {"fold": fold, "packets": decoded}
 
 func test_every_fixture_stream_folds_to_the_ts_expected_view() -> void:
@@ -98,10 +102,7 @@ func test_non_owner_streams_never_carry_another_seats_private_card() -> void:
 							assert_true(self_check, "%s/%s saw another seat's trade cards" % [file_name, label])
 			# The folded view's own hand only reflects this seat's hand count.
 			if fold.view != null:
-				var self_seat = null
-				for player in fold.view.players:
-					if player.id == fold.self_id:
-						self_seat = player
+				var self_seat = View.player_by_id(fold.view, fold.self_id)
 				if self_seat != null:
 					assert_eq(fold.view.hand.size(), self_seat.hand_count, "%s/%s own hand size matches handCount" % [file_name, label])
 
@@ -118,20 +119,11 @@ func test_kept_view_resume_folds_replay_to_match_a_fresh_snapshot() -> void:
 
 	# Feed the keep-view resume stream: hello keeps the stored view, the
 	# snapshot is ignored, and replayed events newer than old_position fold.
+	var replayed_packets: Array = _feed(fold, clients["alice-resumed"])
 	var replayed_count := 0
-	for raw in clients["alice-resumed"]:
-		var packet = Packets.decode_server(JSON.stringify(raw))
-		match packet.type:
-			"hello":
-				fold.apply_hello(packet)
-			"snapshot":
-				fold.apply_snapshot(packet)
-			"event":
-				if packet.id > old_position:
-					assert_true(fold.apply_event(packet))
-					replayed_count += 1
-			_:
-				pass
+	for packet in replayed_packets:
+		if packet.type == "event" and packet.id > old_position:
+			replayed_count += 1
 	assert_true(replayed_count > 0, "expected replayed events after the stale position")
 
 	var expected: Variant = expected_views["alice-resumed"]

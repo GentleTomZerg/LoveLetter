@@ -77,16 +77,3 @@ func test_kept_view_ignores_the_snapshot_and_folds_replayed_events_on_top() -> v
 	assert_eq(fold.last_event_id, 4)
 	assert_eq(fold.view.current_turn, "p1")
 	assert_eq(fold.view.hand[0].rank, 1)
-
-func test_reset_clears_identity_view_and_position() -> void:
-	var fold = ViewFold.new()
-	fold.apply_hello(Packets.Hello.new("p0", "AAAA"))
-	fold.apply_snapshot(Packets.Snapshot.new(Helpers.base_view_dict("p0", "p1"), 2, []))
-	fold.reset()
-	assert_eq(fold.self_id, "")
-	assert_eq(fold.view, null)
-	assert_eq(fold.last_event_id, -1)
-	# A fresh snapshot after reset is accepted again.
-	fold.apply_hello(Packets.Hello.new("p0", "AAAA"))
-	fold.apply_snapshot(Packets.Snapshot.new(Helpers.base_view_dict("p0", "p1"), 5, []))
-	assert_eq(fold.last_event_id, 5)

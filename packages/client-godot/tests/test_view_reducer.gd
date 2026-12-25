@@ -7,10 +7,7 @@ const View = preload("res://game/view.gd")
 const Helpers = preload("res://tests/view_helpers.gd")
 
 func _player(view, player_id: String):
-	for player in view.players:
-		if player.id == player_id:
-			return player
-	return null
+	return View.player_by_id(view, player_id)
 
 func _log_kinds(view) -> Array:
 	var kinds: Array = []
@@ -363,7 +360,12 @@ func test_a_sequence_covers_every_event_type_and_every_log_kind() -> void:
 	for event_type in expected_event_types:
 		assert_true(seen_events.has(event_type), "sequence missing event type %s" % event_type)
 
+	var expected_kinds := [
+		"play", "fizzle", "choice", "guard", "baron", "prince", "king",
+		"peek", "discard", "draw", "reveal", "eliminate", "round", "match",
+		"join", "leave", "info", "miss", "tie",
+	]
+	assert_eq(View.LOG_KINDS, expected_kinds)
 	var kinds := _log_kinds(view)
-	assert_eq(View.LOG_KINDS.size(), 19)
-	for kind in View.LOG_KINDS:
+	for kind in expected_kinds:
 		assert_true(kinds.has(kind), "sequence never produced log kind %s" % kind)

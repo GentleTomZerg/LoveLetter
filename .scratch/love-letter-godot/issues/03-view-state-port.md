@@ -38,3 +38,5 @@ against the protocol fixtures.
 ## Comments
 
 - **2026-12-25** — implemented: `game/view.gd` (typed Card/Choice/PendingChoice/PlayerView/LogEntry/ViewState models, `view_from_dict`/`view_to_dict`, exact `reduce_view` port) and `game/view_fold.gd` (fresh-snapshot vs kept-view replay ingestion, stale event ignore). Fixture exporter now emits `views` per client computed by the TS reducer (fold-parity oracle). Godot suite: 47 passed, 8686 assertions — includes replay parity for every fixture stream, kept-view resume matching a fresh snapshot, privacy, one sequence covering all 22 event types / 19 log kinds, Countess collision, empty King trade, burned draw, leave.
+
+- **2026-12-25 (review)** — deduped the TS ingestion rule into `foldPacket` (exporter live capture + expected-view oracle share it); `view.gd` structured-clone now goes through the codec, `player_by_id` is public/shared with tests, `choice_to_dict`/`view_fold.reset` removed as unused/out-of-scope, `/LogKind`/`LogParams`/`Roster` type limits documented, `_append_log` asserts the kind is in `LOG_KINDS`. Godot suite: 47 passed, 8687 assertions; server drift test + typecheck pass.

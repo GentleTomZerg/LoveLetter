@@ -128,12 +128,32 @@ class Normalizer {
   }
 }
 
+/** Live fold state per capture client. */
+interface FoldState {
+  selfId: string | null;
+  view: ViewState | null;
+  lastEventId: number;
+}
+
+/** The web client's packet-ingestion rule, shared by the live capture client
+ *  and the expected-view oracle: hello binds the seat; the first snapshot sets
+ *  the base view; events fold only when newer than lastEventId. */
+function foldPacket(state: FoldState, packet: ServerPacket): void {
+  if (packet.type === 'hello') {
+    state.selfId = packet.playerId;
+  } else if (packet.type === 'snapshot' && state.view === null) {
+    state.view = packet.view;
+    state.lastEventId = packet.lastEventId;
+  } else if (packet.type === 'event' && state.view !== null && state.selfId !== null && packet.id > state.lastEventId) {
+    state.view = reduceView(state.view, packet.event, state.selfId);
+    state.lastEventId = packet.id;
+  }
+}
+
 /** One real WS client that captures every server packet it receives. */
 class CaptureClient {
   readonly packets: ServerPacket[] = [];
-  selfId: string | null = null;
-  view: ViewState | null = null;
-  lastEventId = -1;
+  private foldState: FoldState = { selfId: null, view: null, lastEventId: -1 };
   private waiters: Array<{
     pred: (p: ServerPacket) => boolean;
     resolve: (p: ServerPacket) => void;
@@ -147,18 +167,22 @@ class CaptureClient {
     ws.on('message', (raw) => this.onPacket(JSON.parse(raw.toString()) as ServerPacket));
   }
 
+  get selfId(): string | null {
+    return this.foldState.selfId;
+  }
+
+  get view(): ViewState | null {
+    return this.foldState.view;
+  }
+
+  get lastEventId(): number {
+    return this.foldState.lastEventId;
+  }
+
   private onPacket(packet: ServerPacket): void {
     this.packets.push(packet);
     this.normalizer.observe(packet);
-    if (packet.type === 'hello') this.selfId = packet.playerId;
-    if (packet.type === 'snapshot' && this.view === null) {
-      this.view = packet.view;
-      this.lastEventId = packet.lastEventId;
-    }
-    if (packet.type === 'event' && this.view !== null && this.selfId !== null && packet.id > this.lastEventId) {
-      this.view = reduceView(this.view, packet.event, this.selfId);
-      this.lastEventId = packet.id;
-    }
+    foldPacket(this.foldState, packet);
     for (const waiter of [...this.waiters]) {
       if (waiter.pred(packet)) {
         clearTimeout(waiter.timer);
@@ -357,21 +381,9 @@ function fixture(name: string, description: string, clients: Record<string, Serv
 function expectedViews(clients: Record<string, ServerPacket[]>): Record<string, ViewState | null> {
   const views: Record<string, ViewState | null> = {};
   for (const [label, packets] of Object.entries(clients)) {
-    let selfId: string | null = null;
-    let view: ViewState | null = null;
-    let lastEventId = -1;
-    for (const packet of packets) {
-      if (packet.type === 'hello') {
-        selfId = packet.playerId;
-      } else if (packet.type === 'snapshot' && view === null) {
-        view = packet.view;
-        lastEventId = packet.lastEventId;
-      } else if (packet.type === 'event' && view !== null && selfId !== null && packet.id > lastEventId) {
-        view = reduceView(view, packet.event, selfId);
-        lastEventId = packet.id;
-      }
-    }
-    views[label] = view;
+    const state: FoldState = { selfId: null, view: null, lastEventId: -1 };
+    for (const packet of packets) foldPacket(state, packet);
+    views[label] = state.view;
   }
   return views;
 }
