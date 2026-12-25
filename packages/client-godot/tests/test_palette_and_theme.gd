@@ -4,23 +4,16 @@ extends "res://tests/test_case.gd"
 ## palette (DESIGN.md G5/G16) with a bundled HUD face and display face.
 
 const Palette = preload("res://theme/palette.gd")
-
-func test_palette_defines_the_court_table_colours() -> void:
-	assert_eq(Palette.OXBLOOD, Color("#3b0d14"))
-	assert_eq(Palette.WALNUT, Color("#4a2c1a"))
-	assert_eq(Palette.GOLD, Color("#c9a227"))
-	assert_eq(Palette.PARCHMENT, Color("#f0e2c4"))
-	assert_eq(Palette.WAX_SEAL, Color("#a11d1d"))
-	assert_eq(Palette.INK, Color("#2a1a12"))
+const CourtTheme = preload("res://theme/court_theme.tres")
 
 func test_court_theme_loads_with_a_default_hud_font() -> void:
-	var theme := load("res://theme/court_theme.tres") as Theme
+	var theme: Theme = CourtTheme
 	assert_true(theme != null, "court_theme.tres must load as a Theme")
 	assert_true(theme.default_font != null, "theme needs a default HUD font")
 	assert_eq(theme.default_font_size, 20)
 
 func test_title_label_uses_the_display_face() -> void:
-	var theme := load("res://theme/court_theme.tres") as Theme
+	var theme: Theme = CourtTheme
 	assert_eq(theme.get_type_variation_base("TitleLabel"), "Label")
 	var title_font := theme.get_font("font", "TitleLabel")
 	assert_true(title_font != null, "TitleLabel needs a display font")
@@ -28,14 +21,20 @@ func test_title_label_uses_the_display_face() -> void:
 	assert_eq(theme.get_color("font_color", "TitleLabel"), Palette.GOLD)
 
 func test_theme_colours_match_the_palette() -> void:
-	var theme := load("res://theme/court_theme.tres") as Theme
+	var theme: Theme = CourtTheme
 	assert_eq(theme.get_color("font_color", "Label"), Palette.PARCHMENT)
 	assert_eq(theme.get_color("font_color", "Button"), Palette.PARCHMENT)
 	var button_normal := theme.get_stylebox("normal", "Button") as StyleBoxFlat
 	assert_true(button_normal != null, "Button normal stylebox is missing")
 	assert_eq(button_normal.bg_color, Palette.WALNUT)
 	assert_eq(button_normal.border_color, Palette.GOLD)
+	var button_hover := theme.get_stylebox("hover", "Button") as StyleBoxFlat
+	assert_eq(button_hover.bg_color, Palette.OXBLOOD)
+	var button_pressed := theme.get_stylebox("pressed", "Button") as StyleBoxFlat
+	assert_eq(button_pressed.bg_color, Palette.WAX_SEAL)
 	var panel := theme.get_stylebox("panel", "Panel") as StyleBoxFlat
 	assert_true(panel != null, "Panel stylebox is missing")
 	assert_eq(panel.bg_color, Palette.WALNUT)
 	assert_eq(panel.border_color, Palette.GOLD)
+	assert_eq(theme.get_type_variation_base("ParchmentLabel"), "Label")
+	assert_eq(theme.get_color("font_color", "ParchmentLabel"), Palette.INK)

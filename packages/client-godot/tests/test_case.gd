@@ -17,6 +17,7 @@ var _test_name: String = ""
 func begin_test(test_name: String) -> void:
 	_test_name = test_name
 	assertions = 0
+	failures = []
 
 ## Records a failure without stopping the test.
 func fail(message: String) -> void:

@@ -29,7 +29,7 @@ tickets live in `.scratch/love-letter-godot/`.
 
 | Path | What |
 |---|---|
-| `project.godot` | 1920×1080 16:9 stage, `canvas_items` stretch (aspect keep), GL Compatibility |
+| `project.godot` | 1920×1080 16:9 stage, `canvas_items` stretch, aspect keep (Godot default), GL Compatibility |
 | `assets/cards/` | Existing rank-keyed card PNGs, backs, and logo (art unchanged) |
 | `assets/fonts/` | Bundled OFL fonts — Cinzel Decorative (display) + Inter (HUD) — with licenses |
 | `theme/` | `palette.gd` (oxblood & gold palette) and `court_theme.tres` (`Theme` skeleton) |

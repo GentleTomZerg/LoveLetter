@@ -1,8 +1,8 @@
 ## The "oxblood & gold court table" palette (DESIGN.md G5).
 ##
 ## Single source of truth for the Godot client's colours. The bundled Theme
-## resource and any code-drawn UI reference these values so the table, cards,
-## and overlays stay coherent with the existing card art.
+## resource copies these values for interface elements and code-drawn art, and
+## `tests/test_palette_and_theme.gd` guards against drift between the two.
 extends RefCounted
 
 ## Deep burgundy table/background.
