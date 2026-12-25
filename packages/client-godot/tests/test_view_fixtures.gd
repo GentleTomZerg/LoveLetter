@@ -8,19 +8,7 @@ const View = preload("res://game/view.gd")
 const ViewFold = preload("res://game/view_fold.gd")
 const Packets = preload("res://net/packets.gd")
 const Helpers = preload("res://tests/view_helpers.gd")
-
-const FIXTURE_DIR := "res://tests/fixtures"
-const FIXTURE_FILES := [
-	"errors-and-close.json",
-	"four-player-room.json",
-	"reconnect-resume.json",
-	"room-directory.json",
-	"three-player-room.json",
-	"two-player-room.json",
-]
-
-func _load_fixture(file_name: String) -> Dictionary:
-	return JSON.parse_string(FileAccess.get_file_as_string("%s/%s" % [FIXTURE_DIR, file_name])) as Dictionary
+const Fixtures = preload("res://tests/fixture_helpers.gd")
 
 func _feed(fold, raw_packets: Array) -> Array:
 	var decoded: Array = []
@@ -42,8 +30,8 @@ func _fold_stream(raw_packets: Array) -> Dictionary:
 	return {"fold": fold, "packets": decoded}
 
 func test_every_fixture_stream_folds_to_the_ts_expected_view() -> void:
-	for file_name in FIXTURE_FILES:
-		var fixture := _load_fixture(file_name)
+	for file_name in Fixtures.PROTOCOL_FIXTURE_FILES:
+		var fixture := Fixtures.load_fixture(file_name)
 		var clients: Dictionary = fixture["clients"]
 		var expected_views: Dictionary = fixture["views"]
 		for label in clients:
@@ -64,8 +52,8 @@ func test_every_fixture_stream_folds_to_the_ts_expected_view() -> void:
 			)
 
 func test_redelivered_fixture_events_are_ignored() -> void:
-	for file_name in FIXTURE_FILES:
-		var fixture := _load_fixture(file_name)
+	for file_name in Fixtures.PROTOCOL_FIXTURE_FILES:
+		var fixture := Fixtures.load_fixture(file_name)
 		for label in fixture["clients"]:
 			var stream := _fold_stream(fixture["clients"][label])
 			var fold = stream["fold"]
@@ -81,8 +69,8 @@ func test_redelivered_fixture_events_are_ignored() -> void:
 			assert_eq(after, before, "%s/%s view changed after stale event" % [file_name, label])
 
 func test_non_owner_streams_never_carry_another_seats_private_card() -> void:
-	for file_name in FIXTURE_FILES:
-		var fixture := _load_fixture(file_name)
+	for file_name in Fixtures.PROTOCOL_FIXTURE_FILES:
+		var fixture := Fixtures.load_fixture(file_name)
 		for label in fixture["clients"]:
 			var stream := _fold_stream(fixture["clients"][label])
 			var fold = stream["fold"]
@@ -107,7 +95,7 @@ func test_non_owner_streams_never_carry_another_seats_private_card() -> void:
 					assert_eq(fold.view.hand.size(), self_seat.hand_count, "%s/%s own hand size matches handCount" % [file_name, label])
 
 func test_kept_view_resume_folds_replay_to_match_a_fresh_snapshot() -> void:
-	var fixture := _load_fixture("reconnect-resume.json")
+	var fixture := Fixtures.load_fixture("reconnect-resume.json")
 	var clients: Dictionary = fixture["clients"]
 	var expected_views: Dictionary = fixture["views"]
 

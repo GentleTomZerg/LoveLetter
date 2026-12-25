@@ -3,6 +3,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Event, ServerPacket } from '@love-letter/core';
 import { buildFixtures, FIXTURE_DIR } from '../scripts/export-fixtures.js';
+import { en } from '../../client/src/i18n/messages.js';
 
 type CardEvent = Extract<Event, { type: 'cardDealt' | 'cardDrawn' | 'handPeeked' }>;
 
@@ -17,6 +18,7 @@ describe('protocol fixtures (Godot client contract)', () => {
     expect(fresh.map((f) => f.fileName).sort()).toEqual([
       'errors-and-close.json',
       'four-player-room.json',
+      'messages-en.json',
       'reconnect-resume.json',
       'room-directory.json',
       'three-player-room.json',
@@ -28,11 +30,19 @@ describe('protocol fixtures (Godot client contract)', () => {
     }
   }, 60_000);
 
+  it('carries the en message dictionary verbatim from messages.ts', async () => {
+    const data = JSON.parse(await readFile(join(FIXTURE_DIR, 'messages-en.json'), 'utf8')) as {
+      messages: Record<string, string>;
+    };
+    expect(data.messages).toEqual(en);
+  });
+
   it('cover every server packet type, private payloads, and normalized ids', async () => {
     const files = (await readdir(FIXTURE_DIR)).filter((f) => f.endsWith('.json')).sort();
     expect(files).toEqual([
       'errors-and-close.json',
       'four-player-room.json',
+      'messages-en.json',
       'reconnect-resume.json',
       'room-directory.json',
       'three-player-room.json',

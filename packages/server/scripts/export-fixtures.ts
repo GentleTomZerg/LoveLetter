@@ -25,6 +25,7 @@ import WebSocket from 'ws';
 import { reduceView } from '@love-letter/core';
 import type { Choice, ClientPacket, ServerPacket, ViewState } from '@love-letter/core';
 import { createApp } from '../src/app.js';
+import { en as EN_MESSAGES } from '../../client/src/i18n/messages.js';
 
 export const FIXTURE_DIR = fileURLToPath(new URL('../../client-godot/tests/fixtures/', import.meta.url));
 
@@ -38,6 +39,9 @@ export interface FixtureFile {
     /** Expected final ViewState per client, folded by the TS reducer — the
      *  Godot fold-parity oracle. `null` when the client never got a snapshot. */
     views: Record<string, ViewState | null>;
+    /** Present only on the messages-en fixture: the TypeScript en dictionary
+     *  as the exact-string parity oracle for the Godot messages module. */
+    messages?: Record<string, string>;
   };
   /** Exact file contents; the TS drift test compares byte for byte. */
   serialized: string;
@@ -392,6 +396,19 @@ function expectedViews(clients: Record<string, ServerPacket[]>): Record<string, 
 // Scenarios
 // ---------------------------------------------------------------------------
 
+/** The TypeScript en message dictionary as a fixture — the Godot messages
+ *  module must match these strings exactly (locale-keyed, en only in v1). */
+function captureMessagesEn(): FixtureFile {
+  const data = {
+    name: 'messages-en',
+    description: 'The TypeScript en locale dictionary — exact-string parity oracle for the Godot messages.',
+    clients: {},
+    views: {},
+    messages: { ...EN_MESSAGES } as Record<string, string>,
+  };
+  return { fileName: 'messages-en.json', data, serialized: JSON.stringify(data, null, 2) + '\n' };
+}
+
 /** 2-seat room: hello, snapshot, full match event streams (private payloads
  *  per seat), chat; rematches if a needed private event did not surface. */
 async function captureTwoPlayer(): Promise<FixtureFile> {
@@ -624,6 +641,7 @@ async function captureErrorsAndClose(): Promise<FixtureFile> {
 /** Build and normalize every committed fixture (no disk writes). */
 export async function buildFixtures(): Promise<FixtureFile[]> {
   return [
+    captureMessagesEn(),
     await captureTwoPlayer(),
     await captureMultiPlayer(3),
     await captureMultiPlayer(4),
@@ -638,7 +656,9 @@ async function main(): Promise<void> {
   await mkdir(FIXTURE_DIR, { recursive: true });
   for (const f of fixtures) {
     await writeFile(join(FIXTURE_DIR, f.fileName), f.serialized, 'utf8');
-    console.log(`wrote ${f.fileName} (${f.data.clients ? Object.values(f.data.clients).reduce((n, list) => n + list.length, 0) : 0} packets)`);
+    const packetCount = Object.values(f.data.clients).reduce((n, list) => n + list.length, 0);
+    const messageCount = f.data.messages ? `, ${Object.keys(f.data.messages).length} messages` : '';
+    console.log(`wrote ${f.fileName} (${packetCount} packets${messageCount})`);
   }
 }
 

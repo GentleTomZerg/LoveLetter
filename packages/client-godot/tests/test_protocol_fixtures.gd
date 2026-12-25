@@ -4,22 +4,14 @@ extends "res://tests/test_case.gd"
 ## typed Godot packet with all fields intact.
 
 const Packets = preload("res://net/packets.gd")
-const FIXTURE_DIR := "res://tests/fixtures"
-const EXPECTED_FILES := [
-	"errors-and-close.json",
-	"four-player-room.json",
-	"reconnect-resume.json",
-	"room-directory.json",
-	"three-player-room.json",
-	"two-player-room.json",
-]
+const Fixtures = preload("res://tests/fixture_helpers.gd")
 const SERVER_PACKET_TYPES := [
 	"hello", "snapshot", "event", "chat", "chatLog",
 	"roomList", "playerGone", "playerBack", "roomClosed", "error",
 ]
 
 func _fixture_file_names() -> Array[String]:
-	var dir := DirAccess.open(FIXTURE_DIR)
+	var dir := DirAccess.open(Fixtures.FIXTURE_DIR)
 	if dir == null:
 		return []
 	var files: Array[String] = []
@@ -29,20 +21,13 @@ func _fixture_file_names() -> Array[String]:
 	files.sort()
 	return files
 
-func _load_fixture(file_name: String) -> Dictionary:
-	var text := FileAccess.get_file_as_string("%s/%s" % [FIXTURE_DIR, file_name])
-	return JSON.parse_string(text) as Dictionary
-
 func test_the_expected_fixture_files_are_present() -> void:
-	var files := _fixture_file_names()
-	assert_eq(files.size(), EXPECTED_FILES.size())
-	for file_name in EXPECTED_FILES:
-		assert_true(files.has(file_name), "missing fixture %s — run npm run protocol:fixtures" % file_name)
+	assert_eq(_fixture_file_names(), Fixtures.ALL_FIXTURE_FILES)
 
 func test_every_fixture_packet_decodes_to_its_typed_packet() -> void:
 	var types_seen: Dictionary = {}
-	for file_name in EXPECTED_FILES:
-		var fixture := _load_fixture(file_name)
+	for file_name in Fixtures.PROTOCOL_FIXTURE_FILES:
+		var fixture := Fixtures.load_fixture(file_name)
 		assert_true(fixture.has("clients"), "%s: missing clients" % file_name)
 		var clients: Dictionary = fixture["clients"]
 		for client_label in clients:
@@ -130,8 +115,8 @@ func _params_of(raw: Dictionary) -> Dictionary:
 
 func test_a_snapshot_fixture_reports_away_seats() -> void:
 	var found := false
-	for file_name in EXPECTED_FILES:
-		var fixture := _load_fixture(file_name)
+	for file_name in Fixtures.PROTOCOL_FIXTURE_FILES:
+		var fixture := Fixtures.load_fixture(file_name)
 		var clients: Dictionary = fixture["clients"]
 		for client_label in clients:
 			for raw_packet in clients[client_label]:
@@ -150,8 +135,8 @@ func test_fixtures_carry_private_payloads_for_owners_and_null_for_others() -> vo
 		"handPeeked": {"owner": false, "nulled": false},
 		"handTraded": {"owner": false, "nulled": false},
 	}
-	for file_name in EXPECTED_FILES:
-		var fixture := _load_fixture(file_name)
+	for file_name in Fixtures.PROTOCOL_FIXTURE_FILES:
+		var fixture := Fixtures.load_fixture(file_name)
 		var clients: Dictionary = fixture["clients"]
 		for client_label in clients:
 			for raw_packet in clients[client_label]:

@@ -3,22 +3,12 @@
 extends RefCounted
 
 const View = preload("res://game/view.gd")
+const Cards = preload("res://game/cards.gd")
 const Packets = preload("res://net/packets.gd")
-
-const CARD_NAMES := {
-	1: "Guard",
-	2: "Priest",
-	3: "Baron",
-	4: "Handmaid",
-	5: "Prince",
-	6: "King",
-	7: "Countess",
-	8: "Princess",
-}
 
 ## A wire-shaped card dict, e.g. `card(1)` -> Guard.
 static func card(rank: int) -> Dictionary:
-	return {"rank": rank, "name": CARD_NAMES[rank]}
+	return {"rank": rank, "name": Cards.card_name(rank)}
 
 
 ## A two-seat snapshot-shaped view dict (p0 = Alice/self, p1 = Bob/other).
