@@ -114,6 +114,13 @@ func test_every_error_and_room_closed_code_in_the_fixtures_resolves() -> void:
 	assert_true(seen.has("room_not_found"))
 	assert_true(seen.has("player_left"))
 
+func test_godot_only_ui_strings_resolve_without_touching_ts_parity() -> void:
+	assert_eq(Messages.t("en", "home.serverUrl"), "Server URL")
+	assert_eq(Messages.t("en", "home.reducedMotion"), "Reduce motion")
+	assert_eq(Messages.t("zz", "home.reducedMotion"), "Reduce motion")
+	assert_eq(Messages.t("en", "app.retry"), "Reconnect")
+	assert_false(Messages.EN.has("home.serverUrl"), "Godot-only strings stay out of the TS parity table")
+
 func test_card_names_match_the_core_fixture() -> void:
 	var fixture := Fixtures.load_fixture("messages-en.json")
 	assert_true(fixture.has("cards"), "messages-en.json is missing cards")

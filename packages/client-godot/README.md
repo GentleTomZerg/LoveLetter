@@ -32,13 +32,16 @@ npm run protocol:fixtures --workspace @love-letter/server
 
 | Path | What |
 |---|---|
-| `project.godot` | 1920×1080 16:9 stage, `canvas_items` stretch, aspect keep (Godot default), GL Compatibility |
+| `project.godot` | 1920×1080 16:9 stage, `canvas_items` stretch, aspect keep (Godot default), GL Compatibility, main scene `main.tscn` |
+| `main.tscn`, `main.gd` | App shell: owns the `Session`, polls it each frame, routes Home vs room |
+| `app/` | `prefs.gd` (`user://` settings/identity persistence) and `session.gd` (connection/identity controller) |
+| `screens/` | Screen scenes + scripts (`home.tscn` / `home.gd`) |
 | `assets/cards/` | Existing rank-keyed card PNGs, backs, and logo (art unchanged) |
 | `assets/fonts/` | Bundled OFL fonts — Cinzel Decorative (display) + Inter (HUD) — with licenses |
 | `theme/` | `palette.gd` (oxblood & gold palette) and `court_theme.tres` (`Theme` skeleton) |
 | `net/` | Wire protocol packet classes (`packets.gd`) and WebSocket transport (`net.gd`) |
 | `game/` | Typed view model + reducer (`view.gd`), ingestion (`view_fold.gd`), card names (`cards.gd`), locale dictionaries (`messages.gd`), log formatting/strip merge (`log_format.gd`) |
-| `tests/` | Zero-addon headless runner (`run.gd`), base class (`test_case.gd`), `test_*.gd` suites |
+| `tests/` | Zero-addon headless runner (`run.gd`), base class (`test_case.gd`), transport stub (`stub_transport.gd`), `test_*.gd` suites |
 | `tests/fixtures/` | Server-generated JSON wire fixtures, expected views (TS reducer oracle), and the TS en message dictionary |
 | `.godot/`, `builds/` | Gitignored import cache and export artifacts |
 

@@ -7,7 +7,7 @@ name, create/join, live open-room directory, and identity auto-resume.
 
 **Blocked by:** 04
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 ## Scope
 
@@ -34,3 +34,8 @@ name, create/join, live open-room directory, and identity auto-resume.
   stuck state.
 - Directory lists open rooms live and removes them when they fill/start.
 - Leave clears stored identity and returns to Home.
+
+
+## Comments
+
+- **2026-12-25** — implemented: `app/prefs.gd` (`user://settings.cfg` persistence for player name, last-used server URL, playerId identity, and reduced-motion), `app/session.gd` (transport controller: URL normalization, connect + `roomList` request, auto-`resume {playerId, lastEventId: -1}`, resume-failure identity clearing, live `roomList` updates, `leave`/`roomClosed` identity clearing and fresh Home socket, connection status/retry), `screens/home.tscn` + `screens/home.gd` (logo, name, editable server URL, create with capacity 2–4, join by code, live newest-first directory, translated wire error banner, reduced-motion toggle), and `main.tscn` + `main.gd` app shell (polls the session, routes Home vs room placeholder until ticket 08). Added Godot-only UI strings in a separate `EN_EXTRA` table so the TS dictionary parity fixture stays exact. Headless tests: `tests/test_session.gd` (stub transport: URL normalization/persistence, resume success/failure, directory updates, leave/roomClosed clearing, create/join, disconnect/retry) and `tests/test_home.gd` (scene binding, directory render, create action, main scene); suite: 88 passed, 10891 assertions.

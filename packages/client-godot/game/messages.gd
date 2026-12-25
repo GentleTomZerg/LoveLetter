@@ -215,6 +215,23 @@ const MESSAGES := {
 	"en": EN,
 }
 
+## Godot-only UI strings (the desktop client has controls the web client does
+## not: server URL, reduced motion, reconnect). Kept out of `EN` so the exact
+## parity fixture against `packages/client/src/i18n/messages.ts` stays intact;
+## the same locale-keyed shape lets a future locale add its own table.
+const EN_EXTRA := {
+	"home.serverUrl": "Server URL",
+	"home.serverUrlPlaceholder": "ws://localhost:3001/ws",
+	"home.reducedMotion": "Reduce motion",
+	"home.invalidServerUrl": "Invalid server URL: {url}",
+	"app.connectionLostDesktop": "Connection lost — check the server and try again.",
+	"app.retry": "Reconnect",
+}
+
+const MESSAGES_EXTRA := {
+	"en": EN_EXTRA,
+}
+
 
 ## Interpolate {token} placeholders; an unknown key falls back to English, then
 ## the key itself.
@@ -239,11 +256,19 @@ static func t_code(locale: String, code: String, params: Dictionary = {}) -> Str
 	return interpolate(str(template), params)
 
 
-## Look a key up in the requested locale, falling back to English.
+## Look a key up in the requested locale, falling back to English (including
+## the Godot-only extra table).
 static func _template(locale: String, key: String) -> Variant:
 	var dict: Dictionary = MESSAGES.get(locale, EN)
 	var value: Variant = dict.get(key)
-	return value if value != null else EN.get(key)
+	if value != null:
+		return value
+	value = EN.get(key)
+	if value != null:
+		return value
+	var extra: Dictionary = MESSAGES_EXTRA.get(locale, EN_EXTRA)
+	value = extra.get(key)
+	return value if value != null else EN_EXTRA.get(key)
 
 
 ## Interpolate {token} placeholders. Unknown tokens keep their braces;
