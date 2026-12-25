@@ -1,6 +1,6 @@
 # Love Letter — Godot client
 
-**Status:** active — 9/11 tickets resolved
+**Status:** active — 10/11 tickets resolved
 
 **Type:** spec
 
@@ -82,7 +82,7 @@ in `DESIGN.md`; ADR-0013 (second client on a frozen protocol) and ADR-0014
 | 07 | home-and-connection | 04 | resolved |
 | 08 | lobby-and-robots | 07 | resolved |
 | 09 | game-table | 06, 08 | resolved |
-| 10 | narration-chat-log-and-end-panels | 09 | ready-for-agent |
+| 10 | narration-chat-log-and-end-panels | 09 | resolved |
 | 11 | reconnect-and-export | 10 | ready-for-agent |
 
 ## Out of Scope

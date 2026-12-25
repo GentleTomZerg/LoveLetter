@@ -76,6 +76,17 @@ func current_moment() -> Variant:
 func current_scene() -> Node:
 	return _playing_node
 
+## Drop everything (leaving a room / resetting the app shell).
+func clear() -> void:
+	var node := _playing_node
+	_playing_node = null
+	_current = null
+	_queue.clear()
+	if node != null and is_instance_valid(node):
+		if node.get_parent() != null:
+			node.get_parent().remove_child(node)
+		node.queue_free()
+
 ## The story position while the director narrates: the current moment's last
 ## entry id (the moment tells up to it), else the next queued moment's last
 ## entry id, else the newest log id when idle (the drain releases everything).

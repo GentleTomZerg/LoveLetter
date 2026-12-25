@@ -118,8 +118,9 @@ func test_game_renders_ring_center_dock_and_fan_without_scrolling() -> void:
 	var fan: Control = game.get_node("%HandFan")
 	assert_eq(fan.get_child_count(), 2)
 	assert_false(game.get_node("%EmptyHand").visible)
-	# No scrolling stage.
-	assert_true(game.find_children("*", "ScrollContainer", true, false).is_empty())
+	# No scrolling stage (overlay dialogs own their own scroll containers).
+	var stage: Node = game.get_node("Margin/Stage")
+	assert_true(stage.find_children("*", "ScrollContainer", true, false).is_empty())
 	_unmount(parts)
 
 func test_click_select_play_chip_sends_exactly_one_playcard() -> void:
@@ -239,6 +240,13 @@ func test_others_pending_choice_shows_choosing_and_leave_sends_leave() -> void:
 	assert_contains(game.get_node("%ChoiceHint").text, "Bob")
 	stub.sent.clear()
 	game.get_node("%LeaveButton").pressed.emit()
+	assert_eq(stub.sent.size(), 0, "leave asks for confirmation first")
+	assert_true(game.get_node("%LeaveOverlay").visible)
+	game.get_node("%LeaveCancelButton").pressed.emit()
+	assert_false(game.get_node("%LeaveOverlay").visible)
+	assert_eq(stub.sent.size(), 0)
+	game.get_node("%LeaveButton").pressed.emit()
+	game.get_node("%LeaveConfirmButton").pressed.emit()
 	assert_eq(stub.sent.size(), 1)
 	assert_true(stub.sent[0] is Packets.Leave)
 	_unmount(parts)

@@ -7,7 +7,7 @@ the game's overlays: log history, chat, round/match panels, and notices.
 
 **Blocked by:** 09
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 ## Scope
 
@@ -33,3 +33,8 @@ the game's overlays: log history, chat, round/match panels, and notices.
   error codes render translated text.
 - Manual playtest: full match vs robots and vs a second client — chat,
   log overlay, round end, rematch, leave, graceful error paths.
+
+
+## Comments
+
+- **2026-12-26** — implemented in `screens/game.gd` + `game.tscn`: live pipeline folds fresh log entries through `Moments.moments_for` into the `TableDirector`, renders the lagged display view from held draws, locks hand/choice interaction while the story is busy, and wires reduced-motion instant drain + click/Space skip. Overlays: top-bar log strip + full log history modal (merged activity lines by arrival order, newest highlighted), chat pill + dialog (`chat`/`chatLog`, free-text LineEdit, scroll, send), round-end and match-end panels gated on the director draining, translated error banner with dismiss/auto-dismiss, and leave confirmation. Tests: `tests/test_game_flow.gd` (fixture stream folds and moments drain in order covering every log entry, held draw withheld/released at its moment, interaction lock, round/match panels wait for story and send nextRound/rematch, reduced-motion instant panel, translated error banner, log/activity merge + highlight, chat render/send). Godot suite: 142 passed. Manual full-match playtest remains for ticket 11.

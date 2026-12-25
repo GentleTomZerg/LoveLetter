@@ -1,15 +1,17 @@
-## Game table (ticket 09): the fixed non-scrolling tabletop stage — opponents'
-## seats around the top/sides, center table (deck stack + count, burned card,
-## 2p face-up removals), own-seat dock with a fanned hand, tap-the-seat choice
-## prompts, and Guard rank chips. Pure interaction state lives in
-## `game/interaction.gd`; this screen renders it and sends at most one intent.
-##
-## Ticket 10 wires the live narration director, lagged view, chat/log, and
-## round/match end panels on top of this screen.
+## Game table (tickets 09 + 10): the fixed non-scrolling tabletop stage,
+## driven by the live event stream through the TableDirector. Incoming events
+## fold through the session into the true view; fresh log entries group into
+## moments and enqueue on the director; held draws keep the displayed board
+## lagged until their moment releases; interaction stays locked while the
+## story narrates. Overlays: log history, chat, round/match panels, error
+## banner, and leave confirmation.
 extends Control
 
 const View = preload("res://game/view.gd")
 const Interaction = preload("res://game/interaction.gd")
+const Moments = preload("res://game/moments.gd")
+const Director = preload("res://game/table_director.gd")
+const LogFormat = preload("res://game/log_format.gd")
 const Messages = preload("res://game/messages.gd")
 const Cards = preload("res://game/cards.gd")
 const Palette = preload("res://theme/palette.gd")
@@ -19,17 +21,30 @@ const CARD_BACK := "res://assets/cards/back-light.png"
 
 var session = null
 var interaction = Interaction.new()
+var director = null
+var story_state = Moments.initial_state()
+var display_view: View.ViewState = null
 var _initialized := false
 var _seats_signature := ""
 var _hand_signature := ""
 var _choice_signature := ""
 var _hand_slots: Array = []
 var _opponent_panels: Dictionary = {}
+var _seen_log_id := 0
+var _story_room := ""
+var _refreshing := false
+var _needs_refresh := false
+var _log_open := false
+var _chat_open := false
+var _error_text := ""
+var _error_generation := 0
 
 var _room_label: Label
 var _round_label: Label
 var _deck_label: Label
+var _log_strip: Button
 var _leave_button: Button
+var _error_banner: Button
 var _table_ring: Control
 var _center_table: PanelContainer
 var _deck_stack: TextureRect
@@ -49,6 +64,27 @@ var _own_hand_info: HBoxContainer
 var _turn_banner: Label
 var _hand_fan: Control
 var _empty_hand: Label
+var _moment_layer: Control
+var _log_overlay: Control
+var _log_list: VBoxContainer
+var _log_close: Button
+var _chat_pill: Button
+var _chat_overlay: Control
+var _chat_log: VBoxContainer
+var _chat_scroll: ScrollContainer
+var _chat_input: LineEdit
+var _chat_send: Button
+var _chat_close: Button
+var _round_overlay: Control
+var _round_label_end: Label
+var _next_round_button: Button
+var _match_overlay: Control
+var _match_label_end: Label
+var _rematch_button: Button
+var _leave_overlay: Control
+var _leave_confirm_label: Label
+var _leave_cancel_button: Button
+var _leave_confirm_button: Button
 
 func _ready() -> void:
 	_ensure_initialized()
@@ -60,7 +96,9 @@ func _ensure_initialized() -> void:
 	_room_label = %RoomLabel
 	_round_label = %RoundLabel
 	_deck_label = %DeckLabel
+	_log_strip = %LogStrip
 	_leave_button = %LeaveButton
+	_error_banner = %ErrorBanner
 	_table_ring = %TableRing
 	_center_table = %CenterTable
 	_deck_stack = %DeckStack
@@ -80,11 +118,51 @@ func _ensure_initialized() -> void:
 	_turn_banner = %TurnBanner
 	_hand_fan = %HandFan
 	_empty_hand = %EmptyHand
+	_moment_layer = %MomentLayer
+	_log_overlay = %LogOverlay
+	_log_list = %LogList
+	_log_close = %LogClose
+	_chat_pill = %ChatPill
+	_chat_overlay = %ChatOverlay
+	_chat_log = %ChatLog
+	_chat_scroll = %ChatScroll
+	_chat_input = %ChatInput
+	_chat_send = %ChatSend
+	_chat_close = %ChatClose
+	_round_overlay = %RoundEndOverlay
+	_round_label_end = %RoundEndLabel
+	_next_round_button = %NextRoundButton
+	_match_overlay = %MatchEndOverlay
+	_match_label_end = %MatchEndLabel
+	_rematch_button = %RematchButton
+	_leave_overlay = %LeaveOverlay
+	_leave_confirm_label = %LeaveConfirmLabel
+	_leave_cancel_button = %LeaveCancelButton
+	_leave_confirm_button = %LeaveConfirmButton
+	director = Director.new()
+	director.name = "TableDirector"
+	add_child(director)
+	director.stage = _moment_layer
+	director.context_provider = Callable(self, "_moment_context")
+	director.moment_started.connect(func(_m): _on_story_changed())
+	director.moment_finished.connect(func(_m): _on_story_changed())
+	director.drained.connect(_on_story_changed)
 	_leave_button.pressed.connect(_on_leave_pressed)
 	_own_dock.gui_input.connect(_on_seat_gui_input.bind("__self__"))
 	_own_dock.mouse_filter = Control.MOUSE_FILTER_STOP
 	_center_table.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hand_fan.resized.connect(_layout_hand)
+	_log_strip.pressed.connect(_open_log)
+	_log_close.pressed.connect(_close_log)
+	_error_banner.pressed.connect(_dismiss_error)
+	_chat_pill.pressed.connect(_open_chat)
+	_chat_close.pressed.connect(_close_chat)
+	_chat_send.pressed.connect(_send_chat)
+	_chat_input.text_submitted.connect(_on_chat_submitted)
+	_next_round_button.pressed.connect(_on_next_round)
+	_rematch_button.pressed.connect(_on_rematch)
+	_leave_cancel_button.pressed.connect(_close_leave)
+	_leave_confirm_button.pressed.connect(_confirm_leave)
 	_set_static_texts()
 	if session != null:
 		_refresh()
@@ -103,8 +181,16 @@ func _set_static_texts() -> void:
 	_leave_button.text = Messages.t(LOCALE, "game.leaveGame")
 	_turn_banner.text = Messages.t(LOCALE, "game.turnBanner")
 	_empty_hand.text = Messages.t(LOCALE, "game.emptyHand")
-	_deck_stack.tooltip_text = Messages.t(LOCALE, "game.deck", {"count": 0})
-	_burned_card.tooltip_text = Messages.t(LOCALE, "game.burned")
+	_chat_pill.text = Messages.t(LOCALE, "chat.title")
+	_chat_input.placeholder_text = Messages.t(LOCALE, "chat.placeholder")
+	_chat_send.text = Messages.t(LOCALE, "chat.send")
+	_chat_close.text = Messages.t(LOCALE, "chat.close")
+	_log_close.text = Messages.t(LOCALE, "chat.close")
+	_next_round_button.text = Messages.t(LOCALE, "game.startNextRound")
+	_rematch_button.text = Messages.t(LOCALE, "game.rematch")
+	_leave_confirm_label.text = Messages.t(LOCALE, "common.leaveConfirm")
+	_leave_cancel_button.text = Messages.t(LOCALE, "chat.close")
+	_leave_confirm_button.text = Messages.t(LOCALE, "game.leaveGame")
 
 func _current_view():
 	if session == null:
@@ -115,21 +201,131 @@ func _self_id() -> String:
 	return session.self_id if session != null else ""
 
 # ---------------------------------------------------------------------------
-# Rendering
+# Story pipeline + rendering
 # ---------------------------------------------------------------------------
 
 func _refresh() -> void:
 	if session == null:
 		return
+	if _refreshing:
+		_needs_refresh = true
+		return
+	_refreshing = true
 	var view = _current_view()
 	if view == null:
+		_reset_story()
+		_reset_screen()
+		_refreshing = false
+		if _needs_refresh:
+			_needs_refresh = false
+			_refresh()
 		return
-	interaction.sync(view, _self_id(), false)
-	_refresh_top(view)
-	_refresh_center(view)
-	_refresh_seats(view)
-	_refresh_choice(view)
-	_refresh_hand(view)
+	director.reduced_motion = session.reduced_motion
+	director.view = view
+	director.self_id = _self_id()
+	director.roster = view.roster
+	director.locale = LOCALE
+	_advance_story(view)
+	display_view = _lagged_view(view)
+	interaction.sync(display_view, _self_id(), director.is_busy())
+	_refresh_top(display_view)
+	_refresh_center(display_view)
+	_refresh_seats(display_view)
+	_refresh_choice(display_view)
+	_refresh_hand(display_view)
+	_refresh_log_strip(view)
+	_refresh_chat()
+	_refresh_overlays(view)
+	_refresh_error()
+	_refreshing = false
+	if _needs_refresh:
+		_needs_refresh = false
+		_refresh()
+
+func _advance_story(view: View.ViewState) -> void:
+	if view.room_code != _story_room:
+		_story_room = view.room_code
+		_seen_log_id = Moments.max_log_id(view.log)
+		story_state = Moments.initial_state()
+		director.clear()
+		return
+	var max_id := Moments.max_log_id(view.log)
+	if max_id <= _seen_log_id:
+		return
+	var fresh: Array = []
+	for entry in view.log:
+		if entry.id > _seen_log_id:
+			fresh.append(entry)
+	_seen_log_id = max_id
+	if fresh.is_empty():
+		return
+	var position: int = director.story_position(view.log)
+	var result: Moments.MomentsResult = Moments.moments_for(fresh, story_state, position)
+	story_state = result.state
+	director.enqueue_many(result.moments)
+
+func _lagged_view(view: View.ViewState) -> View.ViewState:
+	var held: Array = director.held_draws(story_state, view.log)
+	return Moments.lag_view_of(view, held)
+
+func _reset_story() -> void:
+	_story_room = ""
+	_seen_log_id = 0
+	story_state = Moments.initial_state()
+	display_view = null
+	if director != null:
+		director.clear()
+
+func _reset_screen() -> void:
+	_seats_signature = ""
+	_hand_signature = ""
+	_choice_signature = ""
+	_close_log()
+	_close_chat()
+	_leave_overlay.visible = false
+	_round_overlay.visible = false
+	_match_overlay.visible = false
+	_error_banner.visible = false
+
+func _on_story_changed() -> void:
+	if _refreshing:
+		_needs_refresh = true
+		return
+	_refresh()
+
+func _moment_context(_moment) -> Dictionary:
+	var seats: Dictionary = {}
+	var seat_positions: Dictionary = {}
+	var pile_positions: Dictionary = {}
+	for id in _opponent_panels:
+		var panel: Control = _opponent_panels[id]
+		if panel != null:
+			seats[id] = panel
+			seat_positions[id] = _center_of(panel)
+			pile_positions[id] = seat_positions[id]
+	var self_id := _self_id()
+	if self_id != "":
+		seats[self_id] = _own_dock
+		seat_positions[self_id] = _center_of(_own_dock)
+		pile_positions[self_id] = seat_positions[self_id]
+	return {
+		"seats": seats,
+		"targets": {
+			"seat_positions": seat_positions,
+			"pile_positions": pile_positions,
+			"deck_position": _center_of(_deck_stack),
+			"center": _center_of(_center_table),
+		},
+		"view": display_view,
+		"self_id": self_id,
+		"roster": session.view.roster if session != null and session.view != null else {},
+		"locale": LOCALE,
+	}
+
+func _center_of(control: Control) -> Vector2:
+	if control == null:
+		return Vector2.ZERO
+	return control.get_global_rect().get_center()
 
 func _refresh_top(view: View.ViewState) -> void:
 	_room_label.text = Messages.t(LOCALE, "game.room", {"code": view.room_code})
@@ -154,13 +350,14 @@ func _refresh_center(view: View.ViewState) -> void:
 
 func _refresh_seats(view: View.ViewState) -> void:
 	var away: Array = session.away if session != null else []
-	var signature := "%s|%s|%s|%s|%s|%s|%s" % [
+	var signature := "%s|%s|%s|%s|%s|%s|%s|%s" % [
 		_self_id(),
 		view.current_turn,
 		view.phase,
 		interaction.guard_target,
 		interaction.is_my_choice(),
 		view.pending_choice != null,
+		str(director.is_busy()),
 		",".join(PackedStringArray(away)),
 	]
 	for player in view.players:
@@ -227,7 +424,7 @@ func _position_seat(panel: Control, position: String) -> void:
 			panel.offset_left = -460.0
 			panel.offset_right = 0.0
 
-func _make_seat(player: View.PlayerView, view: View.ViewState, away: Array, is_self: bool) -> PanelContainer:
+func _make_seat(player: View.PlayerView, view: View.ViewState, away: Array, _is_self: bool) -> PanelContainer:
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(440, 220)
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -370,7 +567,6 @@ func _update_seat_visuals(view: View.ViewState) -> void:
 		var is_turn: bool = view.current_turn == player.id and view.phase == "round"
 		_apply_seat_style(panel, player, selectable, chosen, is_turn)
 		panel.modulate = Color(1, 1, 1, 0.5 if dimmed else 1.0)
-	# Own turn banner
 	_turn_banner.visible = (
 		view.phase == "round"
 		and view.current_turn == _self_id()
@@ -472,7 +668,7 @@ func _clear_guard_chips() -> void:
 	_guard_chips.visible = false
 
 func _show_guard_chips(pending: View.PendingChoice) -> void:
-	var signature := "%s|%s" % [interaction.guard_target, str(pending.named_options)]
+	var signature := "%s|%s|%s" % [interaction.guard_target, str(pending.named_options), str(interaction.busy)]
 	if signature != _choice_signature:
 		_choice_signature = signature
 		for child in _guard_chips.get_children():
@@ -481,20 +677,14 @@ func _show_guard_chips(pending: View.PendingChoice) -> void:
 		for rank in pending.named_options:
 			var chip := Button.new()
 			chip.text = Cards.card_name(rank, LOCALE)
+			chip.set_meta("rank", rank)
 			chip.disabled = not interaction.is_guard_rank_selectable(rank)
 			chip.pressed.connect(_on_guard_rank_pressed.bind(rank))
 			_guard_chips.add_child(chip)
 	_guard_chips.visible = true
 	for chip in _guard_chips.get_children():
-		var rank_value := int(chip.get_meta("rank", 0))
-		if rank_value != 0:
-			chip.disabled = not interaction.is_guard_rank_selectable(rank_value)
-	# Tag chips with their rank so refreshes update disabled state.
-	var index := 0
-	for chip in _guard_chips.get_children():
-		chip.set_meta("rank", pending.named_options[index])
-		chip.disabled = not interaction.is_guard_rank_selectable(pending.named_options[index])
-		index += 1
+		var rank_value: int = int(chip.get_meta("rank", 0))
+		chip.disabled = not interaction.is_guard_rank_selectable(rank_value)
 
 func _refresh_hand(view: View.ViewState) -> void:
 	var hand_key := ""
@@ -586,6 +776,198 @@ func _layout_hand() -> void:
 		slot.position = Vector2(x, y)
 		slot.rotation = deg_to_rad(offset * 3.0)
 		slot.pivot_offset = Vector2(card_w / 2.0, 122.0)
+
+# ---------------------------------------------------------------------------
+# Log strip + history overlay
+# ---------------------------------------------------------------------------
+
+func _refresh_log_strip(view: View.ViewState) -> void:
+	var entry: Variant = null
+	var moment = director.current_moment()
+	if moment != null and not moment.entries.is_empty():
+		entry = moment.entries[moment.entries.size() - 1]
+	else:
+		entry = LogFormat.latest_log_entry(view.log, session.activity, session.log_arrivals)
+	if entry == null:
+		_log_strip.text = Messages.t(LOCALE, "game.logEmpty")
+	else:
+		var log_entry: View.LogEntry = entry
+		_log_strip.text = LogFormat.format_log_entry(view, log_entry, LOCALE, _self_id())
+	if _log_open:
+		_refresh_log_overlay(view)
+
+func _refresh_log_overlay(view: View.ViewState) -> void:
+	if view == null:
+		return
+	for child in _log_list.get_children():
+		_log_list.remove_child(child)
+		child.queue_free()
+	var merged := LogFormat.merge_log(view.log, session.activity, session.log_arrivals)
+	for i in merged.size():
+		var item: LogFormat.MergedEntry = merged[i]
+		var label := Label.new()
+		label.text = LogFormat.format_log_entry(view, item.entry, LOCALE, _self_id())
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		if i == 0:
+			label.modulate = Palette.GOLD
+		_log_list.add_child(label)
+	if merged.is_empty():
+		var empty := Label.new()
+		empty.text = Messages.t(LOCALE, "game.logEmpty")
+		empty.modulate = Color(1, 1, 1, 0.6)
+		_log_list.add_child(empty)
+
+func _open_log() -> void:
+	_log_open = true
+	_log_overlay.visible = true
+	if session != null:
+		_refresh_log_overlay(session.view)
+
+func _close_log() -> void:
+	_log_open = false
+	if _log_overlay != null:
+		_log_overlay.visible = false
+
+# ---------------------------------------------------------------------------
+# Chat
+# ---------------------------------------------------------------------------
+
+func _refresh_chat() -> void:
+	if session == null:
+		return
+	var chat: Array = session.chat
+	if chat.is_empty():
+		_chat_pill.text = Messages.t(LOCALE, "chat.title")
+	else:
+		var newest = chat[chat.size() - 1]
+		var who: String = Messages.t(LOCALE, "common.you") if newest.from == _self_id() else newest.name
+		_chat_pill.text = "%s: %s" % [who, newest.text]
+	if _chat_open:
+		_render_chat()
+
+func _render_chat() -> void:
+	for child in _chat_log.get_children():
+		_chat_log.remove_child(child)
+		child.queue_free()
+	if session.chat.is_empty():
+		var empty := Label.new()
+		empty.text = Messages.t(LOCALE, "chat.empty")
+		empty.modulate = Color(1, 1, 1, 0.6)
+		_chat_log.add_child(empty)
+		return
+	for raw in session.chat:
+		var message = raw
+		var who: String = Messages.t(LOCALE, "common.you") if message.from == _self_id() else message.name
+		var label := Label.new()
+		label.text = "%s: %s" % [who, message.text]
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		if message.from == _self_id():
+			label.modulate = Palette.GOLD
+		_chat_log.add_child(label)
+	if is_inside_tree():
+		call_deferred("_scroll_chat_bottom")
+
+func _scroll_chat_bottom() -> void:
+	if _chat_scroll != null:
+		_chat_scroll.scroll_vertical = int(_chat_scroll.get_v_scroll_bar().max_value)
+
+func _open_chat() -> void:
+	_chat_open = true
+	_chat_overlay.visible = true
+	_render_chat()
+	if is_inside_tree():
+		_chat_input.grab_focus()
+
+func _close_chat() -> void:
+	_chat_open = false
+	if _chat_overlay != null:
+		_chat_overlay.visible = false
+
+func _on_chat_submitted(_text: String) -> void:
+	_send_chat()
+
+func _send_chat() -> void:
+	if session == null or _chat_input == null:
+		return
+	var text := _chat_input.text.strip_edges()
+	if text == "":
+		return
+	session.send_chat(text)
+	_chat_input.text = ""
+	_close_chat()
+
+# ---------------------------------------------------------------------------
+# End panels, errors, leave confirm
+# ---------------------------------------------------------------------------
+
+func _player_name(id: String, view: View.ViewState) -> String:
+	if id == _self_id():
+		return Messages.t(LOCALE, "common.you")
+	return str(view.roster.get(id, id))
+
+func _refresh_overlays(view: View.ViewState) -> void:
+	var busy: bool = director.is_busy()
+	var show_round: bool = view.phase == "roundEnded" and not busy
+	_round_overlay.visible = show_round
+	if show_round:
+		var names: Array = []
+		for winner_id in view.round_winner_ids:
+			names.append(_player_name(winner_id, view))
+		var joined := Messages.join_localized_list(names, LOCALE)
+		_round_label_end.text = "%s %s" % [joined, Messages.t(LOCALE, "game.roundWonTail")]
+		_next_round_button.disabled = session.status != "open"
+	var show_match: bool = view.phase == "matchEnded" and view.match_winner_id != null and not busy
+	_match_overlay.visible = show_match
+	if show_match:
+		var winner_name := _player_name(str(view.match_winner_id), view)
+		_match_label_end.text = "%s\n%s" % [
+			Messages.t(LOCALE, "game.matchWon", {"name": winner_name}),
+			Messages.t(LOCALE, "game.matchRematch", {"count": view.token_target}),
+		]
+		_rematch_button.disabled = session.status != "open"
+
+func _refresh_error() -> void:
+	var text := ""
+	var wire_error: Variant = session.error
+	if wire_error != null and typeof(wire_error) == TYPE_DICTIONARY:
+		text = Messages.t_code(LOCALE, str(wire_error["code"]), wire_error.get("params", {}))
+	elif session.connection_error != "":
+		text = session.connection_error
+	_error_banner.text = text
+	_error_banner.visible = text != ""
+	if text != _error_text:
+		_error_text = text
+		_error_generation += 1
+		if text != "" and is_inside_tree():
+			var gen := _error_generation
+			get_tree().create_timer(4.0).timeout.connect(_auto_dismiss_error.bind(gen))
+
+func _auto_dismiss_error(generation: int) -> void:
+	if generation == _error_generation and session != null:
+		session.clear_error()
+
+func _dismiss_error() -> void:
+	if session != null:
+		session.clear_error()
+
+func _on_leave_pressed() -> void:
+	_leave_overlay.visible = true
+
+func _close_leave() -> void:
+	_leave_overlay.visible = false
+
+func _confirm_leave() -> void:
+	_leave_overlay.visible = false
+	if session != null:
+		session.leave()
+
+func _on_next_round() -> void:
+	if session != null:
+		session.next_round()
+
+func _on_rematch() -> void:
+	if session != null:
+		session.rematch()
 
 # ---------------------------------------------------------------------------
 # Input handlers
@@ -681,16 +1063,21 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_ESCAPE:
-			interaction.cancel()
-			_refresh()
+			if _leave_overlay.visible:
+				_close_leave()
+			elif _log_open:
+				_close_log()
+			elif _chat_open:
+				_close_chat()
+			else:
+				interaction.cancel()
+				_refresh()
 			if is_inside_tree():
 				get_viewport().set_input_as_handled()
 		elif event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER:
+			if _leave_overlay.visible or _chat_open:
+				return
 			_handle_intent(interaction.confirm())
 			_refresh()
 			if is_inside_tree():
 				get_viewport().set_input_as_handled()
-
-func _on_leave_pressed() -> void:
-	if session != null:
-		session.leave()
