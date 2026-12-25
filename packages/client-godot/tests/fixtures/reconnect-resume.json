@@ -2116,5 +2116,714 @@
         ]
       }
     ]
+  },
+  "views": {
+    "alice-initial": {
+      "phase": "round",
+      "roomCode": "AAAA",
+      "capacity": 2,
+      "tokenTarget": 7,
+      "roundNumber": 3,
+      "players": [
+        {
+          "id": "p0",
+          "name": "Alice",
+          "robot": false,
+          "tokens": 2,
+          "out": false,
+          "protected": true,
+          "discardPile": [
+            {
+              "rank": 4,
+              "name": "Handmaid"
+            }
+          ],
+          "handCount": 1
+        },
+        {
+          "id": "p1",
+          "name": "Bob",
+          "robot": false,
+          "tokens": 0,
+          "out": false,
+          "protected": false,
+          "discardPile": [],
+          "handCount": 2
+        }
+      ],
+      "currentTurn": "p1",
+      "pendingChoice": null,
+      "deckCount": 8,
+      "burnedCount": 1,
+      "faceUpRemoved": [
+        {
+          "rank": 5,
+          "name": "Prince"
+        },
+        {
+          "rank": 5,
+          "name": "Prince"
+        },
+        {
+          "rank": 4,
+          "name": "Handmaid"
+        }
+      ],
+      "roundWinnerIds": [],
+      "matchWinnerId": null,
+      "hand": [
+        {
+          "rank": 1,
+          "name": "Guard"
+        }
+      ],
+      "log": [
+        {
+          "id": 1,
+          "kind": "join",
+          "params": {
+            "playerId": "p1"
+          }
+        },
+        {
+          "id": 2,
+          "kind": "info",
+          "params": {
+            "what": "roundStarted",
+            "roundNumber": 1
+          }
+        },
+        {
+          "id": 3,
+          "kind": "draw",
+          "params": {
+            "playerId": "p0",
+            "shrunk": true,
+            "name": "Princess"
+          }
+        },
+        {
+          "id": 4,
+          "kind": "play",
+          "params": {
+            "playerId": "p0",
+            "rank": 3
+          }
+        },
+        {
+          "id": 5,
+          "kind": "choice",
+          "params": {
+            "playerId": "p0"
+          }
+        },
+        {
+          "id": 6,
+          "kind": "baron",
+          "params": {
+            "playerId": "p0",
+            "targetId": "p1"
+          }
+        },
+        {
+          "id": 7,
+          "kind": "reveal",
+          "params": {
+            "playerId": "p1",
+            "rank": 1
+          }
+        },
+        {
+          "id": 8,
+          "kind": "eliminate",
+          "params": {
+            "playerId": "p1",
+            "reason": "baron"
+          }
+        },
+        {
+          "id": 9,
+          "kind": "round",
+          "params": {
+            "winners": [
+              "p0"
+            ],
+            "reason": "last-standing"
+          }
+        },
+        {
+          "id": 10,
+          "kind": "info",
+          "params": {
+            "what": "roundStarted",
+            "roundNumber": 2
+          }
+        },
+        {
+          "id": 11,
+          "kind": "draw",
+          "params": {
+            "playerId": "p0",
+            "shrunk": true,
+            "name": "Princess"
+          }
+        },
+        {
+          "id": 12,
+          "kind": "play",
+          "params": {
+            "playerId": "p0",
+            "rank": 3
+          }
+        },
+        {
+          "id": 13,
+          "kind": "choice",
+          "params": {
+            "playerId": "p0"
+          }
+        },
+        {
+          "id": 14,
+          "kind": "baron",
+          "params": {
+            "playerId": "p0",
+            "targetId": "p1"
+          }
+        },
+        {
+          "id": 15,
+          "kind": "reveal",
+          "params": {
+            "playerId": "p1",
+            "rank": 1
+          }
+        },
+        {
+          "id": 16,
+          "kind": "eliminate",
+          "params": {
+            "playerId": "p1",
+            "reason": "baron"
+          }
+        },
+        {
+          "id": 17,
+          "kind": "round",
+          "params": {
+            "winners": [
+              "p0"
+            ],
+            "reason": "last-standing"
+          }
+        },
+        {
+          "id": 18,
+          "kind": "info",
+          "params": {
+            "what": "roundStarted",
+            "roundNumber": 3
+          }
+        },
+        {
+          "id": 19,
+          "kind": "draw",
+          "params": {
+            "playerId": "p0",
+            "shrunk": true,
+            "name": "Guard"
+          }
+        },
+        {
+          "id": 20,
+          "kind": "play",
+          "params": {
+            "playerId": "p0",
+            "rank": 4
+          }
+        },
+        {
+          "id": 21,
+          "kind": "draw",
+          "params": {
+            "playerId": "p1",
+            "shrunk": true
+          }
+        }
+      ],
+      "logSeq": 21,
+      "roster": {
+        "p0": "Alice",
+        "p1": "Bob"
+      }
+    },
+    "bob": {
+      "phase": "round",
+      "roomCode": "AAAA",
+      "capacity": 2,
+      "tokenTarget": 7,
+      "roundNumber": 3,
+      "players": [
+        {
+          "id": "p0",
+          "name": "Alice",
+          "robot": false,
+          "tokens": 2,
+          "out": false,
+          "protected": false,
+          "discardPile": [
+            {
+              "rank": 4,
+              "name": "Handmaid"
+            }
+          ],
+          "handCount": 2
+        },
+        {
+          "id": "p1",
+          "name": "Bob",
+          "robot": false,
+          "tokens": 0,
+          "out": false,
+          "protected": false,
+          "discardPile": [
+            {
+              "rank": 1,
+              "name": "Guard"
+            }
+          ],
+          "handCount": 1
+        }
+      ],
+      "currentTurn": "p0",
+      "pendingChoice": null,
+      "deckCount": 7,
+      "burnedCount": 1,
+      "faceUpRemoved": [
+        {
+          "rank": 5,
+          "name": "Prince"
+        },
+        {
+          "rank": 5,
+          "name": "Prince"
+        },
+        {
+          "rank": 4,
+          "name": "Handmaid"
+        }
+      ],
+      "roundWinnerIds": [],
+      "matchWinnerId": null,
+      "hand": [
+        {
+          "rank": 3,
+          "name": "Baron"
+        }
+      ],
+      "log": [
+        {
+          "id": 1,
+          "kind": "play",
+          "params": {
+            "playerId": "p0",
+            "rank": 3
+          }
+        },
+        {
+          "id": 2,
+          "kind": "choice",
+          "params": {
+            "playerId": "p0"
+          }
+        },
+        {
+          "id": 3,
+          "kind": "baron",
+          "params": {
+            "playerId": "p0",
+            "targetId": "p1"
+          }
+        },
+        {
+          "id": 4,
+          "kind": "reveal",
+          "params": {
+            "playerId": "p1",
+            "rank": 1
+          }
+        },
+        {
+          "id": 5,
+          "kind": "eliminate",
+          "params": {
+            "playerId": "p1",
+            "reason": "baron"
+          }
+        },
+        {
+          "id": 6,
+          "kind": "round",
+          "params": {
+            "winners": [
+              "p0"
+            ],
+            "reason": "last-standing"
+          }
+        },
+        {
+          "id": 7,
+          "kind": "info",
+          "params": {
+            "what": "roundStarted",
+            "roundNumber": 2
+          }
+        },
+        {
+          "id": 8,
+          "kind": "draw",
+          "params": {
+            "playerId": "p0",
+            "shrunk": true
+          }
+        },
+        {
+          "id": 9,
+          "kind": "play",
+          "params": {
+            "playerId": "p0",
+            "rank": 3
+          }
+        },
+        {
+          "id": 10,
+          "kind": "choice",
+          "params": {
+            "playerId": "p0"
+          }
+        },
+        {
+          "id": 11,
+          "kind": "baron",
+          "params": {
+            "playerId": "p0",
+            "targetId": "p1"
+          }
+        },
+        {
+          "id": 12,
+          "kind": "reveal",
+          "params": {
+            "playerId": "p1",
+            "rank": 1
+          }
+        },
+        {
+          "id": 13,
+          "kind": "eliminate",
+          "params": {
+            "playerId": "p1",
+            "reason": "baron"
+          }
+        },
+        {
+          "id": 14,
+          "kind": "round",
+          "params": {
+            "winners": [
+              "p0"
+            ],
+            "reason": "last-standing"
+          }
+        },
+        {
+          "id": 15,
+          "kind": "info",
+          "params": {
+            "what": "roundStarted",
+            "roundNumber": 3
+          }
+        },
+        {
+          "id": 16,
+          "kind": "draw",
+          "params": {
+            "playerId": "p0",
+            "shrunk": true
+          }
+        },
+        {
+          "id": 17,
+          "kind": "play",
+          "params": {
+            "playerId": "p0",
+            "rank": 4
+          }
+        },
+        {
+          "id": 18,
+          "kind": "draw",
+          "params": {
+            "playerId": "p1",
+            "shrunk": true,
+            "name": "Baron"
+          }
+        },
+        {
+          "id": 19,
+          "kind": "play",
+          "params": {
+            "playerId": "p1",
+            "rank": 1
+          }
+        },
+        {
+          "id": 20,
+          "kind": "fizzle",
+          "params": {
+            "playerId": "p1",
+            "rank": 1
+          }
+        },
+        {
+          "id": 21,
+          "kind": "draw",
+          "params": {
+            "playerId": "p0",
+            "shrunk": true
+          }
+        }
+      ],
+      "logSeq": 21,
+      "roster": {
+        "p0": "Alice",
+        "p1": "Bob"
+      }
+    },
+    "alice-resumed": {
+      "phase": "round",
+      "roomCode": "AAAA",
+      "capacity": 2,
+      "tokenTarget": 7,
+      "roundNumber": 3,
+      "players": [
+        {
+          "id": "p0",
+          "name": "Alice",
+          "robot": false,
+          "tokens": 2,
+          "out": false,
+          "protected": false,
+          "discardPile": [
+            {
+              "rank": 4,
+              "name": "Handmaid"
+            }
+          ],
+          "handCount": 2
+        },
+        {
+          "id": "p1",
+          "name": "Bob",
+          "robot": false,
+          "tokens": 0,
+          "out": false,
+          "protected": false,
+          "discardPile": [
+            {
+              "rank": 1,
+              "name": "Guard"
+            }
+          ],
+          "handCount": 1
+        }
+      ],
+      "currentTurn": "p0",
+      "pendingChoice": null,
+      "deckCount": 7,
+      "burnedCount": 1,
+      "faceUpRemoved": [
+        {
+          "rank": 5,
+          "name": "Prince"
+        },
+        {
+          "rank": 5,
+          "name": "Prince"
+        },
+        {
+          "rank": 4,
+          "name": "Handmaid"
+        }
+      ],
+      "roundWinnerIds": [],
+      "matchWinnerId": null,
+      "hand": [
+        {
+          "rank": 1,
+          "name": "Guard"
+        },
+        {
+          "rank": 8,
+          "name": "Princess"
+        }
+      ],
+      "log": [],
+      "logSeq": 0,
+      "roster": {
+        "p0": "Alice",
+        "p1": "Bob"
+      }
+    },
+    "alice-resumed-fresh": {
+      "phase": "round",
+      "roomCode": "AAAA",
+      "capacity": 2,
+      "tokenTarget": 7,
+      "roundNumber": 3,
+      "players": [
+        {
+          "id": "p0",
+          "name": "Alice",
+          "robot": false,
+          "tokens": 2,
+          "out": false,
+          "protected": false,
+          "discardPile": [
+            {
+              "rank": 4,
+              "name": "Handmaid"
+            }
+          ],
+          "handCount": 2
+        },
+        {
+          "id": "p1",
+          "name": "Bob",
+          "robot": false,
+          "tokens": 0,
+          "out": false,
+          "protected": false,
+          "discardPile": [
+            {
+              "rank": 1,
+              "name": "Guard"
+            }
+          ],
+          "handCount": 1
+        }
+      ],
+      "currentTurn": "p0",
+      "pendingChoice": null,
+      "deckCount": 7,
+      "burnedCount": 1,
+      "faceUpRemoved": [
+        {
+          "rank": 5,
+          "name": "Prince"
+        },
+        {
+          "rank": 5,
+          "name": "Prince"
+        },
+        {
+          "rank": 4,
+          "name": "Handmaid"
+        }
+      ],
+      "roundWinnerIds": [],
+      "matchWinnerId": null,
+      "hand": [
+        {
+          "rank": 1,
+          "name": "Guard"
+        },
+        {
+          "rank": 8,
+          "name": "Princess"
+        }
+      ],
+      "log": [],
+      "logSeq": 0,
+      "roster": {
+        "p0": "Alice",
+        "p1": "Bob"
+      }
+    },
+    "alice-resumed-bob-away": {
+      "phase": "round",
+      "roomCode": "AAAA",
+      "capacity": 2,
+      "tokenTarget": 7,
+      "roundNumber": 3,
+      "players": [
+        {
+          "id": "p0",
+          "name": "Alice",
+          "robot": false,
+          "tokens": 2,
+          "out": false,
+          "protected": false,
+          "discardPile": [
+            {
+              "rank": 4,
+              "name": "Handmaid"
+            }
+          ],
+          "handCount": 2
+        },
+        {
+          "id": "p1",
+          "name": "Bob",
+          "robot": false,
+          "tokens": 0,
+          "out": false,
+          "protected": false,
+          "discardPile": [
+            {
+              "rank": 1,
+              "name": "Guard"
+            }
+          ],
+          "handCount": 1
+        }
+      ],
+      "currentTurn": "p0",
+      "pendingChoice": null,
+      "deckCount": 7,
+      "burnedCount": 1,
+      "faceUpRemoved": [
+        {
+          "rank": 5,
+          "name": "Prince"
+        },
+        {
+          "rank": 5,
+          "name": "Prince"
+        },
+        {
+          "rank": 4,
+          "name": "Handmaid"
+        }
+      ],
+      "roundWinnerIds": [],
+      "matchWinnerId": null,
+      "hand": [
+        {
+          "rank": 1,
+          "name": "Guard"
+        },
+        {
+          "rank": 8,
+          "name": "Princess"
+        }
+      ],
+      "log": [],
+      "logSeq": 0,
+      "roster": {
+        "p0": "Alice",
+        "p1": "Bob"
+      }
+    }
   }
 }

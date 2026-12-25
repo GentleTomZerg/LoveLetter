@@ -3283,5 +3283,2066 @@
         }
       }
     ]
+  },
+  "views": {
+    "seat0": {
+      "phase": "roundEnded",
+      "roomCode": "AAAA",
+      "capacity": 4,
+      "tokenTarget": 4,
+      "roundNumber": 1,
+      "players": [
+        {
+          "id": "p0",
+          "name": "Alice",
+          "robot": false,
+          "tokens": 0,
+          "out": true,
+          "protected": false,
+          "discardPile": [
+            {
+              "rank": 2,
+              "name": "Priest"
+            },
+            {
+              "rank": 1,
+              "name": "Guard"
+            },
+            {
+              "rank": 1,
+              "name": "Guard"
+            },
+            {
+              "rank": 8,
+              "name": "Princess"
+            },
+            {
+              "rank": 3,
+              "name": "Baron"
+            }
+          ],
+          "handCount": 0
+        },
+        {
+          "id": "p1",
+          "name": "Bob",
+          "robot": false,
+          "tokens": 0,
+          "out": false,
+          "protected": false,
+          "discardPile": [
+            {
+              "rank": 1,
+              "name": "Guard"
+            },
+            {
+              "rank": 4,
+              "name": "Handmaid"
+            },
+            {
+              "rank": 7,
+              "name": "Countess"
+            },
+            {
+              "rank": 4,
+              "name": "Handmaid"
+            }
+          ],
+          "handCount": 0
+        },
+        {
+          "id": "p2",
+          "name": "Carol",
+          "robot": false,
+          "tokens": 1,
+          "out": false,
+          "protected": false,
+          "discardPile": [
+            {
+              "rank": 5,
+              "name": "Prince"
+            },
+            {
+              "rank": 1,
+              "name": "Guard"
+            },
+            {
+              "rank": 5,
+              "name": "Prince"
+            }
+          ],
+          "handCount": 0
+        },
+        {
+          "id": "p3",
+          "name": "Dave",
+          "robot": false,
+          "tokens": 0,
+          "out": false,
+          "protected": false,
+          "discardPile": [
+            {
+              "rank": 2,
+              "name": "Priest"
+            },
+            {
+              "rank": 6,
+              "name": "King"
+            },
+            {
+              "rank": 3,
+              "name": "Baron"
+            }
+          ],
+          "handCount": 0
+        }
+      ],
+      "currentTurn": null,
+      "pendingChoice": null,
+      "deckCount": 0,
+      "burnedCount": 1,
+      "faceUpRemoved": [],
+      "roundWinnerIds": [
+        "p2"
+      ],
+      "matchWinnerId": null,
+      "hand": [],
+      "log": [
+        {
+          "id": 1,
+          "kind": "join",
+          "params": {
+            "playerId": "p1"
+          }
+        },
+        {
+          "id": 2,
+          "kind": "join",
+          "params": {
+            "playerId": "p2"
+          }
+        },
+        {
+          "id": 3,
+          "kind": "join",
+          "params": {
+            "playerId": "p3"
+          }
+        },
+        {
+          "id": 4,
+          "kind": "info",
+          "params": {
+            "what": "roundStarted",
+            "roundNumber": 1
+          }
+        },
+        {
+          "id": 5,
+          "kind": "draw",
+          "params": {
+            "playerId": "p0",
+            "shrunk": true,
+            "name": "Guard"
+          }
+        },
+        {
+          "id": 6,
+          "kind": "play",
+          "params": {
+            "playerId": "p0",
+            "rank": 2
+          }
+        },
+        {
+          "id": 7,
+          "kind": "choice",
+          "params": {
+            "playerId": "p0"
+          }
+        },
+        {
+          "id": 8,
+          "kind": "peek",
+          "params": {
+            "playerId": "p0",
+            "targetId": "p1",
+            "rank": 1
+          }
+        },
+        {
+          "id": 9,
+          "kind": "draw",
+          "params": {
+            "playerId": "p1",
+            "shrunk": true
+          }
+        },
+        {
+          "id": 10,
+          "kind": "play",
+          "params": {
+            "playerId": "p1",
+            "rank": 1
+          }
+        },
+        {
+          "id": 11,
+          "kind": "choice",
+          "params": {
+            "playerId": "p1"
+          }
+        },
+        {
+          "id": 12,
+          "kind": "guard",
+          "params": {
+            "playerId": "p1",
+            "targetId": "p0",
+            "rank": 2
+          }
+        },
+        {
+          "id": 13,
+          "kind": "miss",
+          "params": {
+            "playerId": "p1",
+            "targetId": "p0",
+            "rank": 2,
+            "played": 1
+          }
+        },
+        {
+          "id": 14,
+          "kind": "draw",
+          "params": {
+            "playerId": "p2",
+            "shrunk": true
+          }
+        },
+        {
+          "id": 15,
+          "kind": "play",
+          "params": {
+            "playerId": "p2",
+            "rank": 5
+          }
+        },
+        {
+          "id": 16,
+          "kind": "choice",
+          "params": {
+            "playerId": "p2"
+          }
+        },
+        {
+          "id": 17,
+          "kind": "prince",
+          "params": {
+            "playerId": "p2",
+            "targetId": "p0"
+          }
+        },
+        {
+          "id": 18,
+          "kind": "discard",
+          "params": {
+            "playerId": "p0",
+            "rank": 1,
+            "reason": "prince"
+          }
+        },
+        {
+          "id": 19,
+          "kind": "draw",
+          "params": {
+            "playerId": "p0",
+            "shrunk": true,
+            "name": "Guard"
+          }
+        },
+        {
+          "id": 20,
+          "kind": "draw",
+          "params": {
+            "playerId": "p3",
+            "shrunk": true
+          }
+        },
+        {
+          "id": 21,
+          "kind": "play",
+          "params": {
+            "playerId": "p3",
+            "rank": 2
+          }
+        },
+        {
+          "id": 22,
+          "kind": "choice",
+          "params": {
+            "playerId": "p3"
+          }
+        },
+        {
+          "id": 23,
+          "kind": "peek",
+          "params": {
+            "playerId": "p3",
+            "targetId": "p0"
+          }
+        },
+        {
+          "id": 24,
+          "kind": "draw",
+          "params": {
+            "playerId": "p0",
+            "shrunk": true,
+            "name": "Baron"
+          }
+        },
+        {
+          "id": 25,
+          "kind": "play",
+          "params": {
+            "playerId": "p0",
+            "rank": 1
+          }
+        },
+        {
+          "id": 26,
+          "kind": "choice",
+          "params": {
+            "playerId": "p0"
+          }
+        },
+        {
+          "id": 27,
+          "kind": "guard",
+          "params": {
+            "playerId": "p0",
+            "targetId": "p1",
+            "rank": 2
+          }
+        },
+        {
+          "id": 28,
+          "kind": "miss",
+          "params": {
+            "playerId": "p0",
+            "targetId": "p1",
+            "rank": 2,
+            "played": 1
+          }
+        },
+        {
+          "id": 29,
+          "kind": "draw",
+          "params": {
+            "playerId": "p1",
+            "shrunk": true
+          }
+        },
+        {
+          "id": 30,
+          "kind": "play",
+          "params": {
+            "playerId": "p1",
+            "rank": 4
+          }
+        },
+        {
+          "id": 31,
+          "kind": "draw",
+          "params": {
+            "playerId": "p2",
+            "shrunk": true
+          }
+        },
+        {
+          "id": 32,
+          "kind": "play",
+          "params": {
+            "playerId": "p2",
+            "rank": 1
+          }
+        },
+        {
+          "id": 33,
+          "kind": "choice",
+          "params": {
+            "playerId": "p2"
+          }
+        },
+        {
+          "id": 34,
+          "kind": "guard",
+          "params": {
+            "playerId": "p2",
+            "targetId": "p0",
+            "rank": 2
+          }
+        },
+        {
+          "id": 35,
+          "kind": "miss",
+          "params": {
+            "playerId": "p2",
+            "targetId": "p0",
+            "rank": 2,
+            "played": 1
+          }
+        },
+        {
+          "id": 36,
+          "kind": "draw",
+          "params": {
+            "playerId": "p3",
+            "shrunk": true
+          }
+        },
+        {
+          "id": 37,
+          "kind": "play",
+          "params": {
+            "playerId": "p3",
+            "rank": 6
+          }
+        },
+        {
+          "id": 38,
+          "kind": "choice",
+          "params": {
+            "playerId": "p3"
+          }
+        },
+        {
+          "id": 39,
+          "kind": "king",
+          "params": {
+            "playerId": "p3",
+            "targetId": "p0"
+          }
+        },
+        {
+          "id": 40,
+          "kind": "draw",
+          "params": {
+            "playerId": "p0",
+            "shrunk": true,
+            "name": "Baron"
+          }
+        },
+        {
+          "id": 41,
+          "kind": "play",
+          "params": {
+            "playerId": "p0",
+            "rank": 8
+          }
+        },
+        {
+          "id": 42,
+          "kind": "reveal",
+          "params": {
+            "playerId": "p0",
+            "rank": 3
+          }
+        },
+        {
+          "id": 43,
+          "kind": "eliminate",
+          "params": {
+            "playerId": "p0",
+            "reason": "princess"
+          }
+        },
+        {
+          "id": 44,
+          "kind": "draw",
+          "params": {
+            "playerId": "p1",
+            "shrunk": true
+          }
+        },
+        {
+          "id": 45,
+          "kind": "play",
+          "params": {
+            "playerId": "p1",
+            "rank": 7
+          }
+        },
+        {
+          "id": 46,
+          "kind": "reveal",
+          "params": {
+            "playerId": "p1",
+            "rank": 4
+          }
+        },
+        {
+          "id": 47,
+          "kind": "reveal",
+          "params": {
+            "playerId": "p2",
+            "rank": 5
+          }
+        },
+        {
+          "id": 48,
+          "kind": "reveal",
+          "params": {
+            "playerId": "p3",
+            "rank": 3
+          }
+        },
+        {
+          "id": 49,
+          "kind": "round",
+          "params": {
+            "winners": [
+              "p2"
+            ],
+            "reason": "highest-hand"
+          }
+        }
+      ],
+      "logSeq": 49,
+      "roster": {
+        "p0": "Alice",
+        "p1": "Bob",
+        "p2": "Carol",
+        "p3": "Dave"
+      }
+    },
+    "seat1": {
+      "phase": "roundEnded",
+      "roomCode": "AAAA",
+      "capacity": 4,
+      "tokenTarget": 4,
+      "roundNumber": 1,
+      "players": [
+        {
+          "id": "p0",
+          "name": "Alice",
+          "robot": false,
+          "tokens": 0,
+          "out": true,
+          "protected": false,
+          "discardPile": [
+            {
+              "rank": 2,
+              "name": "Priest"
+            },
+            {
+              "rank": 1,
+              "name": "Guard"
+            },
+            {
+              "rank": 1,
+              "name": "Guard"
+            },
+            {
+              "rank": 8,
+              "name": "Princess"
+            },
+            {
+              "rank": 3,
+              "name": "Baron"
+            }
+          ],
+          "handCount": 0
+        },
+        {
+          "id": "p1",
+          "name": "Bob",
+          "robot": false,
+          "tokens": 0,
+          "out": false,
+          "protected": false,
+          "discardPile": [
+            {
+              "rank": 1,
+              "name": "Guard"
+            },
+            {
+              "rank": 4,
+              "name": "Handmaid"
+            },
+            {
+              "rank": 7,
+              "name": "Countess"
+            },
+            {
+              "rank": 4,
+              "name": "Handmaid"
+            }
+          ],
+          "handCount": 0
+        },
+        {
+          "id": "p2",
+          "name": "Carol",
+          "robot": false,
+          "tokens": 1,
+          "out": false,
+          "protected": false,
+          "discardPile": [
+            {
+              "rank": 5,
+              "name": "Prince"
+            },
+            {
+              "rank": 1,
+              "name": "Guard"
+            },
+            {
+              "rank": 5,
+              "name": "Prince"
+            }
+          ],
+          "handCount": 0
+        },
+        {
+          "id": "p3",
+          "name": "Dave",
+          "robot": false,
+          "tokens": 0,
+          "out": false,
+          "protected": false,
+          "discardPile": [
+            {
+              "rank": 2,
+              "name": "Priest"
+            },
+            {
+              "rank": 6,
+              "name": "King"
+            },
+            {
+              "rank": 3,
+              "name": "Baron"
+            }
+          ],
+          "handCount": 0
+        }
+      ],
+      "currentTurn": null,
+      "pendingChoice": null,
+      "deckCount": 0,
+      "burnedCount": 1,
+      "faceUpRemoved": [],
+      "roundWinnerIds": [
+        "p2"
+      ],
+      "matchWinnerId": null,
+      "hand": [],
+      "log": [
+        {
+          "id": 1,
+          "kind": "join",
+          "params": {
+            "playerId": "p2"
+          }
+        },
+        {
+          "id": 2,
+          "kind": "join",
+          "params": {
+            "playerId": "p3"
+          }
+        },
+        {
+          "id": 3,
+          "kind": "info",
+          "params": {
+            "what": "roundStarted",
+            "roundNumber": 1
+          }
+        },
+        {
+          "id": 4,
+          "kind": "draw",
+          "params": {
+            "playerId": "p0",
+            "shrunk": true
+          }
+        },
+        {
+          "id": 5,
+          "kind": "play",
+          "params": {
+            "playerId": "p0",
+            "rank": 2
+          }
+        },
+        {
+          "id": 6,
+          "kind": "choice",
+          "params": {
+            "playerId": "p0"
+          }
+        },
+        {
+          "id": 7,
+          "kind": "peek",
+          "params": {
+            "playerId": "p0",
+            "targetId": "p1"
+          }
+        },
+        {
+          "id": 8,
+          "kind": "draw",
+          "params": {
+            "playerId": "p1",
+            "shrunk": true,
+            "name": "Handmaid"
+          }
+        },
+        {
+          "id": 9,
+          "kind": "play",
+          "params": {
+            "playerId": "p1",
+            "rank": 1
+          }
+        },
+        {
+          "id": 10,
+          "kind": "choice",
+          "params": {
+            "playerId": "p1"
+          }
+        },
+        {
+          "id": 11,
+          "kind": "guard",
+          "params": {
+            "playerId": "p1",
+            "targetId": "p0",
+            "rank": 2
+          }
+        },
+        {
+          "id": 12,
+          "kind": "miss",
+          "params": {
+            "playerId": "p1",
+            "targetId": "p0",
+            "rank": 2,
+            "played": 1
+          }
+        },
+        {
+          "id": 13,
+          "kind": "draw",
+          "params": {
+            "playerId": "p2",
+            "shrunk": true
+          }
+        },
+        {
+          "id": 14,
+          "kind": "play",
+          "params": {
+            "playerId": "p2",
+            "rank": 5
+          }
+        },
+        {
+          "id": 15,
+          "kind": "choice",
+          "params": {
+            "playerId": "p2"
+          }
+        },
+        {
+          "id": 16,
+          "kind": "prince",
+          "params": {
+            "playerId": "p2",
+            "targetId": "p0"
+          }
+        },
+        {
+          "id": 17,
+          "kind": "discard",
+          "params": {
+            "playerId": "p0",
+            "rank": 1,
+            "reason": "prince"
+          }
+        },
+        {
+          "id": 18,
+          "kind": "draw",
+          "params": {
+            "playerId": "p0",
+            "shrunk": true
+          }
+        },
+        {
+          "id": 19,
+          "kind": "draw",
+          "params": {
+            "playerId": "p3",
+            "shrunk": true
+          }
+        },
+        {
+          "id": 20,
+          "kind": "play",
+          "params": {
+            "playerId": "p3",
+            "rank": 2
+          }
+        },
+        {
+          "id": 21,
+          "kind": "choice",
+          "params": {
+            "playerId": "p3"
+          }
+        },
+        {
+          "id": 22,
+          "kind": "peek",
+          "params": {
+            "playerId": "p3",
+            "targetId": "p0"
+          }
+        },
+        {
+          "id": 23,
+          "kind": "draw",
+          "params": {
+            "playerId": "p0",
+            "shrunk": true
+          }
+        },
+        {
+          "id": 24,
+          "kind": "play",
+          "params": {
+            "playerId": "p0",
+            "rank": 1
+          }
+        },
+        {
+          "id": 25,
+          "kind": "choice",
+          "params": {
+            "playerId": "p0"
+          }
+        },
+        {
+          "id": 26,
+          "kind": "guard",
+          "params": {
+            "playerId": "p0",
+            "targetId": "p1",
+            "rank": 2
+          }
+        },
+        {
+          "id": 27,
+          "kind": "miss",
+          "params": {
+            "playerId": "p0",
+            "targetId": "p1",
+            "rank": 2,
+            "played": 1
+          }
+        },
+        {
+          "id": 28,
+          "kind": "draw",
+          "params": {
+            "playerId": "p1",
+            "shrunk": true,
+            "name": "Countess"
+          }
+        },
+        {
+          "id": 29,
+          "kind": "play",
+          "params": {
+            "playerId": "p1",
+            "rank": 4
+          }
+        },
+        {
+          "id": 30,
+          "kind": "draw",
+          "params": {
+            "playerId": "p2",
+            "shrunk": true
+          }
+        },
+        {
+          "id": 31,
+          "kind": "play",
+          "params": {
+            "playerId": "p2",
+            "rank": 1
+          }
+        },
+        {
+          "id": 32,
+          "kind": "choice",
+          "params": {
+            "playerId": "p2"
+          }
+        },
+        {
+          "id": 33,
+          "kind": "guard",
+          "params": {
+            "playerId": "p2",
+            "targetId": "p0",
+            "rank": 2
+          }
+        },
+        {
+          "id": 34,
+          "kind": "miss",
+          "params": {
+            "playerId": "p2",
+            "targetId": "p0",
+            "rank": 2,
+            "played": 1
+          }
+        },
+        {
+          "id": 35,
+          "kind": "draw",
+          "params": {
+            "playerId": "p3",
+            "shrunk": true
+          }
+        },
+        {
+          "id": 36,
+          "kind": "play",
+          "params": {
+            "playerId": "p3",
+            "rank": 6
+          }
+        },
+        {
+          "id": 37,
+          "kind": "choice",
+          "params": {
+            "playerId": "p3"
+          }
+        },
+        {
+          "id": 38,
+          "kind": "king",
+          "params": {
+            "playerId": "p3",
+            "targetId": "p0"
+          }
+        },
+        {
+          "id": 39,
+          "kind": "draw",
+          "params": {
+            "playerId": "p0",
+            "shrunk": true
+          }
+        },
+        {
+          "id": 40,
+          "kind": "play",
+          "params": {
+            "playerId": "p0",
+            "rank": 8
+          }
+        },
+        {
+          "id": 41,
+          "kind": "reveal",
+          "params": {
+            "playerId": "p0",
+            "rank": 3
+          }
+        },
+        {
+          "id": 42,
+          "kind": "eliminate",
+          "params": {
+            "playerId": "p0",
+            "reason": "princess"
+          }
+        },
+        {
+          "id": 43,
+          "kind": "draw",
+          "params": {
+            "playerId": "p1",
+            "shrunk": true,
+            "name": "Handmaid"
+          }
+        },
+        {
+          "id": 44,
+          "kind": "play",
+          "params": {
+            "playerId": "p1",
+            "rank": 7
+          }
+        },
+        {
+          "id": 45,
+          "kind": "reveal",
+          "params": {
+            "playerId": "p1",
+            "rank": 4
+          }
+        },
+        {
+          "id": 46,
+          "kind": "reveal",
+          "params": {
+            "playerId": "p2",
+            "rank": 5
+          }
+        },
+        {
+          "id": 47,
+          "kind": "reveal",
+          "params": {
+            "playerId": "p3",
+            "rank": 3
+          }
+        },
+        {
+          "id": 48,
+          "kind": "round",
+          "params": {
+            "winners": [
+              "p2"
+            ],
+            "reason": "highest-hand"
+          }
+        }
+      ],
+      "logSeq": 48,
+      "roster": {
+        "p0": "Alice",
+        "p1": "Bob",
+        "p2": "Carol",
+        "p3": "Dave"
+      }
+    },
+    "seat2": {
+      "phase": "roundEnded",
+      "roomCode": "AAAA",
+      "capacity": 4,
+      "tokenTarget": 4,
+      "roundNumber": 1,
+      "players": [
+        {
+          "id": "p0",
+          "name": "Alice",
+          "robot": false,
+          "tokens": 0,
+          "out": true,
+          "protected": false,
+          "discardPile": [
+            {
+              "rank": 2,
+              "name": "Priest"
+            },
+            {
+              "rank": 1,
+              "name": "Guard"
+            },
+            {
+              "rank": 1,
+              "name": "Guard"
+            },
+            {
+              "rank": 8,
+              "name": "Princess"
+            },
+            {
+              "rank": 3,
+              "name": "Baron"
+            }
+          ],
+          "handCount": 0
+        },
+        {
+          "id": "p1",
+          "name": "Bob",
+          "robot": false,
+          "tokens": 0,
+          "out": false,
+          "protected": false,
+          "discardPile": [
+            {
+              "rank": 1,
+              "name": "Guard"
+            },
+            {
+              "rank": 4,
+              "name": "Handmaid"
+            },
+            {
+              "rank": 7,
+              "name": "Countess"
+            },
+            {
+              "rank": 4,
+              "name": "Handmaid"
+            }
+          ],
+          "handCount": 0
+        },
+        {
+          "id": "p2",
+          "name": "Carol",
+          "robot": false,
+          "tokens": 1,
+          "out": false,
+          "protected": false,
+          "discardPile": [
+            {
+              "rank": 5,
+              "name": "Prince"
+            },
+            {
+              "rank": 1,
+              "name": "Guard"
+            },
+            {
+              "rank": 5,
+              "name": "Prince"
+            }
+          ],
+          "handCount": 0
+        },
+        {
+          "id": "p3",
+          "name": "Dave",
+          "robot": false,
+          "tokens": 0,
+          "out": false,
+          "protected": false,
+          "discardPile": [
+            {
+              "rank": 2,
+              "name": "Priest"
+            },
+            {
+              "rank": 6,
+              "name": "King"
+            },
+            {
+              "rank": 3,
+              "name": "Baron"
+            }
+          ],
+          "handCount": 0
+        }
+      ],
+      "currentTurn": null,
+      "pendingChoice": null,
+      "deckCount": 0,
+      "burnedCount": 1,
+      "faceUpRemoved": [],
+      "roundWinnerIds": [
+        "p2"
+      ],
+      "matchWinnerId": null,
+      "hand": [],
+      "log": [
+        {
+          "id": 1,
+          "kind": "join",
+          "params": {
+            "playerId": "p3"
+          }
+        },
+        {
+          "id": 2,
+          "kind": "info",
+          "params": {
+            "what": "roundStarted",
+            "roundNumber": 1
+          }
+        },
+        {
+          "id": 3,
+          "kind": "draw",
+          "params": {
+            "playerId": "p0",
+            "shrunk": true
+          }
+        },
+        {
+          "id": 4,
+          "kind": "play",
+          "params": {
+            "playerId": "p0",
+            "rank": 2
+          }
+        },
+        {
+          "id": 5,
+          "kind": "choice",
+          "params": {
+            "playerId": "p0"
+          }
+        },
+        {
+          "id": 6,
+          "kind": "peek",
+          "params": {
+            "playerId": "p0",
+            "targetId": "p1"
+          }
+        },
+        {
+          "id": 7,
+          "kind": "draw",
+          "params": {
+            "playerId": "p1",
+            "shrunk": true
+          }
+        },
+        {
+          "id": 8,
+          "kind": "play",
+          "params": {
+            "playerId": "p1",
+            "rank": 1
+          }
+        },
+        {
+          "id": 9,
+          "kind": "choice",
+          "params": {
+            "playerId": "p1"
+          }
+        },
+        {
+          "id": 10,
+          "kind": "guard",
+          "params": {
+            "playerId": "p1",
+            "targetId": "p0",
+            "rank": 2
+          }
+        },
+        {
+          "id": 11,
+          "kind": "miss",
+          "params": {
+            "playerId": "p1",
+            "targetId": "p0",
+            "rank": 2,
+            "played": 1
+          }
+        },
+        {
+          "id": 12,
+          "kind": "draw",
+          "params": {
+            "playerId": "p2",
+            "shrunk": true,
+            "name": "Guard"
+          }
+        },
+        {
+          "id": 13,
+          "kind": "play",
+          "params": {
+            "playerId": "p2",
+            "rank": 5
+          }
+        },
+        {
+          "id": 14,
+          "kind": "choice",
+          "params": {
+            "playerId": "p2"
+          }
+        },
+        {
+          "id": 15,
+          "kind": "prince",
+          "params": {
+            "playerId": "p2",
+            "targetId": "p0"
+          }
+        },
+        {
+          "id": 16,
+          "kind": "discard",
+          "params": {
+            "playerId": "p0",
+            "rank": 1,
+            "reason": "prince"
+          }
+        },
+        {
+          "id": 17,
+          "kind": "draw",
+          "params": {
+            "playerId": "p0",
+            "shrunk": true
+          }
+        },
+        {
+          "id": 18,
+          "kind": "draw",
+          "params": {
+            "playerId": "p3",
+            "shrunk": true
+          }
+        },
+        {
+          "id": 19,
+          "kind": "play",
+          "params": {
+            "playerId": "p3",
+            "rank": 2
+          }
+        },
+        {
+          "id": 20,
+          "kind": "choice",
+          "params": {
+            "playerId": "p3"
+          }
+        },
+        {
+          "id": 21,
+          "kind": "peek",
+          "params": {
+            "playerId": "p3",
+            "targetId": "p0"
+          }
+        },
+        {
+          "id": 22,
+          "kind": "draw",
+          "params": {
+            "playerId": "p0",
+            "shrunk": true
+          }
+        },
+        {
+          "id": 23,
+          "kind": "play",
+          "params": {
+            "playerId": "p0",
+            "rank": 1
+          }
+        },
+        {
+          "id": 24,
+          "kind": "choice",
+          "params": {
+            "playerId": "p0"
+          }
+        },
+        {
+          "id": 25,
+          "kind": "guard",
+          "params": {
+            "playerId": "p0",
+            "targetId": "p1",
+            "rank": 2
+          }
+        },
+        {
+          "id": 26,
+          "kind": "miss",
+          "params": {
+            "playerId": "p0",
+            "targetId": "p1",
+            "rank": 2,
+            "played": 1
+          }
+        },
+        {
+          "id": 27,
+          "kind": "draw",
+          "params": {
+            "playerId": "p1",
+            "shrunk": true
+          }
+        },
+        {
+          "id": 28,
+          "kind": "play",
+          "params": {
+            "playerId": "p1",
+            "rank": 4
+          }
+        },
+        {
+          "id": 29,
+          "kind": "draw",
+          "params": {
+            "playerId": "p2",
+            "shrunk": true,
+            "name": "Prince"
+          }
+        },
+        {
+          "id": 30,
+          "kind": "play",
+          "params": {
+            "playerId": "p2",
+            "rank": 1
+          }
+        },
+        {
+          "id": 31,
+          "kind": "choice",
+          "params": {
+            "playerId": "p2"
+          }
+        },
+        {
+          "id": 32,
+          "kind": "guard",
+          "params": {
+            "playerId": "p2",
+            "targetId": "p0",
+            "rank": 2
+          }
+        },
+        {
+          "id": 33,
+          "kind": "miss",
+          "params": {
+            "playerId": "p2",
+            "targetId": "p0",
+            "rank": 2,
+            "played": 1
+          }
+        },
+        {
+          "id": 34,
+          "kind": "draw",
+          "params": {
+            "playerId": "p3",
+            "shrunk": true
+          }
+        },
+        {
+          "id": 35,
+          "kind": "play",
+          "params": {
+            "playerId": "p3",
+            "rank": 6
+          }
+        },
+        {
+          "id": 36,
+          "kind": "choice",
+          "params": {
+            "playerId": "p3"
+          }
+        },
+        {
+          "id": 37,
+          "kind": "king",
+          "params": {
+            "playerId": "p3",
+            "targetId": "p0"
+          }
+        },
+        {
+          "id": 38,
+          "kind": "draw",
+          "params": {
+            "playerId": "p0",
+            "shrunk": true
+          }
+        },
+        {
+          "id": 39,
+          "kind": "play",
+          "params": {
+            "playerId": "p0",
+            "rank": 8
+          }
+        },
+        {
+          "id": 40,
+          "kind": "reveal",
+          "params": {
+            "playerId": "p0",
+            "rank": 3
+          }
+        },
+        {
+          "id": 41,
+          "kind": "eliminate",
+          "params": {
+            "playerId": "p0",
+            "reason": "princess"
+          }
+        },
+        {
+          "id": 42,
+          "kind": "draw",
+          "params": {
+            "playerId": "p1",
+            "shrunk": true
+          }
+        },
+        {
+          "id": 43,
+          "kind": "play",
+          "params": {
+            "playerId": "p1",
+            "rank": 7
+          }
+        },
+        {
+          "id": 44,
+          "kind": "reveal",
+          "params": {
+            "playerId": "p1",
+            "rank": 4
+          }
+        },
+        {
+          "id": 45,
+          "kind": "reveal",
+          "params": {
+            "playerId": "p2",
+            "rank": 5
+          }
+        },
+        {
+          "id": 46,
+          "kind": "reveal",
+          "params": {
+            "playerId": "p3",
+            "rank": 3
+          }
+        },
+        {
+          "id": 47,
+          "kind": "round",
+          "params": {
+            "winners": [
+              "p2"
+            ],
+            "reason": "highest-hand"
+          }
+        }
+      ],
+      "logSeq": 47,
+      "roster": {
+        "p0": "Alice",
+        "p1": "Bob",
+        "p2": "Carol",
+        "p3": "Dave"
+      }
+    },
+    "seat3": {
+      "phase": "roundEnded",
+      "roomCode": "AAAA",
+      "capacity": 4,
+      "tokenTarget": 4,
+      "roundNumber": 1,
+      "players": [
+        {
+          "id": "p0",
+          "name": "Alice",
+          "robot": false,
+          "tokens": 0,
+          "out": true,
+          "protected": false,
+          "discardPile": [
+            {
+              "rank": 2,
+              "name": "Priest"
+            },
+            {
+              "rank": 1,
+              "name": "Guard"
+            },
+            {
+              "rank": 1,
+              "name": "Guard"
+            },
+            {
+              "rank": 8,
+              "name": "Princess"
+            },
+            {
+              "rank": 3,
+              "name": "Baron"
+            }
+          ],
+          "handCount": 0
+        },
+        {
+          "id": "p1",
+          "name": "Bob",
+          "robot": false,
+          "tokens": 0,
+          "out": false,
+          "protected": false,
+          "discardPile": [
+            {
+              "rank": 1,
+              "name": "Guard"
+            },
+            {
+              "rank": 4,
+              "name": "Handmaid"
+            },
+            {
+              "rank": 7,
+              "name": "Countess"
+            },
+            {
+              "rank": 4,
+              "name": "Handmaid"
+            }
+          ],
+          "handCount": 0
+        },
+        {
+          "id": "p2",
+          "name": "Carol",
+          "robot": false,
+          "tokens": 1,
+          "out": false,
+          "protected": false,
+          "discardPile": [
+            {
+              "rank": 5,
+              "name": "Prince"
+            },
+            {
+              "rank": 1,
+              "name": "Guard"
+            },
+            {
+              "rank": 5,
+              "name": "Prince"
+            }
+          ],
+          "handCount": 0
+        },
+        {
+          "id": "p3",
+          "name": "Dave",
+          "robot": false,
+          "tokens": 0,
+          "out": false,
+          "protected": false,
+          "discardPile": [
+            {
+              "rank": 2,
+              "name": "Priest"
+            },
+            {
+              "rank": 6,
+              "name": "King"
+            },
+            {
+              "rank": 3,
+              "name": "Baron"
+            }
+          ],
+          "handCount": 0
+        }
+      ],
+      "currentTurn": null,
+      "pendingChoice": null,
+      "deckCount": 0,
+      "burnedCount": 1,
+      "faceUpRemoved": [],
+      "roundWinnerIds": [
+        "p2"
+      ],
+      "matchWinnerId": null,
+      "hand": [],
+      "log": [
+        {
+          "id": 1,
+          "kind": "play",
+          "params": {
+            "playerId": "p0",
+            "rank": 2
+          }
+        },
+        {
+          "id": 2,
+          "kind": "choice",
+          "params": {
+            "playerId": "p0"
+          }
+        },
+        {
+          "id": 3,
+          "kind": "peek",
+          "params": {
+            "playerId": "p0",
+            "targetId": "p1"
+          }
+        },
+        {
+          "id": 4,
+          "kind": "draw",
+          "params": {
+            "playerId": "p1",
+            "shrunk": true
+          }
+        },
+        {
+          "id": 5,
+          "kind": "play",
+          "params": {
+            "playerId": "p1",
+            "rank": 1
+          }
+        },
+        {
+          "id": 6,
+          "kind": "choice",
+          "params": {
+            "playerId": "p1"
+          }
+        },
+        {
+          "id": 7,
+          "kind": "guard",
+          "params": {
+            "playerId": "p1",
+            "targetId": "p0",
+            "rank": 2
+          }
+        },
+        {
+          "id": 8,
+          "kind": "miss",
+          "params": {
+            "playerId": "p1",
+            "targetId": "p0",
+            "rank": 2,
+            "played": 1
+          }
+        },
+        {
+          "id": 9,
+          "kind": "draw",
+          "params": {
+            "playerId": "p2",
+            "shrunk": true
+          }
+        },
+        {
+          "id": 10,
+          "kind": "play",
+          "params": {
+            "playerId": "p2",
+            "rank": 5
+          }
+        },
+        {
+          "id": 11,
+          "kind": "choice",
+          "params": {
+            "playerId": "p2"
+          }
+        },
+        {
+          "id": 12,
+          "kind": "prince",
+          "params": {
+            "playerId": "p2",
+            "targetId": "p0"
+          }
+        },
+        {
+          "id": 13,
+          "kind": "discard",
+          "params": {
+            "playerId": "p0",
+            "rank": 1,
+            "reason": "prince"
+          }
+        },
+        {
+          "id": 14,
+          "kind": "draw",
+          "params": {
+            "playerId": "p0",
+            "shrunk": true
+          }
+        },
+        {
+          "id": 15,
+          "kind": "draw",
+          "params": {
+            "playerId": "p3",
+            "shrunk": true,
+            "name": "King"
+          }
+        },
+        {
+          "id": 16,
+          "kind": "play",
+          "params": {
+            "playerId": "p3",
+            "rank": 2
+          }
+        },
+        {
+          "id": 17,
+          "kind": "choice",
+          "params": {
+            "playerId": "p3"
+          }
+        },
+        {
+          "id": 18,
+          "kind": "peek",
+          "params": {
+            "playerId": "p3",
+            "targetId": "p0",
+            "rank": 1
+          }
+        },
+        {
+          "id": 19,
+          "kind": "draw",
+          "params": {
+            "playerId": "p0",
+            "shrunk": true
+          }
+        },
+        {
+          "id": 20,
+          "kind": "play",
+          "params": {
+            "playerId": "p0",
+            "rank": 1
+          }
+        },
+        {
+          "id": 21,
+          "kind": "choice",
+          "params": {
+            "playerId": "p0"
+          }
+        },
+        {
+          "id": 22,
+          "kind": "guard",
+          "params": {
+            "playerId": "p0",
+            "targetId": "p1",
+            "rank": 2
+          }
+        },
+        {
+          "id": 23,
+          "kind": "miss",
+          "params": {
+            "playerId": "p0",
+            "targetId": "p1",
+            "rank": 2,
+            "played": 1
+          }
+        },
+        {
+          "id": 24,
+          "kind": "draw",
+          "params": {
+            "playerId": "p1",
+            "shrunk": true
+          }
+        },
+        {
+          "id": 25,
+          "kind": "play",
+          "params": {
+            "playerId": "p1",
+            "rank": 4
+          }
+        },
+        {
+          "id": 26,
+          "kind": "draw",
+          "params": {
+            "playerId": "p2",
+            "shrunk": true
+          }
+        },
+        {
+          "id": 27,
+          "kind": "play",
+          "params": {
+            "playerId": "p2",
+            "rank": 1
+          }
+        },
+        {
+          "id": 28,
+          "kind": "choice",
+          "params": {
+            "playerId": "p2"
+          }
+        },
+        {
+          "id": 29,
+          "kind": "guard",
+          "params": {
+            "playerId": "p2",
+            "targetId": "p0",
+            "rank": 2
+          }
+        },
+        {
+          "id": 30,
+          "kind": "miss",
+          "params": {
+            "playerId": "p2",
+            "targetId": "p0",
+            "rank": 2,
+            "played": 1
+          }
+        },
+        {
+          "id": 31,
+          "kind": "draw",
+          "params": {
+            "playerId": "p3",
+            "shrunk": true,
+            "name": "Princess"
+          }
+        },
+        {
+          "id": 32,
+          "kind": "play",
+          "params": {
+            "playerId": "p3",
+            "rank": 6
+          }
+        },
+        {
+          "id": 33,
+          "kind": "choice",
+          "params": {
+            "playerId": "p3"
+          }
+        },
+        {
+          "id": 34,
+          "kind": "king",
+          "params": {
+            "playerId": "p3",
+            "targetId": "p0"
+          }
+        },
+        {
+          "id": 35,
+          "kind": "draw",
+          "params": {
+            "playerId": "p0",
+            "shrunk": true
+          }
+        },
+        {
+          "id": 36,
+          "kind": "play",
+          "params": {
+            "playerId": "p0",
+            "rank": 8
+          }
+        },
+        {
+          "id": 37,
+          "kind": "reveal",
+          "params": {
+            "playerId": "p0",
+            "rank": 3
+          }
+        },
+        {
+          "id": 38,
+          "kind": "eliminate",
+          "params": {
+            "playerId": "p0",
+            "reason": "princess"
+          }
+        },
+        {
+          "id": 39,
+          "kind": "draw",
+          "params": {
+            "playerId": "p1",
+            "shrunk": true
+          }
+        },
+        {
+          "id": 40,
+          "kind": "play",
+          "params": {
+            "playerId": "p1",
+            "rank": 7
+          }
+        },
+        {
+          "id": 41,
+          "kind": "reveal",
+          "params": {
+            "playerId": "p1",
+            "rank": 4
+          }
+        },
+        {
+          "id": 42,
+          "kind": "reveal",
+          "params": {
+            "playerId": "p2",
+            "rank": 5
+          }
+        },
+        {
+          "id": 43,
+          "kind": "reveal",
+          "params": {
+            "playerId": "p3",
+            "rank": 3
+          }
+        },
+        {
+          "id": 44,
+          "kind": "round",
+          "params": {
+            "winners": [
+              "p2"
+            ],
+            "reason": "highest-hand"
+          }
+        }
+      ],
+      "logSeq": 44,
+      "roster": {
+        "p0": "Alice",
+        "p1": "Bob",
+        "p2": "Carol",
+        "p3": "Dave"
+      }
+    }
   }
 }

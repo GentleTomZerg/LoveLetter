@@ -31,7 +31,14 @@ export const FIXTURE_DIR = fileURLToPath(new URL('../../client-godot/tests/fixtu
 export interface FixtureFile {
   fileName: string;
   /** Parsed fixture document (committed as pretty JSON). */
-  data: { name: string; description: string; clients: Record<string, ServerPacket[]> };
+  data: {
+    name: string;
+    description: string;
+    clients: Record<string, ServerPacket[]>;
+    /** Expected final ViewState per client, folded by the TS reducer — the
+     *  Godot fold-parity oracle. `null` when the client never got a snapshot. */
+    views: Record<string, ViewState | null>;
+  };
   /** Exact file contents; the TS drift test compares byte for byte. */
   serialized: string;
 }
@@ -340,8 +347,33 @@ function normalizeClients(
 }
 
 function fixture(name: string, description: string, clients: Record<string, ServerPacket[]>): FixtureFile {
-  const data = { name, description, clients };
+  const data = { name, description, clients, views: expectedViews(clients) };
   return { fileName: `${name}.json`, data, serialized: JSON.stringify(data, null, 2) + '\n' };
+}
+
+/** Fold each client's normalized packet stream with the TS reducer: the view
+ *  the Godot client must reproduce. Mirrors the web client's ingestion rule
+ *  (fresh snapshot sets the view; events fold only when id > lastEventId). */
+function expectedViews(clients: Record<string, ServerPacket[]>): Record<string, ViewState | null> {
+  const views: Record<string, ViewState | null> = {};
+  for (const [label, packets] of Object.entries(clients)) {
+    let selfId: string | null = null;
+    let view: ViewState | null = null;
+    let lastEventId = -1;
+    for (const packet of packets) {
+      if (packet.type === 'hello') {
+        selfId = packet.playerId;
+      } else if (packet.type === 'snapshot' && view === null) {
+        view = packet.view;
+        lastEventId = packet.lastEventId;
+      } else if (packet.type === 'event' && view !== null && selfId !== null && packet.id > lastEventId) {
+        view = reduceView(view, packet.event, selfId);
+        lastEventId = packet.id;
+      }
+    }
+    views[label] = view;
+  }
+  return views;
 }
 
 // ---------------------------------------------------------------------------

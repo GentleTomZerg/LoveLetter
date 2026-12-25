@@ -133,5 +133,69 @@
         }
       }
     ]
+  },
+  "views": {
+    "errors": null,
+    "bob": {
+      "phase": "round",
+      "roomCode": "AAAA",
+      "capacity": 2,
+      "tokenTarget": 7,
+      "roundNumber": 1,
+      "players": [
+        {
+          "id": "p0",
+          "name": "Alice",
+          "robot": false,
+          "tokens": 0,
+          "out": false,
+          "protected": false,
+          "discardPile": [],
+          "handCount": 2
+        },
+        {
+          "id": "p1",
+          "name": "Bob",
+          "robot": false,
+          "tokens": 0,
+          "out": false,
+          "protected": false,
+          "discardPile": [],
+          "handCount": 1
+        }
+      ],
+      "currentTurn": "p0",
+      "pendingChoice": null,
+      "deckCount": 9,
+      "burnedCount": 1,
+      "faceUpRemoved": [
+        {
+          "rank": 6,
+          "name": "King"
+        },
+        {
+          "rank": 4,
+          "name": "Handmaid"
+        },
+        {
+          "rank": 3,
+          "name": "Baron"
+        }
+      ],
+      "roundWinnerIds": [],
+      "matchWinnerId": null,
+      "hand": [
+        {
+          "rank": 1,
+          "name": "Guard"
+        }
+      ],
+      "log": [],
+      "logSeq": 0,
+      "roster": {
+        "p0": "Alice",
+        "p1": "Bob"
+      }
+    }
   }
 }

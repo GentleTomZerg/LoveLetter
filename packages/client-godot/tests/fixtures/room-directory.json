@@ -56,5 +56,8 @@
         "rooms": []
       }
     ]
+  },
+  "views": {
+    "browser": null
   }
 }
