@@ -47,6 +47,7 @@ are the detail.
 | love-letter-entry | spec.md | 2 | done |
 | love-letter-visual-redesign | spec.md | — | ready-for-agent (fresh) |
 | love-letter-bots | spec.md | 4 | ready-for-agent (fresh) |
+| love-letter-godot | spec.md | 11 | ready-for-agent (fresh) |
 
 ## Frontier
 

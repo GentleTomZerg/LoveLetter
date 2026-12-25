@@ -75,6 +75,10 @@ The engine state between the card's play and the resolution of its follow-up eff
 A display line derived from the event stream — who played what, who was eliminated, how the round ended — the deduction surface. Structured (a kind plus parameters) so each client renders it in its own language.
 _Avoid_: news, feed, message, update
 
+**Client**:
+A front end that renders the game for one seat from the server's event stream — the web client (in a browser) and the Godot client (native desktop). Both speak the same protocol and the server treats them alike; a client's layout, motion, and Story never reach the server.
+_Avoid_: app, frontend, UI
+
 **Story**:
 A client's narration of the game — each event gets its turn as a scene (a card moment) while the public state updates underneath; draws are held until their scene plays so the board and the narration agree. One story per client, rebuilt from the log; the server never sees it.
 _Avoid_: animation, effects, timeline, cutscene

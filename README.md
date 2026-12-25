@@ -40,3 +40,4 @@ npm run stop        # kill anything still holding :3001/:5173
 | `packages/core` | Pure-TS game engine: rules, intents, events, views. Zero deps. |
 | `packages/server` | Node `http` + `ws`: rooms, event log, grace/reconnect, chat. Serves the client build. |
 | `packages/client` | React + Vite: Home → Lobby → Game, renders from the event stream. |
+| `packages/client-godot` | Godot 4.x (GDScript) native desktop client — second client on the same `/ws` protocol. |

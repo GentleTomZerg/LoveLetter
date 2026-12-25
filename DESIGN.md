@@ -1,6 +1,6 @@
 # Love Letter Online — Design
 
-Primary design record. Source: grilling session (stateless `/grilling` primitive, handoff `love-letter-handoff.md` — every decision Q1–Q23 was settled and approved; nothing left open). Amended 2026-08-29: Q4 (bots) revisited in a `/grill-with-docs` session — decisions B1–B10 below, recorded as ADR-0009/0010 (B4 revised 2026-08-30 — ADR-0012); implementation spec and tickets under `.scratch/love-letter-bots/`. Rules details live in `docs/love-letter-rules-spec.md` (authoritative, cited); art licensing in `docs/love-letter-art-research.md`.
+Primary design record. Source: grilling session (stateless `/grilling` primitive, handoff `love-letter-handoff.md` — every decision Q1–Q23 was settled and approved; nothing left open). Amended 2026-08-29: Q4 (bots) revisited in a `/grill-with-docs` session — decisions B1–B10 below, recorded as ADR-0009/0010 (B4 revised 2026-08-30 — ADR-0012); implementation spec and tickets under `.scratch/love-letter-bots/`. Amended 2026-12-25: a second, native Godot desktop client added in a `/grill-with-docs` session — decisions G1–G17 below, recorded as ADR-0013/0014; implementation spec and tickets under `.scratch/love-letter-godot/`. Rules details live in `docs/love-letter-rules-spec.md` (authoritative, cited); art licensing in `docs/love-letter-art-research.md`.
 
 ## The project
 
@@ -57,13 +57,36 @@ Primary design record. Source: grilling session (stateless `/grilling` primitive
 
 Prose: robot RNG is per-room and unseeded in production (matches feel varied), seeded in tests (ticket-04 sim unchanged); the driver lives in `core/src/bot.ts`, with the sim's random picker folded under/alongside it.
 
+## Godot client — a second, native client (2026-12-25)
+
+| # | Decision | Choice | Note |
+|---|---|---|---|
+| G1 | Purpose | Learn Godot **and** get a tactile real-card-game tabletop; the Godot client **coexists** with the web client | web stays the zero-install fallback — ADR-0013 |
+| G2 | Server stance | **Zero server changes**; the `/ws` JSON protocol is a frozen contract | Godot is just another client |
+| G3 | Client scope | **Thin, online-only** client — no local engine, robots, or hot-seat | engine/brain stay TS; offline is a separate project |
+| G4 | Presentation medium | **2D layered with pseudo-depth** — shadows, fanned hand, bezier arcs, flips (revises Q3 for this client) | not a 3D table — ADR-0014 |
+| G5 | Visual direction | **Oxblood & gold court table** — burgundy/walnut table, gold accents, parchment panels, wax-seal red; matches existing card back/logo | HUD text in bundled clean fonts, calligraphic display titles |
+| G6 | Layout | Keep the web **tabletop information architecture and standing contracts** (fixed non-scrolling stage, choice slot never covers seats, readable discard piles, log/chat overlays); Godot-native layout and motion, not pixel-matching | tabletop spec contracts carry over |
+| G7 | Card art | **Reuse the existing rank-keyed PNGs** for v1; provenance/license unchanged (private/LAN only) | revisit art as its own project |
+| G8 | Architecture | **Godot-native `TableDirector`** + reusable moment `.tscn` scenes (`AnimationPlayer` for authored motion, `Tween`/`Path2D` for target-dependent motion); **hybrid** authoring (`.tscn` in editor + GDScript logic/layout) | not a literal Story port — ADR-0014 |
+| G9 | State core | **Exact port of `buildView`/`reduceView` semantics** + log→moment grouping + held-draw ledger in pure GDScript; **server-generated JSON fixtures** replayed in TS and Godot tests; **zero-addon headless GDScript test runner** | catches protocol drift |
+| G10 | Motion | **Rich bounded card moments** (~0.6–1.5s each, inside the ADR-0011 robot narration slot); **click/Space finishes** the current moment instantly | card moments are the point |
+| G11 | Reduced motion | **In-app toggle** (persisted in `user://`): the director finishes every moment instantly; held draws release immediately | same instant-finish path as skip |
+| G12 | Card interaction | **Click-select + confirm** primary, **drag-to-table** alternative; choice prompts keep the web's tap-the-seat pattern (Guard's second step is rank chips) | no accidental plays |
+| G13 | Connection & resume | Home has an editable **server URL** (default `ws://localhost:3001/ws`, last-used saved in `user://`); a stored `playerId` **auto-resumes** the last seat on launch, falling back to Home on failure; intentional `leave` clears it | mirrors web refresh behavior |
+| G14 | v1 scope | **Playable parity**: Home + live room directory, Lobby + start-with-robots, Game + choice prompts, chat, log/history, reconnect/resume. **Defer**: rules manual, zh locale, sound (v1.1) | en only in v1, structured for zh later |
+| G15 | Platform & distribution | **macOS desktop first**, 16:9 landscape, resolution-independent; unsigned `.app` zip, friends right-click → Open, web fallback | no notarization in v1 |
+| G16 | Typography | **Bundle OFL fonts** in the project via a `Theme` resource (calligraphic/serif display + clean readable HUD face) | consistent across machines |
+| G17 | Toolchain | **GDScript on Godot 4.x stable** (GDScript only, zero addons, installed via `brew install --cask godot`); project lives at `packages/client-godot/` in the monorepo | `.godot/` and export builds gitignored |
+
 ## Stack
 
 - npm workspaces monorepo: `core` / `server` / `client`
 - `core`: pure TypeScript, zero dependencies, deterministic
 - `server`: Node 22 + `ws`, in-memory rooms
 - `client`: React + Vite, no router
-- Tests: Vitest on `core`
+- `client-godot`: Godot 4.x (GDScript) native macOS desktop client — second client on the same `/ws` protocol (ADR-0013/0014)
+- Tests: Vitest on `core`; headless GDScript runner + server-generated protocol fixtures for `client-godot`
 
 ## Repo layout
 
@@ -73,7 +96,8 @@ love-letter/
 │   ├── core/        # engine: types, state, intents, events, rulings — no I/O
 │   │   └── test/    # Vitest suites (per-card, edge rulings, full-match sim)
 │   ├── server/      # http + ws, room registry, event log, reconnect, chat relay
-│   └── client/      # React app: Home → Lobby → Game, renders from event stream
+│   ├── client/      # React app: Home → Lobby → Game, renders from event stream
+│   └── client-godot/ # Godot 4.x native client: TableDirector + moment scenes (ADR-0013/0014)
 └── package.json     # workspaces, dev scripts (dev = run server + client)
 ```
 
