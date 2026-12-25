@@ -8,7 +8,7 @@ contract of the web `story.ts`, with none of `scenes.ts`'s DOM staging.
 
 **Blocked by:** 03
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 ## Scope
 
@@ -32,3 +32,8 @@ contract of the web `story.ts`, with none of `scenes.ts`'s DOM staging.
 - Countess collision never underflows hand count on either stream.
 - Burned draw never inflates deck count.
 - Moment ordering preserves log order for every fixture stream.
+
+
+## Comments
+
+- **2026-12-26** — implemented: `game/moments.gd` (pure `Moment`/`DrawRecord`/`StoryState`/`MomentsResult`, targeting-play correlation across batches for guard/peek/baron/prince/king + fizzle, draw moments, `moments_for`, `held_draws`, `held_and_released`, `story_position`, `lag_view_of` with Countess identity/latest fallback cancellation and burned-card `shrunk:false` handling) and `tests/test_moments.gd` (mirrors `story.test.ts` cases plus fixture-stream ordering and batch-boundary parity). Godot suite: 109 passed.
