@@ -228,6 +228,8 @@ const EN_EXTRA := {
 	"app.retry": "Reconnect",
 	"lobby.inviteText": "Join Love Letter — room {code}: {url}",
 	"lobby.inviteUnavailable": "Room {code}",
+	"game.roundReason.lastStanding": "Last player standing",
+	"game.roundReason.highestHand": "Highest hand",
 }
 
 const MESSAGES_EXTRA := {
@@ -256,6 +258,15 @@ static func t_code(locale: String, code: String, params: Dictionary = {}) -> Str
 	if template == null:
 		template = "Something went wrong."
 	return interpolate(str(template), params)
+
+
+## Resolve the current session error banner text (wire code translated, or the
+## local connection/URL message). Shared by Home, Lobby, and Game.
+static func error_text(locale: String, wire_error: Variant, connection_error: String = "") -> String:
+	if wire_error != null and typeof(wire_error) == TYPE_DICTIONARY:
+		var err: Dictionary = wire_error
+		return t_code(locale, str(err.get("code", "")), err.get("params", {}))
+	return connection_error
 
 
 ## Look a key up in the requested locale, falling back to English (including

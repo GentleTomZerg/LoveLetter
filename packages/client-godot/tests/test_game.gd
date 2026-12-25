@@ -117,6 +117,7 @@ func test_game_renders_ring_center_dock_and_fan_without_scrolling() -> void:
 	assert_true(own_labels.has("Handmaid"))
 	var fan: Control = game.get_node("%HandFan")
 	assert_eq(fan.get_child_count(), 2)
+	assert_true(fan.get_child(0).has_node("Shadow"), "hand cards carry a soft shadow")
 	assert_false(game.get_node("%EmptyHand").visible)
 	# No scrolling stage (overlay dialogs own their own scroll containers).
 	var stage: Node = game.get_node("Margin/Stage")

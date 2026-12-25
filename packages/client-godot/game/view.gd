@@ -568,6 +568,16 @@ static func _append_log(v: ViewState, kind: String, params: Dictionary) -> void:
 
 ## Find a seat by id, or null when it is gone. Unlike the TS reducer's `find(...)!`,
 ## an unknown seat is a no-op here — robust against replayed events for a leaver.
+## Stable key for the viewer's hand (rank + name per card) — shared by the
+## interaction reset check and the hand fan rebuild check.
+static func hand_signature(hand: Array) -> String:
+	var out := ""
+	for raw in hand:
+		var card: Card = raw
+		out += "%d:%s," % [card.rank, card.name]
+	return out
+
+
 static func player_by_id(v: ViewState, player_id: String) -> PlayerView:
 	for player in v.players:
 		if player.id == player_id:

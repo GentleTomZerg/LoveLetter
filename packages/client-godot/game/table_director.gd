@@ -73,9 +73,6 @@ func queue_size() -> int:
 func current_moment() -> Variant:
 	return _current
 
-func current_scene() -> Node:
-	return _playing_node
-
 ## Drop everything (leaving a room / resetting the app shell).
 func clear() -> void:
 	var node := _playing_node
@@ -104,7 +101,9 @@ func held_draws(state: Moments.StoryState, log_entries: Array) -> Array:
 func held(state: Moments.StoryState, log_entries: Array) -> Moments.HeldSplit:
 	return Moments.held_and_released(state.draws, story_position(log_entries))
 
-func _unhandled_input(event: InputEvent) -> void:
+## `_input` (not `_unhandled_input`) so a click anywhere — including over a
+## card, seat, or button — skips the current moment before GUI handling.
+func _input(event: InputEvent) -> void:
 	if _playing_node == null:
 		return
 	var skip := false
@@ -114,7 +113,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		skip = true
 	if skip:
 		finish_current_now()
-		get_viewport().set_input_as_handled()
+		if is_inside_tree():
+			get_viewport().set_input_as_handled()
 
 # ---------------------------------------------------------------------------
 # Queue draining

@@ -43,9 +43,7 @@ func sync(p_view: View.ViewState, p_self_id: String, p_busy: bool = false) -> vo
 func _signature() -> String:
 	if view == null:
 		return ""
-	var hand_key := ""
-	for card in view.hand:
-		hand_key += "%d:%s," % [card.rank, card.name]
+	var hand_key := View.hand_signature(view.hand)
 	var pending := ""
 	if view.pending_choice != null:
 		pending = "%s:%s:%s:%s" % [
@@ -74,9 +72,6 @@ func can_play() -> bool:
 	if view.pending_choice != null:
 		return false
 	return view.hand.size() > 0
-
-func is_playable() -> bool:
-	return can_play()
 
 ## Click a hand card: first click selects/lifts it, a second click on the same
 ## selected card commits the play. Returns a playCard intent on commit, else null.

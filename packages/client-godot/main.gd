@@ -1,5 +1,5 @@
-## App shell: owns the Session, polls it every frame, and shows Home (or the
-## room placeholder until ticket 08 adds the Lobby screen).
+## App shell: owns the Session, polls it every frame, and routes Home →
+## Lobby → Game from the folded view phase.
 extends Control
 
 const SessionScript = preload("res://app/session.gd")

@@ -104,16 +104,22 @@ func _display_rank() -> int:
 	if moment == null:
 		return 0
 	var fallback := 0
+	var locale := str(context.get("locale", "en"))
 	for entry in moment.entries:
 		var params: Dictionary = entry.params
 		var raw: Variant = params.get("rank")
+		var value := 0
 		if typeof(raw) == TYPE_INT or typeof(raw) == TYPE_FLOAT:
-			var value := int(raw)
-			if value >= 1 and value <= 8:
-				if fallback == 0:
-					fallback = value
-				if entry.kind == "reveal" or entry.kind == "peek" or entry.kind == "discard":
-					return value
+			value = int(raw)
+		else:
+			var raw_name: Variant = params.get("name")
+			if typeof(raw_name) == TYPE_STRING and str(raw_name) != "":
+				value = Cards.rank_by_name(str(raw_name), locale)
+		if value >= 1 and value <= 8:
+			if fallback == 0:
+				fallback = value
+			if entry.kind == "reveal" or entry.kind == "peek" or entry.kind == "discard" or entry.kind == "draw":
+				return value
 	return fallback
 
 ## Localized caption from the moment's last log line (structured, ADR-0003).
@@ -192,6 +198,10 @@ func _start_position() -> Variant:
 	var targets := _targets()
 	var seats: Dictionary = targets.get("seat_positions", {})
 	var actor := _actor_id()
+	if piece == "draw":
+		var deck: Variant = targets.get("deck_position")
+		if deck != null:
+			return _centered(deck)
 	if seats.has(actor):
 		return _centered(seats[actor])
 	return null
@@ -203,6 +213,9 @@ func _end_position() -> Variant:
 	var actor := _actor_id()
 	var target := _target_id()
 	var piece_kind := piece
+	if piece_kind == "draw":
+		if seats.has(actor):
+			return _centered(seats[actor])
 	if piece_kind == "reveal" or piece_kind == "peek" or piece_kind == "eliminate":
 		if seats.has(target):
 			return _centered(seats[target])

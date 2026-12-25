@@ -195,6 +195,22 @@ func test_every_moment_piece_scene_instantiates_and_honours_the_contract() -> vo
 		assert_eq(finished_count[0], 1, "%s finish_now is idempotent" % piece)
 		node.free()
 
+func test_click_or_space_input_skips_the_current_moment_before_gui() -> void:
+	var d = _director()
+	d.enqueue_many([_play_moment(2), _play_moment(5)])
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	d._input(click)
+	assert_eq(_stubs(d).size(), 2, "a click over the table skips only the current moment")
+	assert_true(_stubs(d)[1].active)
+	var space := InputEventKey.new()
+	space.keycode = KEY_SPACE
+	space.pressed = true
+	d._input(space)
+	assert_false(d.is_busy(), "Space finishes the next moment")
+	d.free()
+
 func test_director_context_carries_view_seats_targets_and_entry_ids() -> void:
 	var d = _director()
 	d.view = View.view_from_dict({"phase": "round", "roomCode": "ABCD"})
@@ -213,3 +229,31 @@ func test_director_context_carries_view_seats_targets_and_entry_ids() -> void:
 	assert_eq(ctx["self_id"], "A")
 	assert_eq(ctx["roster"]["A"], "Alice")
 	d.free()
+
+
+func test_moment_motion_uses_deck_start_pile_end_and_draw_name_rank() -> void:
+	var targets := {
+		"seat_positions": {"A": Vector2(100, 100)},
+		"pile_positions": {"A": Vector2(150, 200)},
+		"deck_position": Vector2(300, 100),
+		"center": Vector2(200, 150),
+	}
+	# Draw starts at the deck, ends at the actor's hand, and resolves the
+	# private draw name to the face-up rank.
+	var draw_node = load("res://game/moments/draw.tscn").instantiate()
+	var draw_moment := _moment("draw", [_entry(1, "draw", {"playerId": "A", "shrunk": true, "name": "Priest"})])
+	var draw_ctx := {"moment": draw_moment, "targets": targets, "reduced_motion": true, "locale": "en"}
+	draw_node.play(draw_ctx)
+	var card: TextureRect = draw_node.get_node("%Card")
+	assert_eq(draw_node._start_position(), Vector2(210, -29), "draw starts at the deck center")
+	assert_eq(card.position, Vector2(10, -29), "draw ends at the actor's seat center")
+	assert_true(card.texture.resource_path.ends_with("/2.png"), "draw name maps to the card face")
+	draw_node.free()
+	# Discard flies to the actor's discard pile, not back to the seat center.
+	var discard_node = load("res://game/moments/discard.tscn").instantiate()
+	var discard_moment := _moment("discard", [_entry(2, "discard", {"playerId": "A", "rank": 3, "reason": "prince"})])
+	var discard_ctx := {"moment": discard_moment, "targets": targets, "reduced_motion": true, "locale": "en"}
+	discard_node.play(discard_ctx)
+	var discard_card: TextureRect = discard_node.get_node("%Card")
+	assert_eq(discard_card.position, Vector2(60, 71), "discard ends at the pile center")
+	discard_node.free()

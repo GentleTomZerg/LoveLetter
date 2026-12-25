@@ -204,6 +204,7 @@ func test_round_and_match_panels_wait_for_the_story_then_send_actions() -> void:
 	assert_true(game.get_node("%RoundEndOverlay").visible)
 	assert_contains(game.get_node("%RoundEndLabel").text, "won the round")
 	assert_contains(game.get_node("%RoundEndLabel").text, "You")
+	assert_eq(game.get_node("%RoundReasonLabel").text, Messages.t("en", "game.roundReason.lastStanding"))
 	stub.sent.clear()
 	game.get_node("%NextRoundButton").pressed.emit()
 	assert_eq(stub.sent.size(), 1)

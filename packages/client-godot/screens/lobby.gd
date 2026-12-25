@@ -97,12 +97,7 @@ func _refresh() -> void:
 		return
 	_title.text = Messages.t(LOCALE, "lobby.room", {"code": view.room_code})
 	_invite_label.text = invite_text(session.server_url, view.room_code)
-	var banner_text := ""
-	var wire_error: Variant = session.error
-	if wire_error != null and typeof(wire_error) == TYPE_DICTIONARY:
-		banner_text = Messages.t_code(LOCALE, str(wire_error["code"]), wire_error.get("params", {}))
-	elif session.connection_error != "":
-		banner_text = session.connection_error
+	var banner_text: String = Messages.error_text(LOCALE, session.error, session.connection_error)
 	_error_banner.text = banner_text
 	_error_banner.visible = banner_text != ""
 	var has_empty: bool = view.players.size() < view.capacity

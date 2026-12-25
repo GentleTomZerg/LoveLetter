@@ -219,7 +219,7 @@ func test_create_and_join_send_trimmed_wire_packets() -> void:
 	assert_eq(stub.sent[1].name, "Alice")
 	_cleanup(prefs)
 
-func test_changing_server_url_clears_identity_and_reconnects() -> void:
+func test_changing_server_url_keeps_identity_until_resume_fails() -> void:
 	var prefs := _fresh_prefs("url_change")
 	prefs.set_player_id("p0")
 	var stub := StubTransport.new()
@@ -229,7 +229,7 @@ func test_changing_server_url_clears_identity_and_reconnects() -> void:
 	assert_true(session.set_server_url("https://example.trycloudflare.com"))
 	assert_eq(session.server_url, "wss://example.trycloudflare.com/ws")
 	assert_eq(prefs.server_url, "wss://example.trycloudflare.com/ws")
-	assert_eq(prefs.player_id, "")
+	assert_eq(prefs.player_id, "p0", "a URL typo fix must not lose the stored identity")
 	assert_eq(stub.connect_calls[stub.connect_calls.size() - 1], "wss://example.trycloudflare.com/ws")
 	session.poll()
 	assert_eq(session.status, "open")
@@ -238,7 +238,10 @@ func test_changing_server_url_clears_identity_and_reconnects() -> void:
 	for packet in stub.sent:
 		if packet is Packets.Resume:
 			resumes += 1
-	assert_eq(resumes, 1, "the old server's resume must not follow the URL switch")
+	assert_eq(resumes, 2, "the stored identity tries to resume on the new URL")
+	# If the new server does not know that seat, the failure clears it.
+	stub.emit_packet(Packets.ErrorPacket.new("no_seat_found", {}))
+	assert_eq(prefs.player_id, "")
 	_cleanup(prefs)
 
 func test_name_and_reduced_motion_persist_in_user_dir() -> void:

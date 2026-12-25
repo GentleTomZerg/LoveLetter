@@ -40,7 +40,7 @@ npm run protocol:fixtures --workspace @love-letter/server
 | `assets/fonts/` | Bundled OFL fonts — Cinzel Decorative (display) + Inter (HUD) — with licenses |
 | `theme/` | `palette.gd` (oxblood & gold palette) and `court_theme.tres` (`Theme` skeleton) |
 | `net/` | Wire protocol packet classes (`packets.gd`) and WebSocket transport (`net.gd`) |
-| `game/` | Typed view model + reducer (`view.gd`), ingestion (`view_fold.gd`), card names (`cards.gd`), locale dictionaries (`messages.gd`), log formatting/strip merge (`log_format.gd`), moment grouping + held-draw ledger (`moments.gd`), TableDirector (`table_director.gd`), moment duration budget + base contract (`moment_durations.gd`, `moment_base.gd`) |
+| `game/` | Typed view model + reducer (`view.gd`), ingestion (`view_fold.gd`), card names (`cards.gd`), locale dictionaries (`messages.gd`), log formatting/strip merge (`log_format.gd`), moment grouping + held-draw ledger (`moments.gd`), pure table interaction state (`interaction.gd`), TableDirector (`table_director.gd`), moment duration budget + base contract (`moment_durations.gd`, `moment_base.gd`) |
 | `game/moments/` | Reusable moment `.tscn` pieces (deal, draw, play, discard, reveal, peek, guard, baron, eliminate, round/match banners, token fly) |
 | `scripts/` | `export_macos.sh` (unsigned `.app` + zip into gitignored `builds/`) |
 | `tests/` | Zero-addon headless runner (`run.gd`), base class (`test_case.gd`), transport stub (`stub_transport.gd`), moment stub (`stub_moment.gd`), `test_*.gd` suites |

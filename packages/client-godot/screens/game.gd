@@ -78,6 +78,7 @@ var _chat_send: Button
 var _chat_close: Button
 var _round_overlay: Control
 var _round_label_end: Label
+var _round_reason_label: Label
 var _next_round_button: Button
 var _match_overlay: Control
 var _match_label_end: Label
@@ -133,6 +134,7 @@ func _ensure_initialized() -> void:
 	_chat_close = %ChatClose
 	_round_overlay = %RoundEndOverlay
 	_round_label_end = %RoundEndLabel
+	_round_reason_label = %RoundReasonLabel
 	_next_round_button = %NextRoundButton
 	_match_overlay = %MatchEndOverlay
 	_match_label_end = %MatchEndLabel
@@ -306,12 +308,12 @@ func _moment_context(_moment) -> Dictionary:
 		if panel != null:
 			seats[id] = panel
 			seat_positions[id] = _center_of(panel)
-			pile_positions[id] = seat_positions[id]
+			pile_positions[id] = _pile_center(id)
 	var self_id := _self_id()
 	if self_id != "":
 		seats[self_id] = _own_dock
 		seat_positions[self_id] = _center_of(_own_dock)
-		pile_positions[self_id] = seat_positions[self_id]
+		pile_positions[self_id] = _pile_center(self_id)
 	return {
 		"seats": seats,
 		"targets": {
@@ -330,6 +332,19 @@ func _center_of(control: Control) -> Vector2:
 	if control == null:
 		return Vector2.ZERO
 	return control.get_global_rect().get_center()
+
+func _pile_center(player_id: String) -> Vector2:
+	if player_id == _self_id():
+		if _own_cards != null and _own_cards.visible and _own_cards.get_global_rect().size.x > 0.0:
+			return _center_of(_own_cards)
+		return _center_of(_own_dock) + Vector2(0, 60)
+	var panel: Control = _opponent_panels.get(player_id)
+	if panel != null:
+		var pile: Control = panel.find_child("Pile", true, false)
+		if pile != null and pile.get_global_rect().size.x > 0.0:
+			return _center_of(pile)
+		return _center_of(panel) + Vector2(0, 40)
+	return Vector2.ZERO
 
 func _refresh_top(view: View.ViewState) -> void:
 	_room_label.text = Messages.t(LOCALE, "game.room", {"code": view.room_code})
@@ -691,9 +706,7 @@ func _show_guard_chips(pending: View.PendingChoice) -> void:
 		chip.disabled = not interaction.is_guard_rank_selectable(rank_value)
 
 func _refresh_hand(view: View.ViewState) -> void:
-	var hand_key := ""
-	for card in view.hand:
-		hand_key += "%d:%s," % [card.rank, card.name]
+	var hand_key := View.hand_signature(view.hand)
 	hand_key += "|%s|%s|%s|%s" % [str(interaction.selected_index), str(interaction.can_play()), str(interaction.busy), interaction.guard_target]
 	if hand_key == _hand_signature:
 		_layout_hand()
@@ -703,6 +716,7 @@ func _refresh_hand(view: View.ViewState) -> void:
 		_hand_fan.remove_child(child)
 		child.queue_free()
 	_hand_slots.clear()
+	_hovered_index = -1
 	_empty_hand.visible = view.hand.size() == 0
 	for i in view.hand.size():
 		var card: View.Card = view.hand[i]
@@ -717,6 +731,13 @@ func _make_hand_card(card: View.Card, index: int, selected: bool) -> Control:
 	slot.custom_minimum_size = Vector2(170, 244)
 	slot.size = Vector2(170, 244)
 	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var shadow := ColorRect.new()
+	shadow.name = "Shadow"
+	shadow.color = Color(0, 0, 0, 0.35)
+	shadow.position = Vector2(10, 12)
+	shadow.size = Vector2(170, 244)
+	shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	slot.add_child(shadow)
 	var button := TextureButton.new()
 	button.name = "Button"
 	button.texture_normal = _card_texture(card.rank).texture
@@ -728,6 +749,8 @@ func _make_hand_card(card: View.Card, index: int, selected: bool) -> Control:
 	button.disabled = not interaction.can_play()
 	button.tooltip_text = Cards.card_name(card.rank, LOCALE)
 	button.gui_input.connect(_on_card_gui_input.bind(index))
+	button.mouse_entered.connect(_on_card_hover.bind(index, true))
+	button.mouse_exited.connect(_on_card_hover.bind(index, false))
 	slot.add_child(button)
 	var caption := Label.new()
 	caption.name = "Caption"
@@ -777,6 +800,8 @@ func _layout_hand() -> void:
 		var y := center_y - 122.0 + absf(offset) * 6.0
 		if interaction.selected_index == i:
 			y -= 24.0
+		elif _hovered_index == i and interaction.can_play():
+			y -= 16.0
 		slot.position = Vector2(x, y)
 		slot.rotation = deg_to_rad(offset * 3.0)
 		slot.pivot_offset = Vector2(card_w / 2.0, 122.0)
@@ -919,6 +944,18 @@ func _refresh_overlays(view: View.ViewState) -> void:
 			names.append(_player_name(winner_id, view))
 		var joined := Messages.join_localized_list(names, LOCALE)
 		_round_label_end.text = "%s %s" % [joined, Messages.t(LOCALE, "game.roundWonTail")]
+		var reason := ""
+		for i in range(view.log.size() - 1, -1, -1):
+			var entry: View.LogEntry = view.log[i]
+			if entry.kind == "round":
+				reason = str(entry.params.get("reason", ""))
+				break
+		if reason == "last-standing":
+			_round_reason_label.text = Messages.t(LOCALE, "game.roundReason.lastStanding")
+		elif reason == "highest-hand":
+			_round_reason_label.text = Messages.t(LOCALE, "game.roundReason.highestHand")
+		else:
+			_round_reason_label.text = ""
 		_next_round_button.disabled = session.status != "open"
 	var show_match: bool = view.phase == "matchEnded" and view.match_winner_id != null and not busy
 	_match_overlay.visible = show_match
@@ -936,12 +973,7 @@ func _refresh_reconnect() -> void:
 	_reconnect_banner.text = Messages.t(LOCALE, "lobby.reconnecting")
 
 func _refresh_error() -> void:
-	var text := ""
-	var wire_error: Variant = session.error
-	if wire_error != null and typeof(wire_error) == TYPE_DICTIONARY:
-		text = Messages.t_code(LOCALE, str(wire_error["code"]), wire_error.get("params", {}))
-	elif session.connection_error != "":
-		text = session.connection_error
+	var text: String = Messages.error_text(LOCALE, session.error, session.connection_error)
 	_error_banner.text = text
 	_error_banner.visible = text != ""
 	if text != _error_text:
@@ -985,6 +1017,11 @@ func _on_rematch() -> void:
 var _press_index: int = -1
 var _press_position: Vector2 = Vector2.ZERO
 var _dragging: bool = false
+var _hovered_index: int = -1
+
+func _on_card_hover(index: int, entered: bool) -> void:
+	_hovered_index = index if entered else -1
+	_layout_hand()
 
 func _on_card_gui_input(event: InputEvent, index: int) -> void:
 	if event is InputEventMouseButton:

@@ -118,7 +118,6 @@ func set_server_url(raw: String) -> bool:
 		return true
 	server_url = normalized
 	_prefs.set_server_url(server_url)
-	_prefs.clear_player_id()
 	room_closed = null
 	_auto_reconnect = false
 	_reconnect_on_disconnect = false
