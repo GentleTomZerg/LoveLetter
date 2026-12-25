@@ -226,6 +226,8 @@ const EN_EXTRA := {
 	"home.invalidServerUrl": "Invalid server URL: {url}",
 	"app.connectionLostDesktop": "Connection lost — check the server and try again.",
 	"app.retry": "Reconnect",
+	"lobby.inviteText": "Join Love Letter — room {code}: {url}",
+	"lobby.inviteUnavailable": "Room {code}",
 }
 
 const MESSAGES_EXTRA := {

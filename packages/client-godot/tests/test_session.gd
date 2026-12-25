@@ -268,3 +268,72 @@ func test_disconnect_marks_connection_closed_and_retry_reconnects() -> void:
 	assert_eq(session.status, "open")
 	assert_eq(stub.connect_calls.size(), 2)
 	_cleanup(prefs)
+
+## --- Ticket 08: lobby actions and phase transition ---
+
+func _lobby_snapshot(code: String, capacity: int, names: Array) -> Packets.Snapshot:
+	var players: Array = []
+	for i in names.size():
+		players.append({"id": "p%d" % i, "name": names[i], "robot": false})
+	var view := {
+		"phase": "lobby",
+		"roomCode": code,
+		"capacity": capacity,
+		"players": players,
+		"hand": [],
+		"log": [],
+		"logSeq": 0,
+		"roster": {},
+	}
+	for i in names.size():
+		view["roster"]["p%d" % i] = names[i]
+	return Packets.Snapshot.new(view, 0, [])
+
+func _enter_lobby(session, stub: StubTransport, prefs: Prefs, capacity: int = 2, names: Array = ["Alice"]) -> void:
+	session.start()
+	session.poll()
+	stub.emit_packet(Packets.Hello.new("p0", "ABCD"))
+	stub.emit_packet(_lobby_snapshot("ABCD", capacity, names))
+
+func test_start_with_robots_sends_packet_and_stale_press_is_silent() -> void:
+	var prefs := _fresh_prefs("robots")
+	var stub := StubTransport.new()
+	var session := SessionScript.new(stub, prefs)
+	_enter_lobby(session, stub, prefs)
+	stub.sent.clear()
+	assert_true(session.start_with_robots())
+	assert_eq(stub.sent.size(), 1)
+	assert_true(stub.sent[0] is Packets.StartWithRobots)
+	# The engine deals a round and folds into the round phase.
+	stub.emit_packet(Packets.EventPacket.new(1, {
+		"type": "roundStarted",
+		"roundNumber": 1,
+		"deckCount": 10,
+		"faceUpRemoved": [],
+		"firstPlayerId": "p0",
+	}))
+	assert_eq(session.view.phase, "round")
+	stub.sent.clear()
+	assert_false(session.start_with_robots(), "stale press after start is silent")
+	assert_eq(stub.sent.size(), 0)
+	assert_eq(session.error, null, "stale press shows no error banner")
+	_cleanup(prefs)
+
+func test_full_lobby_auto_starts_into_round_and_rejects_robot_press() -> void:
+	var prefs := _fresh_prefs("full_lobby")
+	var stub := StubTransport.new()
+	var session := SessionScript.new(stub, prefs)
+	_enter_lobby(session, stub, prefs, 2, ["Alice", "Bob"])
+	stub.sent.clear()
+	assert_false(session.start_with_robots(), "a full lobby needs no robots")
+	assert_eq(stub.sent.size(), 0)
+	# Auto-start: the server's roundStarted event moves the folded view into round.
+	stub.emit_packet(Packets.EventPacket.new(1, {
+		"type": "roundStarted",
+		"roundNumber": 1,
+		"deckCount": 10,
+		"faceUpRemoved": [],
+		"firstPlayerId": "p0",
+	}))
+	assert_eq(session.view.phase, "round")
+	_cleanup(prefs)

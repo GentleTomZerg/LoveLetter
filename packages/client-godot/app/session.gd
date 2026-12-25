@@ -22,6 +22,7 @@ const View = preload("res://game/view.gd")
 const ViewFold = preload("res://game/view_fold.gd")
 const Prefs = preload("res://app/prefs.gd")
 const Messages = preload("res://game/messages.gd")
+const LogFormat = preload("res://game/log_format.gd")
 
 const STATUS_CONNECTING := "connecting"
 const STATUS_OPEN := "open"
@@ -36,6 +37,13 @@ var view: View.ViewState = null
 var last_event_id: int = -1
 var away: Array[String] = []
 var rooms: Array = []
+var chat: Array = []
+## Room-layer activity lines (playerGone/playerBack) with socket arrival order.
+var activity: Array = []
+var activity_seq: int = 0
+## Shared socket arrival clock ordering the game log and activity lines.
+var arrival_seq: int = 0
+var log_arrivals: Dictionary = {}
 ## Latest wire error (`{code, params}`) or null; translated by the screen.
 var error: Variant = null
 ## Latest terminal roomClosed notice (`{code, params}`) or null.
@@ -162,6 +170,45 @@ func request_room_list() -> bool:
 		return false
 	return _transport.send(Packets.RoomListRequest.new())
 
+## Lobby action (B3): fill every empty seat with a robot and deal. A stale
+## press (already started / full / no longer seated) is silent — no packet and
+## no error banner; the server enforces the same guard.
+func start_with_robots() -> bool:
+	if status != STATUS_OPEN or view == null or view.phase != "lobby":
+		return false
+	if view.players.size() >= view.capacity:
+		return false
+	error = null
+	return _transport.send(Packets.StartWithRobots.new())
+
+func next_round() -> bool:
+	if status != STATUS_OPEN or view == null or view.phase != "roundEnded":
+		return false
+	return _transport.send(Packets.NextRound.new())
+
+func rematch() -> bool:
+	if status != STATUS_OPEN or view == null or view.phase != "matchEnded":
+		return false
+	return _transport.send(Packets.Rematch.new())
+
+func play_card(which: int) -> bool:
+	if status != STATUS_OPEN or view == null or view.phase != "round":
+		return false
+	if which < 0 or which > 1:
+		return false
+	return _transport.send(Packets.PlayCard.new(which))
+
+func send_choice(choice: Dictionary) -> bool:
+	if status != STATUS_OPEN or view == null:
+		return false
+	return _transport.send(Packets.Choice.new(choice))
+
+func send_chat(text: String) -> bool:
+	var trimmed := text.strip_edges()
+	if status != STATUS_OPEN or view == null or trimmed == "":
+		return false
+	return _transport.send(Packets.Chat.new(trimmed))
+
 ## Intentional leave: tell the server, forget the seat identity, and return to
 ## Home. The old socket is kept just long enough for the server to see `leave`
 ## and close it; the disconnect then opens a fresh browsing socket.
@@ -246,6 +293,11 @@ func _reset_room_state() -> void:
 	self_id = ""
 	away = []
 	rooms = []
+	chat = []
+	activity = []
+	activity_seq = 0
+	arrival_seq = 0
+	log_arrivals = {}
 	_resume_pending = false
 
 func _on_packet(packet: Variant) -> void:
@@ -261,12 +313,23 @@ func _on_packet(packet: Variant) -> void:
 		_on_room_closed(packet)
 	elif packet is Packets.ErrorPacket:
 		_on_error(packet)
+	elif packet is Packets.ChatPacket:
+		_on_chat(packet)
+	elif packet is Packets.ChatLog:
+		_on_chat_log(packet)
+	elif packet is Packets.PlayerGone:
+		_on_player_gone(packet)
+	elif packet is Packets.PlayerBack:
+		_on_player_back(packet)
 
 func _on_hello(packet: Packets.Hello) -> void:
 	self_id = packet.player_id
+	_fold.apply_hello(packet)
 	_prefs.set_player_id(self_id)
 	_resume_pending = false
 	away = []
+	activity = []
+	activity_seq = 0
 	error = null
 	changed.emit()
 
@@ -282,10 +345,16 @@ func _on_snapshot(packet: Packets.Snapshot) -> void:
 	changed.emit()
 
 func _on_event(packet: Packets.EventPacket) -> void:
+	var before := view.log.size() if view != null else 0
 	if not _fold.apply_event(packet):
 		return
 	view = _fold.view
 	last_event_id = _fold.last_event_id
+	if view != null and view.log.size() > before:
+		for i in range(before, view.log.size()):
+			var entry: View.LogEntry = view.log[i]
+			arrival_seq += 1
+			log_arrivals[entry.id] = arrival_seq
 	changed.emit()
 
 func _on_room_list(packet: Packets.RoomList) -> void:
@@ -303,6 +372,43 @@ func _on_room_closed(packet: Packets.RoomClosed) -> void:
 	room_closed = {"code": packet.code, "params": packet.params}
 	_prefs.clear_player_id()
 	_reset_room_state()
+	changed.emit()
+
+func _on_chat(packet: Packets.ChatPacket) -> void:
+	chat.append(packet.message)
+	changed.emit()
+
+func _on_chat_log(packet: Packets.ChatLog) -> void:
+	chat = []
+	for message in packet.messages:
+		chat.append(message)
+	changed.emit()
+
+func _on_player_gone(packet: Packets.PlayerGone) -> void:
+	arrival_seq += 1
+	var line := LogFormat.ActivityLine.new(activity_seq, "playerGone", arrival_seq)
+	line.params["name"] = packet.name
+	activity.append(line)
+	if activity.size() > 50:
+		activity.pop_front()
+	activity_seq += 1
+	if not away.has(packet.player_id):
+		away.append(packet.player_id)
+	changed.emit()
+
+func _on_player_back(packet: Packets.PlayerBack) -> void:
+	arrival_seq += 1
+	var line := LogFormat.ActivityLine.new(activity_seq, "playerBack", arrival_seq)
+	line.params["name"] = packet.name
+	activity.append(line)
+	if activity.size() > 50:
+		activity.pop_front()
+	activity_seq += 1
+	var remaining: Array[String] = []
+	for id in away:
+		if id != packet.player_id:
+			remaining.append(id)
+	away = remaining
 	changed.emit()
 
 func _on_error(packet: Packets.ErrorPacket) -> void:
