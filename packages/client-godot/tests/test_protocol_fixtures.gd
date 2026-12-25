@@ -71,7 +71,7 @@ func _assert_packet_fields(file_name: String, raw: Dictionary, packet) -> void:
 		"snapshot":
 			assert_true(packet is Packets.Snapshot, where)
 			assert_eq(packet.last_event_id, int(raw["lastEventId"]), where)
-			assert_eq(packet.away.size(), (raw["away"] as Array).size(), where)
+			assert_eq(JSON.stringify(packet.away), JSON.stringify(raw["away"]), where)
 			assert_true(typeof(packet.view) == TYPE_DICTIONARY, where)
 			assert_true(packet.view.has("players"), where)
 		"event":
@@ -80,7 +80,7 @@ func _assert_packet_fields(file_name: String, raw: Dictionary, packet) -> void:
 			assert_true(typeof(packet.event) == TYPE_DICTIONARY, where)
 			assert_eq(packet.event["type"], (raw["event"] as Dictionary)["type"], where)
 		"chat":
-			assert_true(packet is Packets.Chat, where)
+			assert_true(packet is Packets.ChatPacket, where)
 			_assert_chat_message(packet.message, raw["message"], where)
 		"chatLog":
 			assert_true(packet is Packets.ChatLog, where)
@@ -113,11 +113,11 @@ func _assert_packet_fields(file_name: String, raw: Dictionary, packet) -> void:
 		"roomClosed":
 			assert_true(packet is Packets.RoomClosed, where)
 			assert_eq(packet.code, raw["code"], where)
-			assert_eq(packet.params.size(), _params_of(raw).size(), where)
+			assert_eq(JSON.stringify(packet.params), JSON.stringify(_params_of(raw)), where)
 		"error":
 			assert_true(packet is Packets.ErrorPacket, where)
 			assert_eq(packet.code, raw["code"], where)
-			assert_eq(packet.params.size(), _params_of(raw).size(), where)
+			assert_eq(JSON.stringify(packet.params), JSON.stringify(_params_of(raw)), where)
 
 func _assert_chat_message(message, raw: Dictionary, where: String) -> void:
 	assert_eq(message.from, raw["from"], where)
@@ -127,6 +127,21 @@ func _assert_chat_message(message, raw: Dictionary, where: String) -> void:
 func _params_of(raw: Dictionary) -> Dictionary:
 	var params: Variant = raw.get("params")
 	return params if typeof(params) == TYPE_DICTIONARY else {}
+
+func test_a_snapshot_fixture_reports_away_seats() -> void:
+	var found := false
+	for file_name in EXPECTED_FILES:
+		var fixture := _load_fixture(file_name)
+		var clients: Dictionary = fixture["clients"]
+		for client_label in clients:
+			for raw_packet in clients[client_label]:
+				if raw_packet["type"] != "snapshot" or (raw_packet["away"] as Array).is_empty():
+					continue
+				var packet = Packets.decode_server(JSON.stringify(raw_packet))
+				assert_true(packet is Packets.Snapshot, "%s/%s" % [file_name, client_label])
+				assert_eq(JSON.stringify(packet.away), JSON.stringify(raw_packet["away"]))
+				found = true
+	assert_true(found, "fixtures never carry a non-empty snapshot.away")
 
 func test_fixtures_carry_private_payloads_for_owners_and_null_for_others() -> void:
 	var seen := {

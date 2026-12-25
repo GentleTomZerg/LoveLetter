@@ -330,12 +330,11 @@ function eventTypesSeen(packets: ServerPacket[]): Set<string> {
 
 function normalizeClients(
   normalizer: Normalizer,
-  clients: Record<string, CaptureClient[] | CaptureClient>,
+  clients: Record<string, CaptureClient>,
 ): Record<string, ServerPacket[]> {
   const out: Record<string, ServerPacket[]> = {};
-  for (const [label, value] of Object.entries(clients)) {
-    const list = Array.isArray(value) ? value : [value];
-    out[label] = list.flatMap((c) => c.packets).map((p) => normalizer.normalize(p));
+  for (const [label, client] of Object.entries(clients)) {
+    out[label] = client.packets.map((p) => normalizer.normalize(p));
   }
   return out;
 }
@@ -421,23 +420,22 @@ async function captureRoomDirectory(): Promise<FixtureFile> {
       await waitForCount(browser, (p) => p.type === 'roomList', 2);
       await settle([browser, host]);
 
-      const bob = await connect(port, normalizer);
-      others.push(bob);
-      bob.send({ type: 'joinRoom', roomCode: hello.roomCode, name: 'Bob' });
-      await bob.waitFor((p) => p.type === 'snapshot');
-      await waitForCount(browser, (p) => p.type === 'roomList', 3);
-      await settle([browser, host, bob]);
+      const joinGuest = async (name: string, expectedRoomLists: number): Promise<void> => {
+        const guest = await connect(port, normalizer);
+        others.push(guest);
+        guest.send({ type: 'joinRoom', roomCode: hello.roomCode, name });
+        await guest.waitFor((p) => p.type === 'snapshot');
+        await waitForCount(browser, (p) => p.type === 'roomList', expectedRoomLists);
+        await settle([browser, ...others]);
+      };
+
+      await joinGuest('Bob', 3);
 
       browser.send({ type: 'roomList' });
       await waitForCount(browser, (p) => p.type === 'roomList', 4);
-      await settle([browser, host, bob]);
+      await settle([browser, ...others]);
 
-      const carol = await connect(port, normalizer);
-      others.push(carol);
-      carol.send({ type: 'joinRoom', roomCode: hello.roomCode, name: 'Carol' });
-      await carol.waitFor((p) => p.type === 'snapshot');
-      await waitForCount(browser, (p) => p.type === 'roomList', 5);
-      await settle([browser, host, bob, carol]);
+      await joinGuest('Carol', 5);
 
       const lists = browser.packets.filter((p): p is RoomListPacket => p.type === 'roomList');
       const seated = lists.map((l) => l.rooms[0]?.seated ?? 0);
@@ -448,7 +446,7 @@ async function captureRoomDirectory(): Promise<FixtureFile> {
       return fixture(
         'room-directory',
         'A browsing Home socket: roomList request/response and pushes as an open room fills (create, join, re-request, auto-start removal).',
-        { browser: normalizeClients(normalizer, { browser }).browser! },
+        normalizeClients(normalizer, { browser }),
       );
     } finally {
       await browser.close();
@@ -465,6 +463,7 @@ async function captureReconnectResume(): Promise<FixtureFile> {
     const [alice, bob] = clients as [CaptureClient, CaptureClient];
     let resumed: CaptureClient | null = null;
     let fresh: CaptureClient | null = null;
+    let whileAway: CaptureClient | null = null;
     try {
       alice.send({ type: 'chat', text: 'before drop' });
       await settle(clients);
@@ -504,15 +503,32 @@ async function captureReconnectResume(): Promise<FixtureFile> {
       await fresh.waitFor((p) => p.type === 'chatLog');
       await settle([bob, fresh]);
 
+      // Bob drops; a fresh resume of Alice receives a snapshot whose `away`
+      // array lists Bob's seat (room-layer away state on the snapshot packet).
+      await bob.close();
+      await waitForCount(fresh, (p) => p.type === 'playerGone', 1);
+      await settle([fresh]);
+      whileAway = await connect(port, normalizer);
+      whileAway.send({ type: 'resume', playerId: aliceId, lastEventId: -1 });
+      await whileAway.waitFor((p) => p.type === 'chatLog');
+      await settle([fresh, whileAway]);
+
       return fixture(
         'reconnect-resume',
-        'Mid-round drop: playerGone, a keep-view resume (events after lastEventId + chatLog), a second drop, and a fresh resume (snapshot + full replay).',
-        normalizeClients(normalizer, { 'alice-initial': alice, bob, 'alice-resumed': resumed, 'alice-resumed-fresh': fresh }),
+        'Mid-round drop: playerGone, a keep-view resume (events after lastEventId + chatLog), a fresh resume (snapshot + full replay), and a snapshot listing an away seat.',
+        normalizeClients(normalizer, {
+          'alice-initial': alice,
+          bob,
+          'alice-resumed': resumed,
+          'alice-resumed-fresh': fresh,
+          'alice-resumed-bob-away': whileAway,
+        }),
       );
     } finally {
       await closeAll([alice, bob]);
       if (resumed !== null) await resumed.close();
       if (fresh !== null) await fresh.close();
+      if (whileAway !== null) await whileAway.close();
     }
   });
 }
@@ -524,28 +540,23 @@ async function captureErrorsAndClose(): Promise<FixtureFile> {
     const errors = await connect(port, normalizer);
     const otherClients: CaptureClient[] = [];
     try {
-      errors.send({ type: 'joinRoom', roomCode: 'ZZZZ', name: 'Lost' });
-      await errors.waitFor((p) => p.type === 'error' && (p as ErrorPacket).code === 'room_not_found');
+      const expectError = async (client: CaptureClient, send: () => void, code: string): Promise<void> => {
+        send();
+        await client.waitFor((p) => p.type === 'error' && (p as ErrorPacket).code === code);
+      };
 
-      errors.sendRaw('not json');
-      await errors.waitFor((p) => p.type === 'error' && (p as ErrorPacket).code === 'invalid_json');
-
-      errors.send({ type: 'playCard', which: 0 });
-      await errors.waitFor((p) => p.type === 'error' && (p as ErrorPacket).code === 'not_in_room');
-
-      errors.sendRaw(JSON.stringify({ type: 'bogus' }));
-      await errors.waitFor((p) => p.type === 'error' && (p as ErrorPacket).code === 'unknown_packet');
-
-      errors.sendRaw(JSON.stringify({ type: 'resume', playerId: 123, lastEventId: 'x' }));
-      await errors.waitFor((p) => p.type === 'error' && (p as ErrorPacket).code === 'invalid_resume_packet');
+      await expectError(errors, () => errors.send({ type: 'joinRoom', roomCode: 'ZZZZ', name: 'Lost' }), 'room_not_found');
+      await expectError(errors, () => errors.sendRaw('not json'), 'invalid_json');
+      await expectError(errors, () => errors.send({ type: 'playCard', which: 0 }), 'not_in_room');
+      await expectError(errors, () => errors.sendRaw(JSON.stringify({ type: 'bogus' })), 'unknown_packet');
+      await expectError(errors, () => errors.sendRaw(JSON.stringify({ type: 'resume', playerId: 123, lastEventId: 'x' })), 'invalid_resume_packet');
       await settle([errors]);
 
       // roomClosed: the other player deliberately leaves a 2-seat match.
       const { clients } = await openRoom(port, normalizer, 2, ['Alice', 'Bob']);
       const [alice, bob] = clients as [CaptureClient, CaptureClient];
       otherClients.push(alice, bob);
-      bob.send({ type: 'chat', text: '   ' });
-      await bob.waitFor((p) => p.type === 'error' && (p as ErrorPacket).code === 'empty_chat');
+      await expectError(bob, () => bob.send({ type: 'chat', text: '   ' }), 'empty_chat');
       await settle(clients);
 
       alice.send({ type: 'leave' });

@@ -10,4 +10,10 @@ Why: the web client remains the zero-install fallback for friends, while the God
 2. **Port the engine and robots to GDScript** — enables offline single-player or hot-seat. Rejected: duplicates the authoritative rules and the belief-search brain; offline play is its own project.
 3. **Refactor the server/protocol for a native client** — rejected: `/ws` already has no browser coupling; a server change is not needed to add a client.
 
+## Consequences
+
+- The Godot client's wire types are hand-written GDScript, so a protocol change on the server requires updating `net/packets.gd` and the committed fixtures; the TS drift test and Godot fixture tests fail until both agree.
+- The fixture exporter lives in `packages/server/scripts/` and writes into `packages/client-godot/tests/fixtures/` — a deliberate server→client test-file coupling that keeps one command as the source of the contract.
+- Adding a protocol packet means extending the fixtures and both test suites, not just the server.
+
 Status: accepted. Source: grilling session (2026-12-25), DESIGN.md decisions G1–G3, G7, G9, G13; spec `.scratch/love-letter-godot/`.

@@ -39,3 +39,5 @@ set that makes protocol drift a failing test in both languages.
 ## Comments
 
 - **2026-12-25** — implemented: `packages/client-godot/net/packets.gd` (typed Server/Client packet classes, validation, encode/decode), `net/net.gd` (WebSocketPeer transport, URL normalization, signals), `packages/server/scripts/export-fixtures.ts` + `protocol:fixtures` npm script, committed fixtures under `packages/client-godot/tests/fixtures/`, TS drift test (`packages/server/test/fixtures.test.ts`), and Godot tests (27 total passing, 7933 assertions). Verified Net end-to-end against the real server (connect → send `roomList` → poll → decoded `RoomList` received).
+
+- **2026-12-25 (review)** — `Net.poll()` drains buffered packets before reporting closure; `packets.gd` mirrors the protocol with names `Choice`/`Chat`/`RoomListRequest`; fixtures now include a snapshot with a non-empty `away` array and full-value assertions for `away`/`params`; re-ran 28 Godot tests (8189 assertions), server drift test, typecheck.

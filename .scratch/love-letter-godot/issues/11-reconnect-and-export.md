@@ -33,3 +33,7 @@ build, and the end-to-end playtest.
   replay), identity persistence and clearing.
 - Manual: reconnect mid-match keeps the seat and hand; export launches on
   another Mac with right-click → Open; full match vs a web-client friend.
+
+## Comments
+
+- **2026-12-25 (note from ticket 02)** — Godot 4.8's `WebSocketPeer` can drop a data packet that arrives in the same poll as a close frame: observed against the real server, which sends `roomClosed` and calls `ws.close()` immediately, the browser/Node client receives `roomClosed` but Godot sees only a close (probe with raw `WebSocketPeer` lost a `nextRound` packet sent right before close). `Net.poll()` drains buffered packets before reporting the close, but ticket 11 must not assume `roomClosed` always arrives. Planned fallback: on an unexpected disconnect while seated, reconnect a fresh socket and send `resume {playerId, lastEventId}`; `no_seat_found` proves the room is gone → show the closed notice / return Home.

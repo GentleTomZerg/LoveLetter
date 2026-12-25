@@ -23,6 +23,8 @@ func test_wss_and_pasted_http_tunnel_links_are_accepted() -> void:
 	assert_eq(NetScript.normalize_url("wss://example.trycloudflare.com/ws"), "wss://example.trycloudflare.com/ws")
 	assert_eq(NetScript.normalize_url("https://example.trycloudflare.com"), "wss://example.trycloudflare.com/ws")
 	assert_eq(NetScript.normalize_url("http://127.0.0.1:3001"), "ws://127.0.0.1:3001/ws")
+	assert_eq(NetScript.normalize_url("[::1]:3001"), "ws://[::1]:3001/ws")
+	assert_eq(NetScript.normalize_url("wss://[2001:db8::1]/ws"), "wss://[2001:db8::1]/ws")
 
 func test_unusable_urls_are_rejected() -> void:
 	var bad_urls := [
@@ -34,6 +36,10 @@ func test_unusable_urls_are_rejected() -> void:
 		"just some text",
 		"://host",
 		"ws://:3001",
+		"ws://[::1",
+		"ws://[::1]:abc",
+		"ws://[::1]:70000",
+		"ws://[::1]junk",
 	]
 	for bad in bad_urls:
 		assert_eq(NetScript.normalize_url(bad), "", "expected invalid: %s" % bad)

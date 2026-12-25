@@ -1,7 +1,7 @@
 ## WebSocket transport for the server protocol (JSON over `/ws`).
 ##
 ## Wraps Godot's WebSocketPeer in a small, polling-driven class: call `poll()`
-## every frame. It moves protocol packets and holds no game state — decoding
+## every frame. It moves protocol packets and holds no match state — decoding
 ## packets into typed objects and validating client packets lives in
 ## `res://net/packets.gd`.
 ##
@@ -14,6 +14,12 @@
 ##
 ## A local `close()` detaches quietly and does not emit `disconnected`, so an
 ## intentional leave never triggers a reconnect.
+##
+## Known engine limitation: Godot's WebSocketPeer can drop a data packet that
+## arrives in the same poll as the peer's close frame (observed with the
+## server sending `roomClosed` and closing immediately). `poll()` drains any
+## buffered packets before reporting closure, but callers should not assume a
+## final packet survives every teardown (see ticket 11's reconnect probe).
 extends RefCounted
 
 signal packet_received(packet)
@@ -64,9 +70,19 @@ static func normalize_url(raw: String) -> String:
 		return ""
 	var host := host_part
 	if host_part.begins_with("["):
-		# Bracketed IPv6 literal — accept as-is (no port parsing).
-		if not host_part.ends_with("]"):
+		# Bracketed IPv6 literal, optionally followed by :port.
+		var close_bracket := host_part.find("]")
+		if close_bracket <= 1:
 			return ""
+		if close_bracket + 1 < host_part.length():
+			if host_part[close_bracket + 1] != ":":
+				return ""
+			var port_text := host_part.substr(close_bracket + 2)
+			if not port_text.is_valid_int():
+				return ""
+			var port := int(port_text)
+			if port < 1 or port > 65535:
+				return ""
 	else:
 		var colon := host_part.rfind(":")
 		if colon != -1:
@@ -107,16 +123,16 @@ func poll() -> void:
 	if _ws == null:
 		return
 	_ws.poll()
-	var state := _ws.get_ready_state()
-	if state == WebSocketPeer.STATE_OPEN:
-		while _ws.get_available_packet_count() > 0:
-			var raw := _ws.get_packet().get_string_from_utf8()
-			var packet = Packets.decode_server(raw)
-			if packet == null:
-				error_occurred.emit("Malformed server packet: %s" % raw.left(200))
-			else:
-				packet_received.emit(packet)
-	elif state == WebSocketPeer.STATE_CLOSED:
+	# Drain first: a terminal packet (e.g. roomClosed) can arrive in the same
+	# poll that observes the peer close.
+	while _ws.get_available_packet_count() > 0:
+		var raw := _ws.get_packet().get_string_from_utf8()
+		var packet = Packets.decode_server(raw)
+		if packet == null:
+			error_occurred.emit("Malformed server packet: %s" % raw.left(200))
+		else:
+			packet_received.emit(packet)
+	if _ws.get_ready_state() == WebSocketPeer.STATE_CLOSED:
 		var ws := _ws
 		_ws = null
 		disconnected.emit(ws.get_close_code(), ws.get_close_reason())

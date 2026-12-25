@@ -101,7 +101,7 @@ class EventPacket extends ServerPacket:
 		event = p_event
 
 
-class Chat extends ServerPacket:
+class ChatPacket extends ServerPacket:
 	var message: ChatMessage
 
 	func _init(p_message: ChatMessage = null) -> void:
@@ -213,7 +213,7 @@ class PlayCard extends ClientPacket:
 		return {"type": type, "which": which}
 
 
-class Choose extends ClientPacket:
+class Choice extends ClientPacket:
 	## The wire `choice` object, e.g. `{"kind": "guard", "targetPlayerId": "p1", "namedRank": 3}`.
 	var choice: Dictionary
 
@@ -258,7 +258,7 @@ class StartWithRobots extends ClientPacket:
 		type = "startWithRobots"
 
 
-class SendChat extends ClientPacket:
+class Chat extends ClientPacket:
 	var text: String
 
 	func _init(p_text: String = "") -> void:
@@ -269,7 +269,7 @@ class SendChat extends ClientPacket:
 		return {"type": type, "text": text}
 
 
-class RequestRoomList extends ClientPacket:
+class RoomListRequest extends ClientPacket:
 	func _init() -> void:
 		type = "roomList"
 
@@ -277,11 +277,6 @@ class RequestRoomList extends ClientPacket:
 # ---------------------------------------------------------------------------
 # Encode / decode
 # ---------------------------------------------------------------------------
-
-const CLIENT_PACKET_TYPES := [
-	"createRoom", "joinRoom", "playCard", "choice", "nextRound", "rematch",
-	"leave", "resume", "startWithRobots", "chat", "roomList",
-]
 
 const CHOICE_KINDS := ["guard", "priest", "baron", "prince", "king"]
 
@@ -331,7 +326,7 @@ static func decode_server_dict(d: Dictionary) -> ServerPacket:
 			var message: Variant = _decode_chat_message(d.get("message"))
 			if message == null:
 				return null
-			return Chat.new(message)
+			return ChatPacket.new(message)
 		"chatLog":
 			var messages_raw: Variant = d.get("messages")
 			if typeof(messages_raw) != TYPE_ARRAY:

@@ -31,13 +31,13 @@ func test_every_client_packet_encodes_to_the_wire_shape() -> void:
 	assert_contains(one, '"which":1')
 
 	_expect_encoding(
-		Packets.Choose.new({"kind": "guard", "targetPlayerId": "p1", "namedRank": 3}),
+		Packets.Choice.new({"kind": "guard", "targetPlayerId": "p1", "namedRank": 3}),
 		{"type": "choice", "choice": {"kind": "guard", "targetPlayerId": "p1", "namedRank": 3}},
 		"guard choice",
 	)
 	for kind in ["priest", "baron", "prince", "king"]:
 		_expect_encoding(
-			Packets.Choose.new({"kind": kind, "targetPlayerId": "p1"}),
+			Packets.Choice.new({"kind": kind, "targetPlayerId": "p1"}),
 			{"type": "choice", "choice": {"kind": kind, "targetPlayerId": "p1"}},
 			"%s choice" % kind,
 		)
@@ -47,22 +47,22 @@ func test_every_client_packet_encodes_to_the_wire_shape() -> void:
 	_expect_encoding(Packets.Leave.new(), {"type": "leave"})
 	_expect_encoding(Packets.Resume.new("p0", 7), {"type": "resume", "playerId": "p0", "lastEventId": 7})
 	_expect_encoding(Packets.StartWithRobots.new(), {"type": "startWithRobots"})
-	_expect_encoding(Packets.SendChat.new("hello"), {"type": "chat", "text": "hello"})
-	_expect_encoding(Packets.RequestRoomList.new(), {"type": "roomList"})
+	_expect_encoding(Packets.Chat.new("hello"), {"type": "chat", "text": "hello"})
+	_expect_encoding(Packets.RoomListRequest.new(), {"type": "roomList"})
 
 func test_encoded_packets_parse_to_the_expected_json_shape() -> void:
 	var packets := [
 		Packets.CreateRoom.new("Alice", 4),
 		Packets.JoinRoom.new("ABCD", "Bob"),
 		Packets.PlayCard.new(1),
-		Packets.Choose.new({"kind": "baron", "targetPlayerId": "p0"}),
+		Packets.Choice.new({"kind": "baron", "targetPlayerId": "p0"}),
 		Packets.NextRound.new(),
 		Packets.Rematch.new(),
 		Packets.Leave.new(),
 		Packets.Resume.new("p1", 42),
 		Packets.StartWithRobots.new(),
-		Packets.SendChat.new("hi"),
-		Packets.RequestRoomList.new(),
+		Packets.Chat.new("hi"),
+		Packets.RoomListRequest.new(),
 	]
 	for packet in packets:
 		var raw: String = Packets.encode_client(packet)
