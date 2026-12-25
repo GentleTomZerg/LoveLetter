@@ -45,6 +45,7 @@ var _deck_label: Label
 var _log_strip: Button
 var _leave_button: Button
 var _error_banner: Button
+var _reconnect_banner: Label
 var _table_ring: Control
 var _center_table: PanelContainer
 var _deck_stack: TextureRect
@@ -99,6 +100,7 @@ func _ensure_initialized() -> void:
 	_log_strip = %LogStrip
 	_leave_button = %LeaveButton
 	_error_banner = %ErrorBanner
+	_reconnect_banner = %ReconnectBanner
 	_table_ring = %TableRing
 	_center_table = %CenterTable
 	_deck_stack = %DeckStack
@@ -227,7 +229,8 @@ func _refresh() -> void:
 	director.locale = LOCALE
 	_advance_story(view)
 	display_view = _lagged_view(view)
-	interaction.sync(display_view, _self_id(), director.is_busy())
+	var locked: bool = director.is_busy() or session.status != "open" or session.reconnecting
+	interaction.sync(display_view, _self_id(), locked)
 	_refresh_top(display_view)
 	_refresh_center(display_view)
 	_refresh_seats(display_view)
@@ -237,6 +240,7 @@ func _refresh() -> void:
 	_refresh_chat()
 	_refresh_overlays(view)
 	_refresh_error()
+	_refresh_reconnect()
 	_refreshing = false
 	if _needs_refresh:
 		_needs_refresh = false
@@ -925,6 +929,11 @@ func _refresh_overlays(view: View.ViewState) -> void:
 			Messages.t(LOCALE, "game.matchRematch", {"count": view.token_target}),
 		]
 		_rematch_button.disabled = session.status != "open"
+
+func _refresh_reconnect() -> void:
+	var show: bool = session.reconnecting or (session.status != "open" and session.view != null)
+	_reconnect_banner.visible = show
+	_reconnect_banner.text = Messages.t(LOCALE, "lobby.reconnecting")
 
 func _refresh_error() -> void:
 	var text := ""

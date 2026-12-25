@@ -42,7 +42,8 @@ npm run protocol:fixtures --workspace @love-letter/server
 | `net/` | Wire protocol packet classes (`packets.gd`) and WebSocket transport (`net.gd`) |
 | `game/` | Typed view model + reducer (`view.gd`), ingestion (`view_fold.gd`), card names (`cards.gd`), locale dictionaries (`messages.gd`), log formatting/strip merge (`log_format.gd`), moment grouping + held-draw ledger (`moments.gd`), TableDirector (`table_director.gd`), moment duration budget + base contract (`moment_durations.gd`, `moment_base.gd`) |
 | `game/moments/` | Reusable moment `.tscn` pieces (deal, draw, play, discard, reveal, peek, guard, baron, eliminate, round/match banners, token fly) |
-| `tests/` | Zero-addon headless runner (`run.gd`), base class (`test_case.gd`), transport stub (`stub_transport.gd`), `test_*.gd` suites |
+| `scripts/` | `export_macos.sh` (unsigned `.app` + zip into gitignored `builds/`) |
+| `tests/` | Zero-addon headless runner (`run.gd`), base class (`test_case.gd`), transport stub (`stub_transport.gd`), moment stub (`stub_moment.gd`), `test_*.gd` suites |
 | `tests/fixtures/` | Server-generated JSON wire fixtures, expected views (TS reducer oracle), and the TS en message dictionary |
 | `.godot/`, `builds/` | Gitignored import cache and export artifacts |
 
@@ -54,3 +55,36 @@ Each `tests/test_*.gd` extends `tests/test_case.gd` and declares zero-argument
 (except `test_case.gd`), runs each test on a fresh instance, prints PASS/FAIL
 lines, treats a test with no assertions as a failure, and exits non-zero when
 anything fails.
+
+## Export for macOS (friend-facing)
+
+The project ships a macOS desktop export preset (`export_presets.cfg`) that
+builds an unsigned `.app` with the game logo as its icon, a 1280×720 16:9
+resizable window (minimum 960×540), and the Games category. The zipped
+artifact lives in `builds/` and is gitignored — never commit builds.
+
+1. Install the Godot 4.x export templates for your engine version
+   (Editor → Manage Export Templates, or `brew install --cask godot` plus the
+   matching templates download).
+2. Build and zip:
+
+   ```bash
+   packages/client-godot/scripts/export_macos.sh
+   ```
+
+   This writes `packages/client-godot/builds/LoveLetter-macOS.zip`.
+
+### Sending it to a friend
+
+1. Send `LoveLetter-macOS.zip` and unzip it.
+2. Right-click `Love Letter.app` → **Open**, then confirm **Open** (it is
+   unsigned, so the first launch needs this instead of a double-click).
+3. Start the server (`npm run dev` or the tunnel command), and in the app's
+   Home screen enter the server URL — for a local LAN server that is
+   `ws://<your-mac-ip>:3001/ws`; for a cloudflared tunnel use the `https://`
+   tunnel link (the app converts it to `wss://…/ws` automatically).
+4. Enter a name, then create a room, join an open table from the directory,
+   or join by the 4-letter code.
+
+The web client remains the zero-install fallback: open the server URL in a
+browser and play from there.

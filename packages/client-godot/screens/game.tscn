@@ -70,6 +70,14 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Leave game"
 
+[node name="ReconnectBanner" type="Label" parent="Margin/Stage"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.7882353, 0.63529414, 0.15294118, 1)
+text = "reconnecting…"
+
 [node name="TableBand" type="Control" parent="Margin/Stage"]
 custom_minimum_size = Vector2(0, 500)
 layout_mode = 2

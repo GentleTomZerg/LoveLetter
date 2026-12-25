@@ -48,6 +48,8 @@ var log_arrivals: Dictionary = {}
 var error: Variant = null
 ## Latest terminal roomClosed notice (`{code, params}`) or null.
 var room_closed: Variant = null
+## True while an unexpected drop is auto-reconnecting to the held seat.
+var reconnecting: bool = false
 ## Local transport/URL problem (not a wire code); shown verbatim when set.
 var connection_error: String = ""
 
@@ -59,6 +61,9 @@ var _was_open := false
 var _resume_pending := false
 var _reconnect_on_disconnect := false
 var _leaving := false
+var _auto_reconnect := false
+var _reconnect_attempt := 0
+var _reconnect_at_ms := 0
 
 func _init(p_transport: Variant = null, p_prefs: Prefs = null) -> void:
 	_transport = p_transport if p_transport != null else NetScript.new()
@@ -91,6 +96,10 @@ func poll() -> void:
 	if _transport.is_open() and not _was_open:
 		_was_open = true
 		_on_connected()
+		return
+	if _auto_reconnect and status == STATUS_CONNECTING and not _transport.is_open():
+		if Time.get_ticks_msec() >= _reconnect_at_ms:
+			_connect()
 
 ## Normalize and persist a server URL. Changing it clears the stored identity
 ## (an identity belongs to the server that issued it) and reconnects when the
@@ -110,6 +119,9 @@ func set_server_url(raw: String) -> bool:
 	_prefs.set_server_url(server_url)
 	_prefs.clear_player_id()
 	room_closed = null
+	_auto_reconnect = false
+	_reconnect_on_disconnect = false
+	_reconnecting_reset()
 	_reset_room_state()
 	if _started:
 		_reconnect_on_disconnect = false
@@ -214,6 +226,9 @@ func send_chat(text: String) -> bool:
 ## and close it; the disconnect then opens a fresh browsing socket.
 func leave() -> void:
 	_prefs.clear_player_id()
+	_auto_reconnect = false
+	_reconnect_on_disconnect = false
+	_reconnecting_reset()
 	var sent_leave := false
 	if status == STATUS_OPEN or _transport.is_open():
 		sent_leave = _transport.send(Packets.Leave.new())
@@ -241,8 +256,10 @@ func go_home() -> void:
 	error = null
 	connection_error = ""
 	_prefs.clear_player_id()
-	_reset_room_state()
+	_auto_reconnect = false
 	_reconnect_on_disconnect = false
+	_reconnecting_reset()
+	_reset_room_state()
 	_leaving = false
 	if _started:
 		_transport.close()
@@ -254,6 +271,8 @@ func go_home() -> void:
 func reconnect() -> bool:
 	_reconnect_on_disconnect = false
 	_leaving = false
+	_auto_reconnect = false
+	reconnecting = view != null and _prefs.player_id != ""
 	if _transport.is_open():
 		_transport.close()
 	_started = true
@@ -271,7 +290,11 @@ func _connect() -> bool:
 	_prefs.set_server_url(server_url)
 	var ok: bool = _transport.connect_to(server_url)
 	if not ok:
-		status = STATUS_CLOSED
+		if _auto_reconnect:
+			status = STATUS_CONNECTING
+			_schedule_reconnect()
+		else:
+			status = STATUS_CLOSED
 	changed.emit()
 	return ok
 
@@ -282,7 +305,8 @@ func _on_connected() -> void:
 	error = null
 	if _prefs.player_id != "":
 		_resume_pending = true
-		_transport.send(Packets.Resume.new(_prefs.player_id, -1))
+		var resume_from := last_event_id if view != null else -1
+		_transport.send(Packets.Resume.new(_prefs.player_id, resume_from))
 	_transport.send(Packets.RoomListRequest.new())
 	changed.emit()
 
@@ -299,6 +323,7 @@ func _reset_room_state() -> void:
 	arrival_seq = 0
 	log_arrivals = {}
 	_resume_pending = false
+	_reconnecting_reset()
 
 func _on_packet(packet: Variant) -> void:
 	if packet is Packets.Hello:
@@ -327,6 +352,8 @@ func _on_hello(packet: Packets.Hello) -> void:
 	_fold.apply_hello(packet)
 	_prefs.set_player_id(self_id)
 	_resume_pending = false
+	_auto_reconnect = false
+	_reconnecting_reset()
 	away = []
 	activity = []
 	activity_seq = 0
@@ -337,6 +364,7 @@ func _on_snapshot(packet: Packets.Snapshot) -> void:
 	_fold.apply_snapshot(packet)
 	view = _fold.view
 	last_event_id = _fold.last_event_id
+	reconnecting = false
 	var next_away: Array[String] = []
 	for id in packet.away:
 		next_away.append(id)
@@ -413,11 +441,13 @@ func _on_player_back(packet: Packets.PlayerBack) -> void:
 
 func _on_error(packet: Packets.ErrorPacket) -> void:
 	error = {"code": packet.code, "params": packet.params}
-	if _resume_pending and view == null:
-		# The seat we tried to resume is gone: forget it so Home can start fresh.
+	if _resume_pending:
+		# The seat we tried to resume is gone: forget it and fall back to Home
+		# with no stuck state. A kept view from a dropped match is discarded too.
 		_prefs.clear_player_id()
-		_resume_pending = false
-		self_id = ""
+		_reset_room_state()
+		if status == STATUS_OPEN:
+			_transport.send(Packets.RoomListRequest.new())
 	changed.emit()
 
 func _on_disconnected(_code: int, _reason: String) -> void:
@@ -426,8 +456,32 @@ func _on_disconnected(_code: int, _reason: String) -> void:
 		_reconnect_on_disconnect = false
 		_connect()
 		return
+	if _started and view != null and _prefs.player_id != "":
+		# Unexpected drop while seated: keep the view and auto-resume the seat
+		# with the last applied event id (the snapshot is ignored, replay folds).
+		status = STATUS_CONNECTING
+		if not reconnecting:
+			reconnecting = true
+			_auto_reconnect = true
+			_reconnect_attempt = 0
+			_reconnect_at_ms = Time.get_ticks_msec()
+		else:
+			_reconnect_attempt += 1
+			_schedule_reconnect()
+		changed.emit()
+		return
 	status = STATUS_CLOSED
 	changed.emit()
+
+func _reconnecting_reset() -> void:
+	reconnecting = false
+	_auto_reconnect = false
+	_reconnect_attempt = 0
+	_reconnect_at_ms = 0
+
+func _schedule_reconnect() -> void:
+	var delay_ms := 500 * int(pow(2, mini(_reconnect_attempt, 3)))
+	_reconnect_at_ms = Time.get_ticks_msec() + delay_ms
 
 func _on_transport_error(message: String) -> void:
 	connection_error = message

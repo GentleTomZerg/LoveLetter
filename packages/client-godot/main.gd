@@ -13,6 +13,9 @@ var _lobby: Control
 var _game: Control
 
 func _ready() -> void:
+	if not Engine.is_editor_hint():
+		get_window().title = "Love Letter"
+		get_window().min_size = Vector2i(960, 540)
 	session = SessionScript.new()
 	_home = HomeScene.instantiate()
 	add_child(_home)
