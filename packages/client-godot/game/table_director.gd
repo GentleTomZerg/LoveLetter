@@ -30,6 +30,9 @@ var view = null
 var self_id: String = ""
 var roster: Dictionary = {}
 var locale: String = "en"
+## Playback multiplier for narrated moments (>1 faster, <1 slower). Passed to
+## each moment scene as `context["speed_scale"]`.
+var speed_scale: float = 1.0
 
 var _queue: Array = []
 var _current = null
@@ -197,6 +200,7 @@ func _build_context(moment) -> Dictionary:
 		"self_id": self_id,
 		"roster": roster,
 		"locale": locale,
+		"speed_scale": speed_scale,
 	}
 	if context_provider.is_valid():
 		var extra: Variant = context_provider.call(moment)

@@ -251,6 +251,27 @@ func test_director_context_carries_view_seats_targets_and_entry_ids() -> void:
 	d.free()
 
 
+func test_director_and_moments_honour_the_narration_speed() -> void:
+	var d = _director()
+	d.speed_scale = 0.6
+	d.enqueue(_play_moment(4))
+	var ctx: Dictionary = _stubs(d)[0].context
+	assert_true(is_equal_approx(ctx["speed_scale"], 0.6), "context carries the director speed")
+	d.free()
+	# Moment scenes read the context speed; the round banner never slows below
+	# normal so it stays inside the server advance slot (ADR-0011).
+	for row in [["guard", 0.6, 0.6], ["draw", 1.4, 1.4], ["round_banner", 0.6, 1.0], ["match_banner", 0.6, 0.6]]:
+		var scene_path: String = Durations.scene_path_for_piece(str(row[0]))
+		var node = load(scene_path).instantiate()
+		node.play({"moment": null, "reduced_motion": true, "entry_ids": [], "entries": [], "speed_scale": row[1]})
+		assert_true(is_equal_approx(node.motion_speed(), row[2]),
+			"%s at %s -> %s" % [str(row[0]), str(row[1]), str(node.motion_speed())])
+		node.free()
+	var normal = load(Durations.scene_path_for_piece("play")).instantiate()
+	normal.play({"moment": null, "reduced_motion": true, "entry_ids": [], "entries": []})
+	assert_true(is_equal_approx(normal.motion_speed(), 1.0), "default speed is normal")
+	normal.free()
+
 func test_moment_motion_uses_deck_start_pile_end_and_draw_name_rank() -> void:
 	var targets := {
 		"seat_positions": {"A": Vector2(100, 100)},

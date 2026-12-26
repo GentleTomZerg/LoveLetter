@@ -271,6 +271,18 @@ func test_reduced_motion_drains_moments_and_shows_panel_immediately() -> void:
 	assert_contains(game.get_node("%RoundEndLabel").text, "Bob")
 	_unmount(parts)
 
+func test_game_passes_narration_speed_to_the_director() -> void:
+	var parts := _mount("speed")
+	var game = parts[0]
+	var session = parts[1]
+	session.set_narration_speed(Prefs.SPEED_SLOW)
+	assert_true(is_equal_approx(game.director.speed_scale, Prefs.SPEED_SLOW))
+	session.set_narration_speed(Prefs.SPEED_FAST)
+	assert_true(is_equal_approx(game.director.speed_scale, Prefs.SPEED_FAST))
+	session.set_narration_speed(Prefs.SPEED_NORMAL)
+	assert_true(is_equal_approx(game.director.speed_scale, Prefs.SPEED_NORMAL))
+	_unmount(parts)
+
 func test_error_banner_renders_translated_code_and_dismisses() -> void:
 	var parts := _mount("error")
 	var game = parts[0]

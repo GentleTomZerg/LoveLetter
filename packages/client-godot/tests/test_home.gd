@@ -203,6 +203,27 @@ func test_home_settings_sheet_toggles_music_and_sound_effects() -> void:
 	home.free()
 	_cleanup(prefs)
 
+func test_home_settings_sheet_sets_narration_speed() -> void:
+	var parts := _open_session("speed")
+	var session = parts[0]
+	var prefs: Prefs = parts[2]
+	var home := _mount_home(session)
+	home.settings_button.pressed.emit()
+	assert_true(home.settings_sheet._speed_normal.active)
+	assert_false(home.settings_sheet._speed_slow.active)
+	home.settings_sheet._speed_slow.pressed.emit()
+	assert_true(is_equal_approx(session.narration_speed, Prefs.SPEED_SLOW))
+	assert_true(is_equal_approx(prefs.narration_speed, Prefs.SPEED_SLOW))
+	assert_true(home.settings_sheet._speed_slow.active)
+	assert_false(home.settings_sheet._speed_normal.active)
+	home.settings_sheet._speed_fast.pressed.emit()
+	assert_true(is_equal_approx(session.narration_speed, Prefs.SPEED_FAST))
+	assert_true(home.settings_sheet._speed_fast.active)
+	var reloaded := Prefs.new(prefs.path)
+	assert_true(is_equal_approx(reloaded.narration_speed, Prefs.SPEED_FAST))
+	home.free()
+	_cleanup(prefs)
+
 func test_home_room_closed_notice_and_retry() -> void:
 	var parts := _open_session("closed")
 	var session = parts[0]

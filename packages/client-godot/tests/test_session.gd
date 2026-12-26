@@ -257,6 +257,28 @@ func test_name_and_reduced_motion_persist_in_user_dir() -> void:
 	assert_true(session2.reduced_motion)
 	_cleanup(prefs)
 
+func test_narration_speed_persists_and_validates() -> void:
+	var prefs := _fresh_prefs("speed")
+	var session := SessionScript.new(StubTransport.new(), prefs)
+	assert_true(is_equal_approx(session.narration_speed, Prefs.SPEED_NORMAL))
+	session.set_narration_speed(Prefs.SPEED_SLOW)
+	assert_true(is_equal_approx(session.narration_speed, Prefs.SPEED_SLOW))
+	assert_true(is_equal_approx(prefs.narration_speed, Prefs.SPEED_SLOW))
+	session.set_narration_speed(0.9)
+	assert_true(is_equal_approx(session.narration_speed, Prefs.SPEED_SLOW), "off-preset speed is ignored")
+	session.set_narration_speed(Prefs.SPEED_FAST)
+	var reloaded := Prefs.new(prefs.path)
+	assert_true(is_equal_approx(reloaded.narration_speed, Prefs.SPEED_FAST))
+	var session2 := SessionScript.new(StubTransport.new(), reloaded)
+	assert_true(is_equal_approx(session2.narration_speed, Prefs.SPEED_FAST))
+	var config := ConfigFile.new()
+	config.load(prefs.path)
+	config.set_value("client", "narration_speed", 9.9)
+	config.save(prefs.path)
+	var corrupt := Prefs.new(prefs.path)
+	assert_true(is_equal_approx(corrupt.narration_speed, Prefs.SPEED_NORMAL), "corrupt speed falls back to normal")
+	_cleanup(prefs)
+
 func test_disconnect_marks_connection_closed_and_retry_reconnects() -> void:
 	var prefs := _fresh_prefs("retry")
 	var stub := StubTransport.new()

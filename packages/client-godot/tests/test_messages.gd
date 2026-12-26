@@ -149,7 +149,11 @@ func test_godot_only_ui_strings_resolve_without_touching_ts_parity() -> void:
 	assert_eq(Messages.t("en", "home.soundEffects"), "Sound effects")
 	assert_eq(Messages.t("zh", "home.music"), "音乐")
 	assert_eq(Messages.t("zh", "home.soundEffects"), "音效")
-	assert_false(Messages.EN.has("home.serverUrl"), "Godot-only strings stay out of the TS parity table")
+	assert_eq(Messages.t("en", "home.narrationSpeed"), "Narration speed")
+	assert_eq(Messages.t("en", "home.speedSlow"), "Slow")
+	assert_eq(Messages.t("zh", "home.narrationSpeed"), "叙事速度")
+	assert_eq(Messages.t("zh", "home.speedFast"), "快速")
+	assert_false(Messages.EN.has("home.narrationSpeed"), "Godot-only strings stay out of the TS parity table")
 
 func test_card_names_match_the_core_fixture() -> void:
 	var fixture := Fixtures.load_fixture("messages-en.json")

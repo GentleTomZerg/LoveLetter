@@ -48,6 +48,7 @@ godot --editor --path packages/client-godot
 - **Screens** — "the table before the deal": Home Foyer (rose hero), Lobby Table set (seats at game positions), Game Heart hub (shared kitty at table centre, 2/3/4 seat ring), unified right-hand Chronicle | Chat drawer, felt verdicts + parchment leave confirm. Decisions G18–G24 in `DESIGN.md`.
 - **Card moments** — Draw A hold-and-land, Action C hub sentence (`<Actor> [card] → <Target>`), Guard A claim at the accused seat, Baron B verdict at the loser's seat, Elimination B candle-dies, and double-click-to-play (no Play chip). Decisions G25–G31, ADR-0016.
 - **Sound** — CC0 medieval theme (RandomMind *Minstrel Dance*) plus per-moment cue stings for draw / play / discard / reveal / out, and round / match win-lose verdicts. `Music` and `Sound effects` ink checks live in the parchment Settings sheet and persist in `user://`; source/provenance in `assets/audio/CREDITS.md`. Decision G32 in `DESIGN.md`.
+- **Narration speed** — the Settings sheet's **Narration speed** inscription switches card-moment playback between Slow (0.6×), Normal (1×) and Fast (1.4×), persisted in `user://`; clicking or Space still skips the current moment. Decision G33 in `DESIGN.md`.
 - **Prototypes** — `npm run godot:redesign` opens the throwaway redesign prototype (keys `1`–`4` surfaces, `H` hero art, `L` locale), `npm run godot:audio` the audio audition prototype, and `npm run godot:anim` the card-moment animation prototype. See `prototype/README.md`.
 
 ## Layout

@@ -35,6 +35,8 @@ var reduced_motion: bool = false
 ## Audio switches (persisted in Prefs, followed by the Audio manager).
 var music_on: bool = true
 var sfx_on: bool = true
+## Playback multiplier for narrated card moments (Prefs.SPEED_* presets).
+var narration_speed: float = Prefs.SPEED_NORMAL
 ## Active UI locale ("en" or "zh"); auto-detected from the OS until the
 ## player picks one in the settings sheet.
 var locale: String = "en"
@@ -86,6 +88,7 @@ func _init(p_transport: Variant = null, p_prefs: Prefs = null) -> void:
 	reduced_motion = _prefs.reduced_motion
 	music_on = _prefs.music_on
 	sfx_on = _prefs.sfx_on
+	narration_speed = _prefs.narration_speed
 	locale = _resolve_locale()
 	_transport.packet_received.connect(_on_packet)
 	_transport.disconnected.connect(_on_disconnected)
@@ -167,6 +170,15 @@ func set_sfx_on(enabled: bool) -> void:
 		return
 	sfx_on = enabled
 	_prefs.set_sfx_on(enabled)
+	changed.emit()
+
+func set_narration_speed(value: float) -> void:
+	if not Prefs.is_valid_speed(value):
+		return
+	if is_equal_approx(narration_speed, value):
+		return
+	narration_speed = value
+	_prefs.set_narration_speed(value)
 	changed.emit()
 
 ## Locale a first launch uses: zh for a Chinese OS locale, else en.

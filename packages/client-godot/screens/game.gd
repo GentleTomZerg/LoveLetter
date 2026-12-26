@@ -371,6 +371,7 @@ func _refresh() -> void:
 		_last_locale = loc
 		_refresh_texts(loc)
 	director.reduced_motion = session.reduced_motion
+	director.speed_scale = session.narration_speed
 	director.view = view
 	director.self_id = _self_id()
 	director.roster = view.roster

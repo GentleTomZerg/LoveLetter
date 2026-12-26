@@ -30,7 +30,7 @@
 ##   moment, entry_ids, entries, view, seats, targets
 ##   targets: seat_positions, pile_positions, deck_position, center,
 ##            own_position, hand_positions
-##   reduced_motion, self_id, roster, locale
+##   reduced_motion, self_id, roster, locale, speed_scale
 extends Control
 
 signal finished
@@ -147,6 +147,10 @@ var moment: Moments.Moment = null
 var context: Dictionary = {}
 var _finished := false
 var _duration_ms := 0
+## Playback multiplier from `context["speed_scale"]` (>1 faster, <1 slower).
+## Every tween is created through `_track`, which applies it via
+## `Tween.set_speed_scale`, so authored seconds below stay in base time.
+var _speed_scale := 1.0
 var _tweens: Array = []
 var _card: TextureRect = null
 var _caption: Label = null
@@ -207,6 +211,11 @@ func play(p_context: Dictionary) -> void:
 	context = p_context
 	_finished = false
 	moment = context.get("moment")
+	_speed_scale = clampf(float(context.get("speed_scale", 1.0)), 0.25, 4.0)
+	if piece == "round_banner":
+		# The server auto-advances robot rooms one advance slot after round end
+		# (ADR-0011); never slow the banner past that window.
+		_speed_scale = maxf(1.0, _speed_scale)
 	_duration_ms = Durations.duration_for_piece(piece)
 	_action = _build_action_info()
 	var cb: Variant = context.get("set_hub_hidden")
@@ -214,6 +223,7 @@ func play(p_context: Dictionary) -> void:
 	_apply_visuals()
 	var reduced := bool(context.get("reduced_motion", false))
 	if _anim != null and _anim.has_animation("intro") and not reduced:
+		_anim.speed_scale = _speed_scale
 		_anim.play("intro")
 	if reduced:
 		finish_now()
@@ -265,8 +275,14 @@ func is_finished() -> bool:
 	return _finished
 
 
+## Authored (unscaled) duration; `_track` applies `_speed_scale` to motion.
 func _duration_sec() -> float:
 	return maxf(0.05, float(_duration_ms) / 1000.0)
+
+
+## Effective playback multiplier for this moment (used by tests).
+func motion_speed() -> float:
+	return _speed_scale
 
 
 # ---------------------------------------------------------------------------
@@ -739,6 +755,8 @@ func draw_rank() -> int:
 # ---------------------------------------------------------------------------
 
 func _track(tw: Tween) -> Tween:
+	if tw != null:
+		tw.set_speed_scale(_speed_scale)
 	_tweens.append(tw)
 	return tw
 
