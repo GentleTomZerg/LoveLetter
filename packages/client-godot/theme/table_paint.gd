@@ -4,6 +4,7 @@
 extends RefCounted
 
 const Palette = preload("res://theme/palette.gd")
+const Fonts = preload("res://theme/fonts.gd")
 
 const GOLD := Palette.GOLD
 const GOLD_BRIGHT := Color("#e6c862")
@@ -26,10 +27,10 @@ static func _tex(path: String) -> Texture2D:
 	return _cache[path]
 
 static func display_font() -> Font:
-	return _font("res://assets/fonts/CinzelDecorative-Bold.ttf")
+	return Fonts.display()
 
 static func hud_font() -> Font:
-	return _font("res://assets/fonts/Inter-Variable.ttf")
+	return Fonts.hud()
 
 static func _font(path: String) -> Font:
 	var key := "font:" + path
@@ -130,6 +131,8 @@ static func wax_seal(ci: CanvasItem, c: Vector2, r: float, glyph: String = "shie
 		])
 		ci.draw_colored_polygon(pts, PARCHMENT)
 		ci.draw_polyline(closed(pts), Color("#6e1111"), 1.5, true)
+	elif glyph == "heart":
+		ci.draw_colored_polygon(heart_points(c + Vector2(0, 0.5), rr * 0.045), Color("#ffe9c9"))
 
 static func card_shadow(ci: CanvasItem, center: Vector2, w: float, h: float, rot: float = 0.0) -> void:
 	ci.draw_set_transform(center + Vector2(0, 10), rot, Vector2.ONE)
@@ -170,3 +173,121 @@ static func veil_arc(ci: CanvasItem, c: Vector2, r: float, alpha: float = 0.75) 
 		var a := PI * 1.15 + i * (PI * 0.7 / 5.0)
 		var p := c + Vector2(cos(a), sin(a)) * (r + 12.0)
 		ci.draw_circle(p, 2.4, Color(PARCHMENT, alpha * 0.7))
+
+# ---------------------------------------------------------------------------
+# Text with bundled CJK fallbacks
+# ---------------------------------------------------------------------------
+
+static func text_width(text: String, size: int, kind: String = "hud") -> float:
+	var f: Font = display_font() if kind == "display" else hud_font()
+	return f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+
+static func text_l(ci: CanvasItem, text: String, pos: Vector2, size: int, color: Color, kind: String = "hud", outline: int = 0, outline_color: Color = Color("#160709")) -> void:
+	var f: Font = display_font() if kind == "display" else hud_font()
+	if outline > 0:
+		ci.draw_string_outline(f, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, outline, outline_color)
+	ci.draw_string(f, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
+
+static func text_c(ci: CanvasItem, text: String, center: Vector2, size: int, color: Color, kind: String = "hud", outline: int = 0, outline_color: Color = Color("#160709")) -> void:
+	var w := text_width(text, size, kind)
+	text_l(ci, text, Vector2(center.x - w * 0.5, center.y + size * 0.34), size, color, kind, outline, outline_color)
+
+static func text_r(ci: CanvasItem, text: String, right_x: float, center_y: float, size: int, color: Color, kind: String = "hud", outline: int = 0, outline_color: Color = Color("#160709")) -> void:
+	var w := text_width(text, size, kind)
+	text_l(ci, text, Vector2(right_x - w, center_y + size * 0.34), size, color, kind, outline, outline_color)
+
+static func wrap_lines(text: String, kind: String, size: int, max_width: float) -> Array:
+	var f: Font = display_font() if kind == "display" else hud_font()
+	var lines: Array = []
+	for para in text.split("\n"):
+		var tokens: Array = []
+		var cur := ""
+		for i in para.length():
+			var ch := para[i]
+			var code := ch.unicode_at(0)
+			if ch == " ":
+				if cur != "":
+					tokens.append(cur)
+					cur = ""
+				tokens.append(" ")
+			elif code >= 0x2E80:
+				if cur != "":
+					tokens.append(cur)
+					cur = ""
+				tokens.append(ch)
+			else:
+				cur += ch
+		if cur != "":
+			tokens.append(cur)
+		var line := ""
+		for tok in tokens:
+			var trial := line + str(tok)
+			if line != "" and f.get_string_size(trial, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > max_width:
+				lines.append(line.strip_edges())
+				line = "" if tok == " " else str(tok)
+			else:
+				line = trial
+		lines.append(line.strip_edges())
+	return lines
+
+## Draw wrapped text; `x_anchor` is the centre for align "center", the left
+## edge for "left", the right edge for "right". Returns the height used.
+static func wrapped(ci: CanvasItem, text: String, x_anchor: float, top_y: float, max_width: float, size: int, color: Color, kind: String = "hud", align: String = "center", line_gap: float = 1.35, outline: int = 0, outline_color: Color = Color("#160709")) -> float:
+	var lines: Array = wrap_lines(text, kind, size, max_width)
+	var line_h := float(size) * line_gap
+	for i in lines.size():
+		var line: String = lines[i]
+		var w := text_width(line, size, kind)
+		var x := x_anchor
+		if align == "center":
+			x = x_anchor - w * 0.5
+		elif align == "right":
+			x = x_anchor - w
+		text_l(ci, line, Vector2(x, top_y + size * 0.82 + i * line_h), size, color, kind, outline, outline_color)
+	return float(lines.size()) * line_h
+
+# ---------------------------------------------------------------------------
+# Diegetic props shared by Home / Lobby / Game
+# ---------------------------------------------------------------------------
+
+const PAPER := Color("#efe0c0")
+const INK := Color("#2a1a12")
+const INK_RED := Color("#7a1b1e")
+const INK_SEPIA := Color("#7a5a36")
+
+## Soft parchment sheet (letter / ledger page — no panel box).
+static func parchment(ci: CanvasItem, center: Vector2, size: Vector2, rot: float = 0.0, hairline: bool = true) -> void:
+	ci.draw_set_transform(center, rot, Vector2.ONE)
+	var half := size * 0.5
+	for i in range(7, 0, -1):
+		var grow := float(i) * 3.5
+		ci.draw_rect(Rect2(-half.x - grow, -half.y - grow + 12, size.x + grow * 2.0, size.y + grow * 2.0), Color(0, 0, 0, 0.045))
+	ci.draw_rect(Rect2(-half.x, -half.y, size.x, size.y), PAPER)
+	if hairline:
+		ci.draw_rect(Rect2(-half.x, -half.y, size.x, size.y), Color(INK_SEPIA, 0.35), false, 1.0)
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+static func diamond(ci: CanvasItem, c: Vector2, r: float, color: Color) -> void:
+	ci.draw_colored_polygon(PackedVector2Array([
+		c + Vector2(0, -r), c + Vector2(r, 0), c + Vector2(0, r), c + Vector2(-r, 0),
+	]), color)
+
+## Inlaid room code on the felt (gold letters with a dark emboss shadow).
+static func embossed_code(ci: CanvasItem, code: String, center: Vector2, size: int, spacing: float, pulse: float = 0.5) -> float:
+	var f: Font = display_font()
+	var chars: Array = []
+	for i in code.length():
+		chars.append(code[i])
+	var total := 0.0
+	for ch in chars:
+		total += f.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	total += spacing * (chars.size() - 1)
+	var x := center.x - total * 0.5
+	glow(ci, center, total * 0.62, size * 0.9, GOLD_BRIGHT, 0.20 + 0.05 * pulse)
+	for ch in chars:
+		var w := f.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+		var pos := Vector2(x, center.y + size * 0.34)
+		ci.draw_string(f, pos + Vector2(3, 5), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(0, 0, 0, 0.55))
+		ci.draw_string(f, pos, ch, HORIZONTAL_ALIGNMENT_LEFT, -1, size, GOLD_BRIGHT)
+		x += w + spacing
+	return total

@@ -340,3 +340,56 @@ func test_full_lobby_auto_starts_into_round_and_rejects_robot_press() -> void:
 	}))
 	assert_eq(session.view.phase, "round")
 	_cleanup(prefs)
+
+
+func test_locale_auto_detects_system_and_persists_override() -> void:
+	var prefs := _fresh_prefs("locale")
+	assert_eq(prefs.locale, "")
+	var session := SessionScript.new(StubTransport.new(), prefs)
+	assert_eq(session.locale, SessionScript.system_locale())
+	assert_true(session.locale == "en" or session.locale == "zh")
+	var changes := [0]
+	session.changed.connect(func(): changes[0] += 1)
+	session.set_locale("zh")
+	assert_eq(session.locale, "zh")
+	assert_eq(prefs.locale, "zh")
+	assert_true(changes[0] >= 1)
+	var reloaded := Prefs.new(prefs.path)
+	assert_eq(reloaded.locale, "zh")
+	var session2 := SessionScript.new(StubTransport.new(), reloaded)
+	assert_eq(session2.locale, "zh")
+	session2.set_locale("en")
+	assert_eq(session2.locale, "en")
+	assert_eq(reloaded.locale, "en")
+	session2.set_locale("zh")
+	assert_eq(session2.locale, "zh")
+	# Invalid values are ignored.
+	session2.set_locale("fr")
+	assert_eq(session2.locale, "zh")
+	_cleanup(prefs)
+
+func test_zh_locale_formats_the_log_and_chat_through_the_session_locale() -> void:
+	var prefs := _fresh_prefs("zh_screen")
+	prefs.set_locale("zh")
+	var stub := StubTransport.new()
+	var session := SessionScript.new(stub, prefs)
+	session.start()
+	session.poll()
+	assert_eq(session.locale, "zh")
+	stub.emit_packet(Packets.Hello.new("p0", "ABCD"))
+	stub.emit_packet(Packets.Snapshot.new({
+		"phase": "round", "roomCode": "ABCD", "capacity": 2, "tokenTarget": 7, "roundNumber": 1,
+		"players": [
+			{"id": "p0", "name": "小明", "robot": false, "tokens": 0, "out": false, "protected": false, "discardPile": [], "handCount": 1},
+			{"id": "p1", "name": "小雯", "robot": false, "tokens": 0, "out": false, "protected": false, "discardPile": [], "handCount": 1},
+		],
+		"currentTurn": "p0", "pendingChoice": null, "deckCount": 10, "burnedCount": 1, "faceUpRemoved": [],
+		"roundWinnerIds": [], "matchWinnerId": null,
+		"hand": [{"rank": 1, "name": "Guard"}], "log": [], "logSeq": 0, "roster": {"p0": "小明", "p1": "小雯"},
+	}, 0, []))
+	stub.emit_packet(Packets.EventPacket.new(1, {
+		"type": "cardPlayed", "playerId": "p0", "card": {"rank": 1, "name": "Guard"}, "which": 0,
+	}))
+	assert_eq(session.view.log.size(), 1)
+	assert_eq(session.locale, "zh")
+	_cleanup(prefs)

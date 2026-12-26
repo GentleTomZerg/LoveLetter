@@ -1,10 +1,14 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://screens/game.gd" id="1_game"]
 [ext_resource type="Theme" path="res://theme/court_theme.tres" id="2_theme"]
 [ext_resource type="Texture2D" path="res://assets/cards/back-light.png" id="3_back"]
 [ext_resource type="Script" path="res://game/table_layer.gd" id="4_layer"]
 [ext_resource type="Script" path="res://game/guard_fan.gd" id="5_fan"]
+[ext_resource type="Script" path="res://theme/lit_button.gd" id="6_lit"]
+[ext_resource type="Script" path="res://theme/seal_button.gd" id="7_seal"]
+[ext_resource type="Script" path="res://theme/verdict_backdrop.gd" id="8_backdrop"]
+[ext_resource type="Script" path="res://theme/table_drawer.gd" id="9_drawer"]
 
 [node name="Game" type="Control"]
 layout_mode = 3
@@ -27,66 +31,76 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("4_layer")
 
-[node name="RoomLabel" type="Label" parent="."]
+[node name="DeckCount" type="Label" parent="."]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 56.0
-offset_top = 30.0
-offset_right = 230.0
-offset_bottom = 62.0
-text = "Room"
+offset_left = 860.0
+offset_top = 562.0
+offset_right = 1060.0
+offset_bottom = 636.0
+mouse_filter = 2
+text = "0"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="RoundLabel" type="Label" parent="."]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 238.0
-offset_top = 30.0
-offset_right = 380.0
-offset_bottom = 62.0
-text = "Round"
-
-[node name="DeckLabel" type="Label" parent="."]
-unique_name_in_owner = true
-layout_mode = 0
-offset_left = 380.0
-offset_top = 30.0
-offset_right = 520.0
-offset_bottom = 62.0
-text = "Deck: 0"
-
-[node name="DeckCount" type="Label" parent="."]
-unique_name_in_owner = true
-layout_mode = 0
-offset_left = 490.0
-offset_top = 288.0
-offset_right = 590.0
-offset_bottom = 336.0
+offset_left = 760.0
+offset_top = 628.0
+offset_right = 1160.0
+offset_bottom = 664.0
+mouse_filter = 2
+text = ""
 horizontal_alignment = 1
 vertical_alignment = 1
-text = "0"
 
 [node name="BurnedCard" type="TextureRect" parent="."]
 unique_name_in_owner = true
 visible = false
 layout_mode = 0
-offset_left = 640.0
-offset_top = 236.0
-offset_right = 696.0
-offset_bottom = 316.0
+offset_left = 1065.0
+offset_top = 470.0
+offset_right = 1123.0
+offset_bottom = 554.0
 mouse_filter = 2
 texture = ExtResource("3_back")
 expand_mode = 1
 stretch_mode = 5
 
+[node name="BurnedCaption" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1014.0
+offset_top = 560.0
+offset_right = 1174.0
+offset_bottom = 586.0
+mouse_filter = 2
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="FaceUpRemoved" type="HBoxContainer" parent="."]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 760.0
-offset_top = 236.0
-offset_right = 1120.0
-offset_bottom = 302.0
+offset_left = 755.0
+offset_top = 466.0
+offset_right = 901.0
+offset_bottom = 530.0
 mouse_filter = 2
 theme_override_constants/separation = 4
+
+[node name="FaceUpCaption" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 648.0
+offset_top = 538.0
+offset_right = 1008.0
+offset_bottom = 564.0
+mouse_filter = 2
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="TableRing" type="Control" parent="."]
 unique_name_in_owner = true
@@ -110,49 +124,51 @@ mouse_filter = 0
 [node name="OwnName" type="Label" parent="OwnDock"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 186.0
-offset_top = 44.0
-offset_right = 300.0
-offset_bottom = 86.0
-horizontal_alignment = 0
+offset_left = 0.0
+offset_top = 94.0
+offset_right = 280.0
+offset_bottom = 138.0
+mouse_filter = 2
 text = "You"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Caption" type="Label" parent="."]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 290.0
-offset_top = 540.0
-offset_right = 1630.0
-offset_bottom = 616.0
+offset_left = 380.0
+offset_top = 322.0
+offset_right = 1540.0
+offset_bottom = 418.0
 mouse_filter = 2
+text = ""
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
-text = ""
 
 [node name="ChoiceHint" type="Label" parent="."]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 290.0
-offset_top = 332.0
-offset_right = 1630.0
-offset_bottom = 376.0
+offset_left = 280.0
+offset_top = 322.0
+offset_right = 1640.0
+offset_bottom = 370.0
 mouse_filter = 2
+text = ""
 horizontal_alignment = 1
 vertical_alignment = 1
-text = ""
 
 [node name="PromptNote" type="Label" parent="."]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 340.0
-offset_top = 378.0
+offset_top = 374.0
 offset_right = 1580.0
-offset_bottom = 412.0
+offset_bottom = 410.0
 mouse_filter = 2
+text = ""
 horizontal_alignment = 1
 vertical_alignment = 1
-text = ""
 
 [node name="GuardFan" type="Control" parent="."]
 unique_name_in_owner = true
@@ -172,7 +188,7 @@ offset_left = 0.0
 offset_top = 680.0
 offset_right = 1920.0
 offset_bottom = 1080.0
-mouse_filter = 1
+mouse_filter = 2
 
 [node name="EmptyHand" type="Label" parent="."]
 unique_name_in_owner = true
@@ -190,9 +206,9 @@ text = ""
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 1310.0
-offset_top = 860.0
+offset_top = 852.0
 offset_right = 1864.0
-offset_bottom = 936.0
+offset_bottom = 930.0
 focus_mode = 0
 text = ""
 autowrap_mode = 3
@@ -201,9 +217,9 @@ autowrap_mode = 3
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 1310.0
-offset_top = 942.0
+offset_top = 938.0
 offset_right = 1864.0
-offset_bottom = 976.0
+offset_bottom = 968.0
 mouse_filter = 2
 autowrap_mode = 3
 text = ""
@@ -212,9 +228,9 @@ text = ""
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 1310.0
-offset_top = 982.0
+offset_top = 970.0
 offset_right = 1864.0
-offset_bottom = 1016.0
+offset_bottom = 1000.0
 mouse_filter = 2
 autowrap_mode = 3
 text = ""
@@ -223,57 +239,54 @@ text = ""
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 1310.0
-offset_top = 1022.0
+offset_top = 1002.0
 offset_right = 1864.0
-offset_bottom = 1056.0
+offset_bottom = 1032.0
 mouse_filter = 2
 autowrap_mode = 3
 text = ""
 
-[node name="ChatPill" type="Button" parent="."]
+[node name="ChatToggle" type="Control" parent="."]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 1552.0
-offset_top = 26.0
-offset_right = 1702.0
-offset_bottom = 64.0
-focus_mode = 0
-text = "Chat"
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 100.0
+offset_bottom = 44.0
+script = ExtResource("6_lit")
 
-[node name="LeaveButton" type="Button" parent="."]
+[node name="LeaveButton" type="Control" parent="."]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 1716.0
-offset_top = 26.0
-offset_right = 1884.0
-offset_bottom = 64.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 100.0
+offset_bottom = 44.0
+script = ExtResource("6_lit")
+
+[node name="ErrorBanner" type="Button" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 460.0
+offset_top = 22.0
+offset_right = 1460.0
+offset_bottom = 66.0
 focus_mode = 0
-text = "Leave game"
+text = ""
 
 [node name="ReconnectBanner" type="Label" parent="."]
 unique_name_in_owner = true
 visible = false
 layout_mode = 0
-offset_left = 700.0
-offset_top = 88.0
-offset_right = 1220.0
-offset_bottom = 128.0
+offset_left = 560.0
+offset_top = 66.0
+offset_right = 1360.0
+offset_bottom = 100.0
 mouse_filter = 2
-horizontal_alignment = 1
-text = "reconnecting…"
-
-[node name="ErrorBanner" type="Button" parent="."]
-unique_name_in_owner = true
-visible = false
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_left = 420.0
-offset_top = 84.0
-offset_right = -420.0
-offset_bottom = 132.0
-grow_horizontal = 2
 text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="MomentLayer" type="Control" parent="."]
 unique_name_in_owner = true
@@ -285,6 +298,16 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
+[node name="Drawer" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 1352.0
+offset_top = 24.0
+offset_right = 1888.0
+offset_bottom = 1056.0
+script = ExtResource("9_drawer")
+
 [node name="Overlays" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 15
@@ -293,146 +316,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-
-[node name="LogOverlay" type="Control" parent="Overlays"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Dim" type="ColorRect" parent="Overlays/LogOverlay"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-color = Color(0.02, 0.01, 0.015, 0.55)
-
-[node name="Panel" type="PanelContainer" parent="Overlays/LogOverlay"]
-layout_mode = 1
-anchor_left = 1.0
-anchor_top = 0.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -560.0
-offset_top = 20.0
-offset_right = -20.0
-offset_bottom = -20.0
-grow_horizontal = 0
-grow_vertical = 2
-
-[node name="Box" type="VBoxContainer" parent="Overlays/LogOverlay/Panel"]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="Header" type="HBoxContainer" parent="Overlays/LogOverlay/Panel/Box"]
-layout_mode = 2
-
-[node name="Title" type="Label" parent="Overlays/LogOverlay/Panel/Box/Header"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"TitleLabel"
-text = "The Chronicle"
-
-[node name="LogClose" type="Button" parent="Overlays/LogOverlay/Panel/Box/Header"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Close"
-
-[node name="LogScroll" type="ScrollContainer" parent="Overlays/LogOverlay/Panel/Box"]
-layout_mode = 2
-size_flags_vertical = 3
-horizontal_scroll_mode = 0
-
-[node name="LogList" type="VBoxContainer" parent="Overlays/LogOverlay/Panel/Box/LogScroll"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 10
-
-[node name="ChatOverlay" type="Control" parent="Overlays"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Dim" type="ColorRect" parent="Overlays/ChatOverlay"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-color = Color(0, 0, 0, 0.5)
-
-[node name="Panel" type="PanelContainer" parent="Overlays/ChatOverlay"]
-layout_mode = 1
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -620.0
-offset_top = -620.0
-offset_right = -40.0
-offset_bottom = -40.0
-grow_horizontal = 0
-grow_vertical = 0
-
-[node name="Box" type="VBoxContainer" parent="Overlays/ChatOverlay/Panel"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="Header" type="HBoxContainer" parent="Overlays/ChatOverlay/Panel/Box"]
-layout_mode = 2
-
-[node name="Title" type="Label" parent="Overlays/ChatOverlay/Panel/Box/Header"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"TitleLabel"
-text = "Chat"
-
-[node name="ChatClose" type="Button" parent="Overlays/ChatOverlay/Panel/Box/Header"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Close"
-
-[node name="ChatScroll" type="ScrollContainer" parent="Overlays/ChatOverlay/Panel/Box"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_vertical = 3
-horizontal_scroll_mode = 0
-
-[node name="ChatLog" type="VBoxContainer" parent="Overlays/ChatOverlay/Panel/Box/ChatScroll"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 6
-
-[node name="ChatInputRow" type="HBoxContainer" parent="Overlays/ChatOverlay/Panel/Box"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="ChatInput" type="LineEdit" parent="Overlays/ChatOverlay/Panel/Box/ChatInputRow"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-max_length = 200
-placeholder_text = "Say something…"
-
-[node name="ChatSend" type="Button" parent="Overlays/ChatOverlay/Panel/Box/ChatInputRow"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Send"
 
 [node name="RoundEndOverlay" type="Control" parent="Overlays"]
 unique_name_in_owner = true
@@ -444,51 +327,49 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Dim" type="ColorRect" parent="Overlays/RoundEndOverlay"]
+[node name="Backdrop" type="Control" parent="Overlays/RoundEndOverlay"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 0.45)
+mouse_filter = 2
+script = ExtResource("8_backdrop")
 
-[node name="Panel" type="PanelContainer" parent="Overlays/RoundEndOverlay"]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -320.0
-offset_top = -130.0
-offset_right = 320.0
-offset_bottom = 130.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Box" type="VBoxContainer" parent="Overlays/RoundEndOverlay/Panel"]
-layout_mode = 2
-alignment = 1
-theme_override_constants/separation = 16
-
-[node name="RoundEndLabel" type="Label" parent="Overlays/RoundEndOverlay/Panel/Box"]
+[node name="RoundEndLabel" type="Label" parent="Overlays/RoundEndOverlay"]
 unique_name_in_owner = true
-layout_mode = 2
+layout_mode = 0
+offset_left = 360.0
+offset_top = 350.0
+offset_right = 1560.0
+offset_bottom = 480.0
+mouse_filter = 2
+text = ""
 horizontal_alignment = 1
+vertical_alignment = 1
 autowrap_mode = 3
-text = ""
 
-[node name="RoundReasonLabel" type="Label" parent="Overlays/RoundEndOverlay/Panel/Box"]
+[node name="RoundReasonLabel" type="Label" parent="Overlays/RoundEndOverlay"]
 unique_name_in_owner = true
-layout_mode = 2
+layout_mode = 0
+offset_left = 460.0
+offset_top = 494.0
+offset_right = 1460.0
+offset_bottom = 538.0
+mouse_filter = 2
+text = ""
 horizontal_alignment = 1
-text = ""
+vertical_alignment = 1
 
-[node name="NextRoundButton" type="Button" parent="Overlays/RoundEndOverlay/Panel/Box"]
+[node name="NextRoundButton" type="Control" parent="Overlays/RoundEndOverlay"]
 unique_name_in_owner = true
-layout_mode = 2
-text = "Start next round"
+layout_mode = 0
+offset_left = 760.0
+offset_top = 560.0
+offset_right = 1160.0
+offset_bottom = 632.0
+script = ExtResource("7_seal")
 
 [node name="MatchEndOverlay" type="Control" parent="Overlays"]
 unique_name_in_owner = true
@@ -500,45 +381,50 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Dim" type="ColorRect" parent="Overlays/MatchEndOverlay"]
+[node name="Backdrop" type="Control" parent="Overlays/MatchEndOverlay"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 0.45)
+mouse_filter = 2
+script = ExtResource("8_backdrop")
 
-[node name="Panel" type="PanelContainer" parent="Overlays/MatchEndOverlay"]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -320.0
-offset_top = -150.0
-offset_right = 320.0
-offset_bottom = 150.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Box" type="VBoxContainer" parent="Overlays/MatchEndOverlay/Panel"]
-layout_mode = 2
-alignment = 1
-theme_override_constants/separation = 16
-
-[node name="MatchEndLabel" type="Label" parent="Overlays/MatchEndOverlay/Panel/Box"]
+[node name="MatchEndLabel" type="Label" parent="Overlays/MatchEndOverlay"]
 unique_name_in_owner = true
-layout_mode = 2
-horizontal_alignment = 1
-autowrap_mode = 3
+layout_mode = 0
+offset_left = 360.0
+offset_top = 340.0
+offset_right = 1560.0
+offset_bottom = 470.0
+mouse_filter = 2
 text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
 
-[node name="RematchButton" type="Button" parent="Overlays/MatchEndOverlay/Panel/Box"]
+[node name="MatchRematchLabel" type="Label" parent="Overlays/MatchEndOverlay"]
 unique_name_in_owner = true
-layout_mode = 2
-text = "Rematch"
+layout_mode = 0
+offset_left = 260.0
+offset_top = 486.0
+offset_right = 1660.0
+offset_bottom = 560.0
+mouse_filter = 2
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="RematchButton" type="Control" parent="Overlays/MatchEndOverlay"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 760.0
+offset_top = 568.0
+offset_right = 1160.0
+offset_bottom = 640.0
+script = ExtResource("7_seal")
 
 [node name="LeaveOverlay" type="Control" parent="Overlays"]
 unique_name_in_owner = true
@@ -550,52 +436,44 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Dim" type="ColorRect" parent="Overlays/LeaveOverlay"]
+[node name="Backdrop" type="Control" parent="Overlays/LeaveOverlay"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 0.55)
+mouse_filter = 2
+script = ExtResource("8_backdrop")
+letter = true
 
-[node name="Panel" type="PanelContainer" parent="Overlays/LeaveOverlay"]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -320.0
-offset_top = -120.0
-offset_right = 320.0
-offset_bottom = 120.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Box" type="VBoxContainer" parent="Overlays/LeaveOverlay/Panel"]
-layout_mode = 2
-alignment = 1
-theme_override_constants/separation = 16
-
-[node name="LeaveConfirmLabel" type="Label" parent="Overlays/LeaveOverlay/Panel/Box"]
+[node name="LeaveConfirmLabel" type="Label" parent="Overlays/LeaveOverlay"]
 unique_name_in_owner = true
-layout_mode = 2
-horizontal_alignment = 1
-autowrap_mode = 3
+layout_mode = 0
+offset_left = 650.0
+offset_top = 344.0
+offset_right = 1270.0
+offset_bottom = 470.0
+mouse_filter = 2
 text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
 
-[node name="Buttons" type="HBoxContainer" parent="Overlays/LeaveOverlay/Panel/Box"]
-layout_mode = 2
-alignment = 1
-theme_override_constants/separation = 16
-
-[node name="LeaveCancelButton" type="Button" parent="Overlays/LeaveOverlay/Panel/Box/Buttons"]
+[node name="LeaveCancelButton" type="Control" parent="Overlays/LeaveOverlay"]
 unique_name_in_owner = true
-layout_mode = 2
-text = "Cancel"
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 100.0
+offset_bottom = 44.0
+script = ExtResource("6_lit")
 
-[node name="LeaveConfirmButton" type="Button" parent="Overlays/LeaveOverlay/Panel/Box/Buttons"]
+[node name="LeaveConfirmButton" type="Control" parent="Overlays/LeaveOverlay"]
 unique_name_in_owner = true
-layout_mode = 2
-text = "Leave"
+layout_mode = 0
+offset_left = 760.0
+offset_top = 624.0
+offset_right = 1160.0
+offset_bottom = 696.0
+script = ExtResource("7_seal")

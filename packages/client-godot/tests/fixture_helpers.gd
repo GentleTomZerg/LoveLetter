@@ -16,6 +16,7 @@ const ALL_FIXTURE_FILES := [
 	"errors-and-close.json",
 	"four-player-room.json",
 	"messages-en.json",
+	"messages-zh.json",
 	"reconnect-resume.json",
 	"room-directory.json",
 	"three-player-room.json",

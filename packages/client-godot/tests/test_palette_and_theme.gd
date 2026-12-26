@@ -11,6 +11,8 @@ func test_court_theme_loads_with_a_default_hud_font() -> void:
 	assert_true(theme != null, "court_theme.tres must load as a Theme")
 	assert_true(theme.default_font != null, "theme needs a default HUD font")
 	assert_eq(theme.default_font_size, 20)
+	assert_true(theme.default_font.has_char("你".unicode_at(0)), "HUD default font needs the zh fallback")
+	assert_true(theme.default_font.has_char("房".unicode_at(0)))
 
 func test_title_label_uses_the_display_face() -> void:
 	var theme: Theme = CourtTheme
@@ -18,6 +20,7 @@ func test_title_label_uses_the_display_face() -> void:
 	var title_font := theme.get_font("font", "TitleLabel")
 	assert_true(title_font != null, "TitleLabel needs a display font")
 	assert_true(title_font != theme.default_font, "display face must differ from the HUD face")
+	assert_true(title_font.has_char("侍".unicode_at(0)), "display face needs the zh fallback")
 	assert_eq(theme.get_color("font_color", "TitleLabel"), Palette.GOLD)
 
 func test_theme_colours_match_the_palette() -> void:

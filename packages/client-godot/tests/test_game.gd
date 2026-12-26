@@ -14,7 +14,9 @@ const StubTransport = preload("res://tests/stub_transport.gd")
 func _fresh_prefs(label: String) -> Prefs:
 	var path := "user://test_game_%s_%d.cfg" % [label, Time.get_ticks_usec()]
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
-	return Prefs.new(path)
+	var prefs := Prefs.new(path)
+	prefs.set_locale("en")
+	return prefs
 
 func _cleanup(prefs: Prefs) -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(prefs.path))
@@ -87,15 +89,21 @@ func _mouse_event(pressed: bool, pos: Vector2 = Vector2(10, 10), button: int = M
 	ev.global_position = pos
 	return ev
 
-func test_game_renders_ring_center_dock_and_fan_without_scrolling() -> void:
+func test_game_renders_heart_hub_seat_ring_dock_and_fan_without_scrolling() -> void:
 	var parts := _mount("render")
 	var game = parts[0]
-	assert_contains(game.get_node("%RoomLabel").text, "ABCD")
-	assert_contains(game.get_node("%RoundLabel").text, "1")
-	assert_contains(game.get_node("%DeckLabel").text, "10")
+	# Heart hub: round + deck count under the deck at table centre; no meta rail.
+	assert_contains(game.get_node("%RoundLabel").text, "Round 1")
 	assert_eq(game.get_node("%DeckCount").text, "10")
 	assert_true(game.get_node("%BurnedCard").visible)
+	assert_eq(game.get_node("%BurnedCaption").text, Messages.t("en", "game.burnedShort"))
 	assert_eq(game.get_node("%FaceUpRemoved").get_child_count(), 2)
+	assert_eq(game.get_node("%FaceUpCaption").text, Messages.t("en", "game.faceUp"))
+	assert_true(game.get_node("%FaceUpCaption").visible)
+	# The old top-left meta rail is gone.
+	assert_eq(game.get_node_or_null("%RoomLabel"), null)
+	assert_eq(game.get_node_or_null("%DeckLabel"), null)
+	# 2p opponent ring sits on the top arc at the shared coordinate.
 	var ring: Control = game.get_node("%TableRing")
 	var seats: Array = []
 	for child in ring.get_children():
@@ -103,6 +111,7 @@ func test_game_renders_ring_center_dock_and_fan_without_scrolling() -> void:
 			seats.append(child)
 	assert_eq(seats.size(), 1, "one opponent seat for a 2p match")
 	assert_eq(seats[0].get_meta("player_id"), "p1")
+	assert_eq(seats[0].position + Vector2(150, 150), Vector2(960, 190), "2p ring top-centre")
 	var seat_labels := _labels(seats[0])
 	assert_true(seat_labels.has("Bob"))
 	assert_true(seats[0].get_meta("protected"), "protection is carried on the seat for the wax seal")
@@ -112,21 +121,21 @@ func test_game_renders_ring_center_dock_and_fan_without_scrolling() -> void:
 	assert_eq(seat_data["tokens"], 1)
 	assert_eq(seat_data["discards"], [1], "discard pile is drawn as a real card fan")
 	assert_eq(seat_data["hand_count"], 1)
-	# Own dock: medallion label; hand cards live in the fan with names.
+	# Own dock: medallion label carries the player's name; hand cards live in the fan.
 	var own_labels := _labels(game.get_node("%OwnDock"))
-	assert_true(own_labels.has(Messages.t("en", "common.you")))
+	assert_true(own_labels.has("Alice"))
 	var fan: Control = game.get_node("%HandFan")
 	assert_true(_labels(fan).has("Guard"))
 	assert_true(_labels(fan).has("Handmaid"))
 	assert_eq(fan.get_child_count(), 2)
 	assert_true(fan.get_child(0).has_node("Shadow"), "hand cards carry a soft shadow")
 	assert_false(game.get_node("%EmptyHand").visible)
-	# The table stage itself does not scroll; only overlay drawers own scrolls.
+	# The table stage itself does not scroll; only the right-hand drawer scrolls.
 	var scrollers: Array = game.find_children("*", "ScrollContainer", true, false)
-	assert_eq(scrollers.size(), 2, "only overlay drawers scroll (story + chat)")
-	var overlays: Node = game.get_node("Overlays")
+	assert_eq(scrollers.size(), 1, "only the right-hand drawer owns a scroll")
+	var drawer: Node = game.get_node("%Drawer")
 	for scroller in scrollers:
-		assert_true(overlays.is_ancestor_of(scroller), "the table stage itself never scrolls")
+		assert_true(drawer.is_ancestor_of(scroller), "the table stage itself never scrolls")
 	_unmount(parts)
 
 func test_click_select_play_chip_sends_exactly_one_playcard() -> void:

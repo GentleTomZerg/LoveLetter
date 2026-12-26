@@ -32,6 +32,9 @@ var status: String = STATUS_CONNECTING
 var player_name: String = ""
 var server_url: String = ""
 var reduced_motion: bool = false
+## Active UI locale ("en" or "zh"); auto-detected from the OS until the
+## player picks one in the settings sheet.
+var locale: String = "en"
 var self_id: String = ""
 var view: View.ViewState = null
 var last_event_id: int = -1
@@ -78,6 +81,7 @@ func _init(p_transport: Variant = null, p_prefs: Prefs = null) -> void:
 	if _prefs.server_url != server_url:
 		_prefs.set_server_url(server_url)
 	reduced_motion = _prefs.reduced_motion
+	locale = _resolve_locale()
 	_transport.packet_received.connect(_on_packet)
 	_transport.disconnected.connect(_on_disconnected)
 	_transport.error_occurred.connect(_on_transport_error)
@@ -145,6 +149,26 @@ func set_reduced_motion(enabled: bool) -> void:
 	reduced_motion = enabled
 	_prefs.set_reduced_motion(enabled)
 	changed.emit()
+
+## Locale a first launch uses: zh for a Chinese OS locale, else en.
+static func system_locale() -> String:
+	return "zh" if OS.get_locale().to_lower().begins_with("zh") else "en"
+
+func _resolve_locale() -> String:
+	if _prefs.locale == "en" or _prefs.locale == "zh":
+		return _prefs.locale
+	return system_locale()
+
+## Persist a manual language choice and re-render every bound screen.
+func set_locale(value: String) -> void:
+	if value != "en" and value != "zh":
+		return
+	var locale_changed: bool = locale != value
+	var pref_changed: bool = _prefs.locale != value
+	locale = value
+	_prefs.set_locale(value)
+	if locale_changed or pref_changed:
+		changed.emit()
 
 func clear_error() -> void:
 	if error == null and connection_error == "":

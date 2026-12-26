@@ -14,6 +14,8 @@ var player_name: String = ""
 var server_url: String = ""
 var player_id: String = ""
 var reduced_motion: bool = false
+## Manual language override ("en" or "zh"); empty means auto-detect from the OS.
+var locale: String = ""
 
 func _init(p_path: String = DEFAULT_PATH) -> void:
 	path = p_path
@@ -29,6 +31,8 @@ func load_file() -> void:
 	server_url = str(config.get_value("client", "server_url", ""))
 	player_id = str(config.get_value("client", "player_id", ""))
 	reduced_motion = bool(config.get_value("client", "reduced_motion", false))
+	var stored_locale := str(config.get_value("client", "locale", ""))
+	locale = stored_locale if stored_locale == "en" or stored_locale == "zh" else ""
 
 func save() -> void:
 	var config := ConfigFile.new()
@@ -36,6 +40,7 @@ func save() -> void:
 	config.set_value("client", "server_url", server_url)
 	config.set_value("client", "player_id", player_id)
 	config.set_value("client", "reduced_motion", reduced_motion)
+	config.set_value("client", "locale", locale)
 	config.save(path)
 
 func set_player_name(value: String) -> void:
@@ -67,4 +72,12 @@ func set_reduced_motion(value: bool) -> void:
 	if reduced_motion == value:
 		return
 	reduced_motion = value
+	save()
+
+func set_locale(value: String) -> void:
+	if value != "en" and value != "zh":
+		return
+	if locale == value:
+		return
+	locale = value
 	save()

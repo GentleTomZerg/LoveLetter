@@ -19,7 +19,9 @@ const StubMoment = preload("res://tests/stub_moment.gd")
 func _fresh_prefs(label: String) -> Prefs:
 	var path := "user://test_reconnect_%s_%d.cfg" % [label, Time.get_ticks_usec()]
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
-	return Prefs.new(path)
+	var prefs := Prefs.new(path)
+	prefs.set_locale("en")
+	return prefs
 
 func _cleanup(prefs: Prefs) -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(prefs.path))

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Friendly wrapper around the Godot CLI for the Love Letter Godot client.
-# Usage: bash scripts/godot.sh <client|editor|test|import|export>
+# Usage: bash scripts/godot.sh <client|editor|test|import|export|scene> [scene] [args...]
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -50,11 +50,21 @@ case "$cmd" in
     _import_project
     "$GODOT_BIN" --path "$PROJECT" "$@"
     ;;
+  scene)
+    scene_path="${1:-}"
+    if [[ -z "$scene_path" ]]; then
+      echo "Usage: bash scripts/godot.sh scene <res://path/to/scene.tscn> [args...]" >&2
+      exit 2
+    fi
+    shift || true
+    _import_project
+    "$GODOT_BIN" --path "$PROJECT" "$scene_path" "$@"
+    ;;
   export)
     GODOT="$GODOT_BIN" bash "$PROJECT/scripts/export_macos.sh" "$@"
     ;;
   *)
-    echo "Usage: bash scripts/godot.sh <client|editor|test|import|export>" >&2
+    echo "Usage: bash scripts/godot.sh <client|editor|test|import|export|scene>" >&2
     exit 2
     ;;
 esac

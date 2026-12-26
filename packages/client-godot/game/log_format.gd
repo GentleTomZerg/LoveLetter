@@ -168,7 +168,11 @@ static func _format_entry(ctx: LogContext, entry: View.LogEntry) -> String:
 			# same as peek); their line names it.
 			if typeof(params.get("name")) == TYPE_STRING:
 				var drawn_name: String = params["name"]
+				# The wire carries the English card name; resolve it against the
+				# display locale, falling back to English when the locale differs.
 				var rank := Cards.rank_by_name(drawn_name, locale)
+				if rank == 0:
+					rank = Cards.rank_by_name(drawn_name, "en")
 				var card_text := Cards.card_name(rank, locale) if rank != 0 else drawn_name
 				return Messages.t(locale, "log.draw.self", {"card": card_text})
 			return Messages.t(locale, "log.draw", {

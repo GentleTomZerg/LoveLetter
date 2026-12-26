@@ -27,6 +27,9 @@
     "godot:test": "bash scripts/godot.sh test",
     "godot:import": "bash scripts/godot.sh import",
     "godot:export": "bash scripts/godot.sh export",
+    "godot:redesign": "bash scripts/godot.sh scene res://prototype/redesign_prototype.tscn",
+    "godot:prototype": "bash scripts/godot.sh scene res://prototype/ui_prototype.tscn",
+    "godot:moments": "bash scripts/godot.sh scene res://prototype/moments_prototype.tscn",
     "godot:dev": "concurrently -n server,godot -c blue,magenta \"npm run dev:server\" \"bash scripts/godot.sh client\""
   },
   "devDependencies": {

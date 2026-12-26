@@ -3,7 +3,8 @@ import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Event, ServerPacket } from '@love-letter/core';
 import { buildFixtures, FIXTURE_DIR } from '../scripts/export-fixtures.js';
-import { en } from '../../client/src/i18n/messages.js';
+import { en, zh } from '../../client/src/i18n/messages.js';
+import { CARD_TEXT } from '../../client/src/i18n/cards.js';
 
 type CardEvent = Extract<Event, { type: 'cardDealt' | 'cardDrawn' | 'handPeeked' }>;
 
@@ -19,6 +20,7 @@ describe('protocol fixtures (Godot client contract)', () => {
       'errors-and-close.json',
       'four-player-room.json',
       'messages-en.json',
+      'messages-zh.json',
       'reconnect-resume.json',
       'room-directory.json',
       'three-player-room.json',
@@ -37,12 +39,22 @@ describe('protocol fixtures (Godot client contract)', () => {
     expect(data.messages).toEqual(en);
   });
 
+  it('carries the zh message dictionary and card names verbatim from messages.ts / cards.ts', async () => {
+    const data = JSON.parse(await readFile(join(FIXTURE_DIR, 'messages-zh.json'), 'utf8')) as {
+      messages: Record<string, string>;
+      cards: Record<string, Record<string, string>>;
+    };
+    expect(data.messages).toEqual(zh);
+    expect(data.cards.zh).toEqual(CARD_TEXT.zh.name);
+  });
+
   it('cover every server packet type, private payloads, and normalized ids', async () => {
     const files = (await readdir(FIXTURE_DIR)).filter((f) => f.endsWith('.json')).sort();
     expect(files).toEqual([
       'errors-and-close.json',
       'four-player-room.json',
       'messages-en.json',
+      'messages-zh.json',
       'reconnect-resume.json',
       'room-directory.json',
       'three-player-room.json',

@@ -108,6 +108,10 @@ func _input(event: InputEvent) -> void:
 		return
 	var skip := false
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_SPACE:
+		# Space types a space while the chat input is focused; never skip there.
+		var focus_owner: Control = get_viewport().gui_get_focus_owner() if is_inside_tree() else null
+		if focus_owner is LineEdit or focus_owner is TextEdit:
+			return
 		skip = true
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		skip = true

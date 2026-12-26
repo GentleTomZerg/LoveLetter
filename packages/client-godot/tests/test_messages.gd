@@ -6,6 +6,8 @@ extends "res://tests/test_case.gd"
 
 const Messages = preload("res://game/messages.gd")
 const Cards = preload("res://game/cards.gd")
+const View = preload("res://game/view.gd")
+const LogFormat = preload("res://game/log_format.gd")
 const Fixtures = preload("res://tests/fixture_helpers.gd")
 
 ## Every wire error code the server or engine can send (app.ts + engine.ts).
@@ -32,6 +34,30 @@ func test_en_messages_match_the_typescript_dictionary_fixture() -> void:
 	var expected: Dictionary = fixture["messages"]
 	assert_eq(JSON.stringify(Messages.EN), JSON.stringify(expected))
 	assert_eq(Messages.MESSAGES["en"], Messages.EN)
+
+func test_zh_messages_match_the_typescript_dictionary_fixture() -> void:
+	var fixture := Fixtures.load_fixture("messages-zh.json")
+	assert_true(fixture.has("messages"), "messages-zh.json is missing messages")
+	var expected: Dictionary = fixture["messages"]
+	assert_eq(JSON.stringify(Messages.ZH), JSON.stringify(expected))
+	assert_eq(Messages.MESSAGES["zh"], Messages.ZH)
+	assert_eq(Messages.EN.size(), Messages.ZH.size(), "zh covers every en key")
+
+func test_zh_godot_extras_and_t_fallbacks_resolve() -> void:
+	assert_eq(Messages.t("zh", "home.serverUrl"), "服务器地址")
+	assert_eq(Messages.t("zh", "home.settings"), "设置")
+	assert_eq(Messages.t("zh", "app.retry"), "重新连接")
+	assert_eq(Messages.t("zh", "home.tagline"), "适合 2–4 人的风险、推理与运气游戏。")
+	assert_eq(Messages.t("zh", "lobby.room", {"code": "ABCD"}), "房间 ABCD")
+	assert_eq(Messages.t("zh", "error.room_full"), "房间已满。")
+	assert_eq(Messages.t_code("zh", "room_full"), "房间已满。")
+	assert_eq(Messages.t_code("zh", "player_left", {"name": "小明"}), "小明 离开了游戏——比赛结束")
+	# zh falls back to en for keys missing in both tables, and Godot-only keys
+	# never leak into the TS parity table.
+	assert_eq(Messages.t("zh", "no.such.key"), "no.such.key")
+	assert_eq(Messages.t("zz", "home.settings"), "Settings")
+	assert_false(Messages.ZH.has("home.settings"), "Godot-only strings stay out of the TS parity table")
+	assert_eq(Messages.join_localized_list(["甲", "乙", "丙"], "zh"), "甲、乙 和 丙")
 
 func test_interpolation_replaces_known_tokens_and_preserves_others() -> void:
 	assert_eq(Messages.interpolate("Hello {name}", {"name": "Alice"}), "Hello Alice")
@@ -133,3 +159,26 @@ func test_card_names_match_the_core_fixture() -> void:
 	assert_eq(Cards.card_name(1, "zz"), "Guard") # unknown locale falls back to en
 	assert_eq(Cards.card_name(99), "99")
 	assert_eq(Cards.rank_by_name("Wizard"), 0)
+
+func test_zh_card_names_match_the_fixture() -> void:
+	var fixture := Fixtures.load_fixture("messages-zh.json")
+	assert_true(fixture.has("cards"), "messages-zh.json is missing cards")
+	var expected: Dictionary = fixture["cards"]["zh"]
+	assert_eq(expected.size(), 8)
+	for rank in range(1, 9):
+		var card_name := Cards.card_name(rank, "zh")
+		assert_eq(card_name, expected[str(rank)])
+		assert_eq(Cards.rank_by_name(card_name, "zh"), rank)
+	assert_eq(Cards.card_name(1, "zh"), "守卫")
+	assert_eq(Cards.card_name(7, "zh"), "伯爵夫人")
+
+func test_log_format_uses_the_zh_dictionary_and_card_names() -> void:
+	var view := View.ViewState.new()
+	view.roster = {"p0": "小明", "p1": "小雯"}
+	var entry := View.LogEntry.new(1, "play", {"playerId": "p1", "rank": 4})
+	var line := LogFormat.format_log_entry(view, entry, "zh", "p0")
+	assert_eq(line, "小雯 打出了 侍女")
+	var draw_entry := View.LogEntry.new(2, "draw", {"playerId": "p0", "name": "Guard"})
+	assert_eq(LogFormat.format_log_entry(view, draw_entry, "zh", "p0"), "你抽到了守卫")
+	var en_line := LogFormat.format_log_entry(view, entry, "en", "p0")
+	assert_eq(en_line, "小雯 played Handmaid")

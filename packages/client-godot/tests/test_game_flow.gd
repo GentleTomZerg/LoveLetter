@@ -13,6 +13,7 @@ const Messages = preload("res://game/messages.gd")
 const Moments = preload("res://game/moments.gd")
 const View = preload("res://game/view.gd")
 const Palette = preload("res://theme/palette.gd")
+const Paint = preload("res://theme/table_paint.gd")
 const Helpers = preload("res://tests/view_helpers.gd")
 const Fixtures = preload("res://tests/fixture_helpers.gd")
 const StubMoment = preload("res://tests/stub_moment.gd")
@@ -21,7 +22,9 @@ const StubTransport = preload("res://tests/stub_transport.gd")
 func _fresh_prefs(label: String) -> Prefs:
 	var path := "user://test_flow_%s_%d.cfg" % [label, Time.get_ticks_usec()]
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
-	return Prefs.new(path)
+	var prefs := Prefs.new(path)
+	prefs.set_locale("en")
+	return prefs
 
 func _cleanup(prefs: Prefs) -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(prefs.path))
@@ -219,7 +222,7 @@ func test_round_and_match_panels_wait_for_the_story_then_send_actions() -> void:
 	_drain(game)
 	assert_true(game.get_node("%MatchEndOverlay").visible)
 	assert_contains(game.get_node("%MatchEndLabel").text, "You won the match!")
-	assert_contains(game.get_node("%MatchEndLabel").text, "First to 7 tokens")
+	assert_contains(game.get_node("%MatchRematchLabel").text, "First to 7 tokens")
 	stub.sent.clear()
 	game.get_node("%RematchButton").pressed.emit()
 	assert_eq(stub.sent.size(), 1)
@@ -255,10 +258,9 @@ func test_error_banner_renders_translated_code_and_dismisses() -> void:
 	assert_eq(parts[1].error, null)
 	_unmount(parts)
 
-func test_log_overlay_merges_activity_lines_and_highlights_newest() -> void:
+func test_story_drawer_merges_activity_lines_and_highlights_newest() -> void:
 	var parts := _mount("log")
 	var game = parts[0]
-	var session = parts[1]
 	var stub: StubTransport = parts[2]
 	_use_stub_moments(game)
 	stub.emit_packet(Packets.EventPacket.new(1, {
@@ -272,40 +274,79 @@ func test_log_overlay_merges_activity_lines_and_highlights_newest() -> void:
 	stub.emit_packet(Packets.PlayerGone.new("p1", "Bob"))
 	assert_contains(game.get_node("%LogStrip").text, "Bob disconnected")
 	game.get_node("%LogStrip").pressed.emit()
-	assert_true(game.get_node("%LogOverlay").visible)
-	var list: VBoxContainer = game.get_node("%LogList")
+	var drawer: Control = game.get_node("%Drawer")
+	assert_true(drawer.visible)
+	assert_eq(drawer.active, "story")
+	var list: VBoxContainer = drawer._list
 	assert_eq(list.get_child_count(), 2)
 	assert_contains(list.get_child(0).text, "Bob disconnected")
-	assert_eq(list.get_child(0).get_theme_color("font_color"), Color("#a11d1d"), "newest line is highlighted")
+	assert_eq(list.get_child(0).get_theme_color("font_color"), Paint.INK_RED, "newest line is highlighted")
 	assert_contains(list.get_child(1).text, "played Handmaid")
-	game.get_node("%LogClose").pressed.emit()
-	assert_false(game.get_node("%LogOverlay").visible)
+	# The drawer is non-modal: nothing dims the table, and Esc closes it.
+	game._unhandled_input(_key(KEY_ESCAPE))
+	assert_false(drawer.visible)
+	assert_true(game.get_node("%LogStrip").visible)
 	_unmount(parts)
 
-func test_chat_dialog_renders_messages_and_sends_chat() -> void:
+func test_chat_drawer_renders_messages_sends_and_stays_open() -> void:
 	var parts := _mount("chat")
 	var game = parts[0]
-	var session = parts[1]
 	var stub: StubTransport = parts[2]
 	_use_stub_moments(game)
 	stub.emit_packet(Packets.ChatLog.new([Packets.ChatMessage.new("p1", "Bob", "hello")]))
-	assert_contains(game.get_node("%ChatPill").text, "Bob: hello")
-	game.get_node("%ChatPill").pressed.emit()
-	assert_true(game.get_node("%ChatOverlay").visible)
-	var log: VBoxContainer = game.get_node("%ChatLog")
-	assert_eq(log.get_child_count(), 1)
-	assert_contains(log.get_child(0).text, "hello")
-	game.get_node("%ChatInput").text = "  hi there  "
+	var toggle: Control = game.get_node("%ChatToggle")
+	assert_true(toggle.dot, "unread chat leaves a dot on the toggle")
+	toggle.pressed.emit()
+	var drawer: Control = game.get_node("%Drawer")
+	assert_true(drawer.visible)
+	assert_eq(drawer.active, "chat")
+	assert_false(toggle.visible, "drawer covers the top-right toggle while open")
+	assert_true(_labels(drawer._list).has("Bob"))
+	assert_true(_labels(drawer._list).has("hello"))
+	drawer._chat_input.text = "  hi there  "
 	stub.sent.clear()
-	game.get_node("%ChatSend").pressed.emit()
+	drawer._send.pressed.emit()
 	assert_eq(stub.sent.size(), 1)
 	assert_true(stub.sent[0] is Packets.Chat)
 	assert_eq(stub.sent[0].text, "hi there")
-	assert_false(game.get_node("%ChatOverlay").visible, "sending closes the dialog")
+	assert_true(drawer.visible, "sending keeps the drawer open")
+	assert_eq(drawer._chat_input.text, "")
 	stub.emit_packet(Packets.ChatPacket.new(Packets.ChatMessage.new("p0", "Alice", "hi there")))
-	assert_contains(game.get_node("%ChatPill").text, "You: hi there")
-	game.get_node("%ChatPill").pressed.emit()
-	assert_eq(game.get_node("%ChatLog").get_child_count(), 2)
-	game.get_node("%ChatClose").pressed.emit()
-	assert_false(game.get_node("%ChatOverlay").visible)
+	assert_true(_labels(drawer._list).has(Messages.t("en", "common.you")))
+	assert_true(_labels(drawer._list).has("hi there"))
+	# Tabs switch between Chronicle and Chat on the same sheet.
+	drawer._tab_buttons["story"].pressed.emit()
+	assert_eq(drawer.active, "story")
+	assert_true(_labels(drawer._list).has("Bob disconnected") == false)
+	drawer._tab_buttons["chat"].pressed.emit()
+	assert_eq(drawer.active, "chat")
+	assert_true(_labels(drawer._list).has("hi there"))
+	drawer._close_button.pressed.emit()
+	assert_false(drawer.visible)
+	assert_true(toggle.visible)
 	_unmount(parts)
+
+func test_game_zh_locale_renders_prompts_controls_and_card_names() -> void:
+	var parts := _mount("zh", {
+		"pendingChoice": {"kind": "priest", "playerId": "p0", "targets": ["p1"]},
+		"hand": [{"rank": 1, "name": "Guard"}],
+	})
+	var game = parts[0]
+	var session = parts[1]
+	session.set_locale("zh")
+	assert_eq(game.get_node("%ChoiceHint").text, Messages.t("zh", "choice.priestPrompt"))
+	assert_eq(game.get_node("%ChatToggle").text, "聊天")
+	assert_eq(game.get_node("%LeaveButton").text, "离开游戏")
+	assert_eq(game.get_node("%BurnedCaption").text, "暗牌")
+	assert_eq(game.get_node("%FaceUpCaption").text, "移除的明牌")
+	assert_true(_labels(game.get_node("%HandFan")).has("守卫"))
+	assert_eq(game.get_node("%OwnDock").get_node("OwnName").text, "Alice")
+	session.set_locale("en")
+	assert_eq(game.get_node("%ChoiceHint").text, Messages.t("en", "choice.priestPrompt"))
+	_unmount(parts)
+
+func _key(keycode: int) -> InputEventKey:
+	var ev := InputEventKey.new()
+	ev.keycode = keycode
+	ev.pressed = true
+	return ev

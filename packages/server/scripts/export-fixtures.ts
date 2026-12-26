@@ -25,7 +25,8 @@ import WebSocket from 'ws';
 import { reduceView, CARD_INFO } from '@love-letter/core';
 import type { Choice, ClientPacket, ServerPacket, ViewState } from '@love-letter/core';
 import { createApp } from '../src/app.js';
-import { en as EN_MESSAGES } from '../../client/src/i18n/messages.js';
+import { en as EN_MESSAGES, zh as ZH_MESSAGES } from '../../client/src/i18n/messages.js';
+import { CARD_TEXT } from '../../client/src/i18n/cards.js';
 
 export const FIXTURE_DIR = fileURLToPath(new URL('../../client-godot/tests/fixtures/', import.meta.url));
 
@@ -39,11 +40,11 @@ export interface FixtureFile {
     /** Expected final ViewState per client, folded by the TS reducer — the
      *  Godot fold-parity oracle. `null` when the client never got a snapshot. */
     views: Record<string, ViewState | null>;
-    /** Present only on the messages-en fixture: the TypeScript en dictionary
+    /** Present only on the messages fixtures: the TypeScript dictionary
      *  as the exact-string parity oracle for the Godot messages module. */
     messages?: Record<string, string>;
-    /** Present only on the messages-en fixture: localized card names derived
-     *  from core's CARD_INFO (rank -> name), the Godot card-names oracle. */
+    /** Present only on the messages fixtures: localized card names (rank -> name),
+     *  the Godot card-names oracle. */
     cards?: Record<string, Record<string, string>>;
   };
   /** Exact file contents; the TS drift test compares byte for byte. */
@@ -417,6 +418,24 @@ function captureMessagesEn(): FixtureFile {
   return { fileName: 'messages-en.json', data, serialized: JSON.stringify(data, null, 2) + '\n' };
 }
 
+/** The TypeScript zh (Simplified Chinese) dictionary and zh card names as a
+ *  fixture — exact-string parity oracle for the Godot messages/cards modules. */
+function captureMessagesZh(): FixtureFile {
+  const cardNames: Record<string, string> = {};
+  for (const rank of [1, 2, 3, 4, 5, 6, 7, 8] as const) {
+    cardNames[String(rank)] = CARD_TEXT.zh.name[rank];
+  }
+  const data = {
+    name: 'messages-zh',
+    description: 'The TypeScript zh locale dictionary and zh card names — exact-string parity oracles for the Godot messages/cards modules.',
+    clients: {},
+    views: {},
+    messages: { ...ZH_MESSAGES } as Record<string, string>,
+    cards: { zh: cardNames },
+  };
+  return { fileName: 'messages-zh.json', data, serialized: JSON.stringify(data, null, 2) + '\n' };
+}
+
 /** 2-seat room: hello, snapshot, full match event streams (private payloads
  *  per seat), chat; rematches if a needed private event did not surface. */
 async function captureTwoPlayer(): Promise<FixtureFile> {
@@ -650,6 +669,7 @@ async function captureErrorsAndClose(): Promise<FixtureFile> {
 export async function buildFixtures(): Promise<FixtureFile[]> {
   return [
     captureMessagesEn(),
+    captureMessagesZh(),
     await captureTwoPlayer(),
     await captureMultiPlayer(3),
     await captureMultiPlayer(4),

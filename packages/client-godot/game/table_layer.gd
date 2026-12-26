@@ -5,16 +5,20 @@
 extends Control
 
 const Paint = preload("res://theme/table_paint.gd")
+const SeatLayout = preload("res://theme/seat_layout.gd")
 
-const OWN_POS := Vector2(140, 958)
-const OWN_DISCARD := Vector2(345, 992)
-const DECK_POS := Vector2(540, 210)
-const BURNED_POS := Vector2(668, 276)
-const CENTER := Vector2(960, 430)
-const HAND_ANCHOR := Vector2(960, 930)
-const SEAT_R := 46.0
+const OWN_POS := SeatLayout.SELF_POS
+const OWN_DISCARD := SeatLayout.SELF_DISCARD
+const DECK_POS := SeatLayout.DECK_POS
+const BURNED_POS := SeatLayout.BURNED_POS
+const CENTER := SeatLayout.CENTER
+const HAND_ANCHOR := SeatLayout.HAND_ANCHOR
+const SEAT_R := SeatLayout.SEAT_R
 
 var data: Dictionary = {}
+## True while a verdict overlay is showing: the hub is hidden so the verdict
+## sits on a clean table (seats + hand only).
+var hide_hub: bool = false
 
 var _seal_scale: Dictionary = {}
 var _seal_from: Dictionary = {}
@@ -112,9 +116,13 @@ func _draw() -> void:
 
 
 func _draw_deck(ci: CanvasItem) -> void:
-	# The deck stack lives in the painter; the count, burned card and face-up
-	# row are scene nodes (DeckCount, BurnedCard, FaceUpRemoved) so the numbers
-	# are never drawn twice.
+	if hide_hub:
+		return
+	# Heart hub: the deck stack sits at the table centre. The count, round,
+	# burned card and face-up row are scene nodes (DeckCount, RoundLabel,
+	# BurnedCard, FaceUpRemoved) so the numbers are never drawn twice.
+	var t := Time.get_ticks_msec() / 1000.0
+	Paint.glow(ci, DECK_POS, 180, 140, Paint.GOLD_BRIGHT, 0.10 + 0.03 * (0.5 + 0.5 * sin(t * 2.2)))
 	Paint.card_back(ci, DECK_POS + Vector2(-6, 6), 100, 144, -0.05)
 	Paint.card_back(ci, DECK_POS, 100, 144, 0.0)
 

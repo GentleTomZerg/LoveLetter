@@ -1,7 +1,8 @@
 ## Localized card names and rank lookup — a port of the name half of
-## `packages/client/src/i18n/cards.ts`. Locale-keyed so adding zh is data only
-## (G14 defers zh in v1); `tests/test_messages.gd` compares the en table with
-## the fixture generated from core's `CARD_INFO`.
+## `packages/client/src/i18n/cards.ts`. Locale-keyed: `en` plus Simplified
+## Chinese (`zh`, official Chinese edition names). `tests/test_messages.gd`
+## compares the en table with `messages-en.json` and the zh table with
+## `messages-zh.json`.
 extends RefCounted
 
 const DEFAULT_LOCALE := "en"
@@ -16,6 +17,16 @@ const NAMES := {
 		6: "King",
 		7: "Countess",
 		8: "Princess",
+	},
+	"zh": {
+		1: "守卫",
+		2: "祭司",
+		3: "男爵",
+		4: "侍女",
+		5: "王子",
+		6: "国王",
+		7: "伯爵夫人",
+		8: "公主",
 	},
 }
 

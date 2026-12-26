@@ -1,0 +1,13 @@
+# 0015 — Bundled Chinese typography and locale parity for the Godot client
+
+The web client already ships English and Simplified Chinese (ADR-0004), but the Godot client was English-only (G14 deferred zh). The Godot client now speaks both languages on every surface — chrome, lobbies, card names, the story log, chat and verdicts — using the same per-client locale model: the server never sees the locale, so one room can mix languages.
+
+Decision:
+
+- **Full dictionary parity.** `game/messages.gd` carries the web `zh` dictionary verbatim as `ZH`, plus `ZH_EXTRA` for Godot-only strings (settings sheet, hub captions, language row…). `game/cards.gd` carries the official Chinese card names (守卫/祭司/男爵/侍女/王子/国王/伯爵夫人/公主). `game/log_format.gd` resolves the wire's English card name against the display locale so the drawer reads naturally in zh. The server fixture exporter emits `messages-zh.json` from the TypeScript dictionaries so the Godot tests catch drift exactly as they do for `messages-en.json`.
+- **Bundled CJK fallback faces, not system fonts.** The Latin display/HUD faces (Cinzel Decorative, Inter) stay the design voice. Chinese glyphs come from bundled, weight-pinned OFL subsets — **Noto Serif SC Bold** (display fallback) and **Noto Sans SC Medium** (HUD fallback) — wired through `theme/fonts.gd` (`FontVariation` with fallbacks) and the equivalent `theme/display_font.tres` / `theme/hud_font.tres` resources used by `court_theme.tres`. The subsets cover GB2312 (6763 hanzi), CJK/fullwidth/general punctuation and every non-ASCII character in the dictionaries; `scripts/build_cjk_fonts.py` rebuilds them when copy needs rarer characters. This keeps rendering identical on friends' Macs (G16) at ~5 MB instead of ~43 MB for the full variable fonts, while still letting players enter arbitrary Chinese names.
+- **Locale resolution.** `Prefs.locale` stores a manual override (`en`/`zh`, empty by default). On launch `Session` resolves the override, else `OS.get_locale()` (zh when the OS locale starts with `zh`, otherwise en). `Session.set_locale()` persists the choice and emits `changed` so every bound screen re-renders; the Home `EN/中文` chip and the Settings sheet's Language row call it.
+
+Considered: system font fallback like the web (`SystemFont`/OS fonts) — rejected for the Godot desktop app because G16 promises consistent typography across machines, and Songti/PingFang availability differs per OS; bundling the full variable Noto CJK fonts — rejected for size (~43 MB); machine-translating strings — rejected, the web dictionary already exists and must not drift.
+
+Status: accepted. Source: grilling session (2026-12-26), DESIGN.md G16/G22/G23, `.scratch/love-letter-redesign/`.

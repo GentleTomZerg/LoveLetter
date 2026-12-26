@@ -42,6 +42,12 @@ godot --headless --path packages/client-godot --script res://tests/run.gd
 godot --editor --path packages/client-godot
 ```
 
+## Notes
+
+- **Localization** — the client speaks English and Simplified Chinese (`EN/中文` chip on Home, Language row in the Settings sheet). The locale auto-detects from `OS.get_locale()` on first launch and a manual choice persists in `user://`. Chinese glyphs come from bundled OFL Noto fallbacks (see `theme/fonts.gd` and ADR-0015); rerun `python3 scripts/build_cjk_fonts.py` (needs `pip install fonttools`) if new copy uses characters outside GB2312.
+- **Screens** — "the table before the deal": Home Foyer (rose hero), Lobby Table set (seats at game positions), Game Heart hub (shared kitty at table centre, 2/3/4 seat ring), unified right-hand Chronicle | Chat drawer, felt verdicts + parchment leave confirm. Decisions G18–G24 in `DESIGN.md`.
+- **Prototypes** — `npm run godot:redesign` opens the throwaway redesign prototype (keys `1`–`4` surfaces, `H` hero art, `L` locale). See `prototype/README.md`.
+
 ## Layout
 
 | Path | What |
@@ -49,16 +55,16 @@ godot --editor --path packages/client-godot
 | `project.godot` | 1920×1080 16:9 stage, `canvas_items` stretch, aspect keep (Godot default), GL Compatibility, main scene `main.tscn` |
 | `main.tscn`, `main.gd` | App shell: owns the `Session`, polls it each frame, routes Home vs room |
 | `app/` | `prefs.gd` (`user://` settings/identity persistence) and `session.gd` (connection/identity controller) |
-| `screens/` | Screen scenes + scripts (`home.tscn` / `home.gd`, `lobby.tscn` / `lobby.gd`, `game.tscn` / `game.gd`) |
+| `screens/` | Screen scenes + scripts (`home.tscn` / `home.gd`, `lobby.tscn` / `lobby.gd`, `game.tscn` / `game.gd`) and the parchment `settings_sheet.gd` |
 | `assets/cards/` | Existing rank-keyed card PNGs, backs, and logo (art unchanged) |
-| `assets/fonts/` | Bundled OFL fonts — Cinzel Decorative (display) + Inter (HUD) — with licenses |
-| `theme/` | `palette.gd` (oxblood & gold palette), `court_theme.tres` (`Theme`), shared court widgets (`court_style.gd`, `court_backdrop.gd`/shader, `ornate_frame.gd`, `table_surface.gd`, `token_seals.gd`, `seat_medallion.gd`) |
+| `assets/fonts/` | Bundled OFL fonts — Cinzel Decorative (display) + Inter (HUD), plus Noto Serif SC Bold / Noto Sans SC Medium CJK fallback subsets — with licenses |
+| `theme/` | `palette.gd` (oxblood & gold palette), `fonts.gd` + `display_font.tres` / `hud_font.tres` (Latin faces with bundled CJK fallbacks), `court_theme.tres` (`Theme`), `seat_layout.gd` (shared 1920×1080 ring/hub coordinates), borderless controls (`lit_button.gd`, `seal_button.gd`, `code_entry.gd`, `check_mark.gd`), `hero_art.gd` (code-drawn rose hero), `table_drawer.gd` (non-modal Chronicle/Chat drawer), `verdict_backdrop.gd`, plus older court widgets (`court_style.gd`, `court_backdrop.gd`/shader, `ornate_frame.gd`, `table_surface.gd`, `token_seals.gd`, `seat_medallion.gd`) |
 | `net/` | Wire protocol packet classes (`packets.gd`) and WebSocket transport (`net.gd`) |
-| `game/` | Typed view model + reducer (`view.gd`), ingestion (`view_fold.gd`), card names (`cards.gd`), locale dictionaries (`messages.gd`), log formatting/strip merge (`log_format.gd`), moment grouping + held-draw ledger (`moments.gd`), pure table interaction state (`interaction.gd`), TableDirector (`table_director.gd`), moment duration budget + base contract (`moment_durations.gd`, `moment_base.gd`) |
+| `game/` | Typed view model + reducer (`view.gd`), ingestion (`view_fold.gd`), card names EN+ZH (`cards.gd`), locale dictionaries EN+ZH + Godot extras (`messages.gd`), log formatting/strip merge (`log_format.gd`), moment grouping + held-draw ledger (`moments.gd`), pure table interaction state (`interaction.gd`), TableDirector (`table_director.gd`), moment duration budget + base contract (`moment_durations.gd`, `moment_base.gd`) |
 | `game/moments/` | Reusable moment `.tscn` pieces (deal, draw, play, discard, reveal, peek, guard, baron, eliminate, round/match banners, token fly) |
-| `scripts/` | `export_macos.sh` (unsigned `.app` + zip into gitignored `builds/`) |
+| `scripts/` | `export_macos.sh` (unsigned `.app` + zip into gitignored `builds/`) and `build_cjk_fonts.py` (regenerates the bundled Noto CJK subsets from google/fonts via fonttools) |
 | `tests/` | Zero-addon headless runner (`run.gd`), base class (`test_case.gd`), transport stub (`stub_transport.gd`), moment stub (`stub_moment.gd`), `test_*.gd` suites |
-| `tests/fixtures/` | Server-generated JSON wire fixtures, expected views (TS reducer oracle), and the TS en message dictionary |
+| `tests/fixtures/` | Server-generated JSON wire fixtures, expected views (TS reducer oracle), and the TS message/card dictionaries in `messages-en.json` / `messages-zh.json` |
 | `.godot/`, `builds/` | Gitignored import cache and export artifacts |
 
 ## Tests

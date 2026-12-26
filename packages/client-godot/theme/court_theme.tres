@@ -1,7 +1,7 @@
 [gd_resource type="Theme" format=3]
 
-[ext_resource type="FontFile" path="res://assets/fonts/CinzelDecorative-Bold.ttf" id="1_5ct03"]
-[ext_resource type="FontFile" path="res://assets/fonts/Inter-Variable.ttf" id="2_71j8u"]
+[ext_resource type="FontVariation" path="res://theme/display_font.tres" id="1_5ct03"]
+[ext_resource type="FontVariation" path="res://theme/hud_font.tres" id="2_71j8u"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_d43ws"]
 content_margin_left = 12.0
