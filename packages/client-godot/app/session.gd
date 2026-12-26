@@ -32,6 +32,9 @@ var status: String = STATUS_CONNECTING
 var player_name: String = ""
 var server_url: String = ""
 var reduced_motion: bool = false
+## Audio switches (persisted in Prefs, followed by the Audio manager).
+var music_on: bool = true
+var sfx_on: bool = true
 ## Active UI locale ("en" or "zh"); auto-detected from the OS until the
 ## player picks one in the settings sheet.
 var locale: String = "en"
@@ -81,6 +84,8 @@ func _init(p_transport: Variant = null, p_prefs: Prefs = null) -> void:
 	if _prefs.server_url != server_url:
 		_prefs.set_server_url(server_url)
 	reduced_motion = _prefs.reduced_motion
+	music_on = _prefs.music_on
+	sfx_on = _prefs.sfx_on
 	locale = _resolve_locale()
 	_transport.packet_received.connect(_on_packet)
 	_transport.disconnected.connect(_on_disconnected)
@@ -148,6 +153,20 @@ func set_reduced_motion(enabled: bool) -> void:
 		return
 	reduced_motion = enabled
 	_prefs.set_reduced_motion(enabled)
+	changed.emit()
+
+func set_music_on(enabled: bool) -> void:
+	if music_on == enabled:
+		return
+	music_on = enabled
+	_prefs.set_music_on(enabled)
+	changed.emit()
+
+func set_sfx_on(enabled: bool) -> void:
+	if sfx_on == enabled:
+		return
+	sfx_on = enabled
+	_prefs.set_sfx_on(enabled)
 	changed.emit()
 
 ## Locale a first launch uses: zh for a Chinese OS locale, else en.

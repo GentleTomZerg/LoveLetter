@@ -1,5 +1,6 @@
-## Parchment Settings sheet on Home: Server URL, Reduce motion, Language.
-## One diegetic note instead of a permanent browser-style settings form.
+## Parchment Settings sheet on Home: Server URL, Reduce motion, Music,
+## Sound effects, Language. One diegetic note instead of a permanent
+## browser-style settings form.
 extends Control
 
 signal closed
@@ -10,12 +11,14 @@ const LitButton = preload("res://theme/lit_button.gd")
 const CheckMark = preload("res://theme/check_mark.gd")
 const NetScript = preload("res://net/net.gd")
 
-const SHEET_RECT := Rect2(600, 325, 720, 430)
+const SHEET_RECT := Rect2(600, 265, 720, 550)
 
 var session = null
 var _built := false
 var _server_edit: LineEdit
 var _reduced: Control
+var _music: Control
+var _sfx: Control
 var _lang_en: Control
 var _lang_zh: Control
 var _close: Control
@@ -40,16 +43,27 @@ func _ensure_built() -> void:
 	_server_edit.add_theme_color_override("font_placeholder_color", Color(Paint.INK_SEPIA, 0.5))
 	_server_edit.add_theme_color_override("caret_color", Paint.INK_RED)
 	_server_edit.add_theme_color_override("selection_color", Color("#a11d1d", 0.28))
-	_server_edit.position = Vector2(880, 452)
+	_server_edit.position = Vector2(880, 392)
 	_server_edit.size = Vector2(380, 40)
 	_server_edit.text_submitted.connect(_on_url_submitted)
 	_server_edit.focus_exited.connect(_commit_server_url)
 	add_child(_server_edit)
 	_reduced = CheckMark.new()
-	_reduced.position = Vector2(1230, 536)
+	_reduced.position = Vector2(1230, 480)
 	_reduced.size = Vector2(30, 30)
 	_reduced.toggled.connect(_on_reduced_toggled)
 	add_child(_reduced)
+	_music = CheckMark.new()
+	_music.position = Vector2(1230, 536)
+	_music.size = Vector2(30, 30)
+	_music.toggled.connect(_on_music_toggled)
+	add_child(_music)
+	_sfx = CheckMark.new()
+	_sfx.name = "SfxCheck"
+	_sfx.position = Vector2(1230, 592)
+	_sfx.size = Vector2(30, 30)
+	_sfx.toggled.connect(_on_sfx_toggled)
+	add_child(_sfx)
 	_lang_en = LitButton.new()
 	add_child(_lang_en)
 	_lang_en.pressed.connect(func(): _set_locale("en"))
@@ -87,6 +101,8 @@ func _refresh() -> void:
 		return
 	_server_edit.text = session.server_url
 	_reduced.checked = session.reduced_motion
+	_music.checked = session.music_on
+	_sfx.checked = session.sfx_on
 	_layout()
 	queue_redraw()
 
@@ -104,15 +120,15 @@ func _layout() -> void:
 	_lang_zh.underline_hover = loc != "zh"
 	var w_zh := Paint.text_width("中文", 22, "hud") + 24.0
 	var w_en := Paint.text_width("EN", 22, "hud") + 24.0
-	_lang_zh.position = Vector2(1260.0 - w_zh, 610.0)
+	_lang_zh.position = Vector2(1260.0 - w_zh, 656.0)
 	_lang_zh.size = Vector2(w_zh, 44.0)
-	_lang_en.position = Vector2(1260.0 - w_zh - 14.0 - w_en, 610.0)
+	_lang_en.position = Vector2(1260.0 - w_zh - 14.0 - w_en, 656.0)
 	_lang_en.size = Vector2(w_en, 44.0)
 	var close_label: String = Messages.t(loc, "home.close")
 	_close.configure(close_label, 26, "display", Paint.INK_SEPIA, false, Paint.INK_RED)
 	_close.underline_hover = false
 	var cw := Paint.text_width(close_label, 26, "display") + 48.0
-	_close.position = Vector2(960.0 - cw * 0.5, 690.0)
+	_close.position = Vector2(960.0 - cw * 0.5, 750.0)
 	_close.size = Vector2(cw, 48.0)
 
 func _on_url_submitted(_text: String) -> void:
@@ -121,6 +137,16 @@ func _on_url_submitted(_text: String) -> void:
 func _on_reduced_toggled(checked: bool) -> void:
 	if session != null:
 		session.set_reduced_motion(checked)
+	_refresh()
+
+func _on_music_toggled(checked: bool) -> void:
+	if session != null:
+		session.set_music_on(checked)
+	_refresh()
+
+func _on_sfx_toggled(checked: bool) -> void:
+	if session != null:
+		session.set_sfx_on(checked)
 	_refresh()
 
 func _set_locale(value: String) -> void:
@@ -151,16 +177,18 @@ func _draw() -> void:
 		return
 	var loc: String = session.locale
 	draw_rect(Rect2(0, 0, 1920, 1080), Color(0.02, 0.01, 0.015, 0.35))
-	var sheet_size := Vector2(720, 430)
+	var sheet_size := Vector2(720, 550)
 	Paint.parchment(self, Vector2(960, 540), sheet_size, -0.008, true)
-	Paint.wax_seal(self, Vector2(960 + 360 - 66, 540 + 215 - 58), 34, "heart")
-	Paint.text_c(self, Messages.t(loc, "home.settings"), Vector2(960, 392), 34, Paint.INK_RED, "display")
+	Paint.wax_seal(self, Vector2(960 + 360 - 66, 540 + 275 - 58), 34, "heart")
+	Paint.text_c(self, Messages.t(loc, "home.settings"), Vector2(960, 332), 34, Paint.INK_RED, "display")
 	var left := 660.0
 	var right := 1260.0
-	Paint.text_l(self, Messages.t(loc, "home.serverUrl"), Vector2(left, 480), 24, Paint.INK, "hud")
-	draw_line(Vector2(left, 494), Vector2(right, 494), Color(Paint.INK_SEPIA, 0.45), 1.0)
+	Paint.text_l(self, Messages.t(loc, "home.serverUrl"), Vector2(left, 420), 24, Paint.INK, "hud")
+	draw_line(Vector2(left, 434), Vector2(right, 434), Color(Paint.INK_SEPIA, 0.45), 1.0)
 	if session.connection_error != "":
-		Paint.text_c(self, session.connection_error, Vector2(960, 520), 17, Paint.INK_RED, "hud")
-	Paint.text_l(self, Messages.t(loc, "home.reducedMotion"), Vector2(left, 556), 24, Paint.INK, "hud")
-	Paint.text_l(self, Messages.t(loc, "home.language"), Vector2(left, 632), 24, Paint.INK, "hud")
-	draw_line(Vector2(left, 664), Vector2(right - 190, 664), Color(Paint.INK_SEPIA, 0.25), 1.0)
+		Paint.text_c(self, session.connection_error, Vector2(960, 462), 17, Paint.INK_RED, "hud")
+	Paint.text_l(self, Messages.t(loc, "home.reducedMotion"), Vector2(left, 500), 24, Paint.INK, "hud")
+	Paint.text_l(self, Messages.t(loc, "home.music"), Vector2(left, 556), 24, Paint.INK, "hud")
+	Paint.text_l(self, Messages.t(loc, "home.soundEffects"), Vector2(left, 612), 24, Paint.INK, "hud")
+	Paint.text_l(self, Messages.t(loc, "home.language"), Vector2(left, 678), 24, Paint.INK, "hud")
+	draw_line(Vector2(left, 710), Vector2(right - 190, 710), Color(Paint.INK_SEPIA, 0.25), 1.0)

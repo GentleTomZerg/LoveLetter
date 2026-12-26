@@ -23,6 +23,7 @@ const DrawerScript = preload("res://theme/table_drawer.gd")
 const CARD_BACK := "res://assets/cards/back-light.png"
 
 var session = null
+var audio = null
 var interaction = Interaction.new()
 var director = null
 var story_state = Moments.initial_state()
@@ -46,6 +47,8 @@ var _error_text := ""
 var _error_generation := 0
 var _last_locale := ""
 var _story_empty := false
+var _round_verdict_key := ""
+var _match_verdict_key := ""
 
 var _table_layer: Control
 var _round_label: Label
@@ -134,7 +137,7 @@ func _ensure_initialized() -> void:
 	add_child(director)
 	director.stage = _moment_layer
 	director.context_provider = Callable(self, "_moment_context")
-	director.moment_started.connect(func(_m): _on_story_changed())
+	director.moment_started.connect(_on_moment_started)
 	director.moment_finished.connect(func(_m): _on_story_changed())
 	director.drained.connect(_on_story_changed)
 	_leave_button.pressed.connect(_on_leave_pressed)
@@ -161,11 +164,12 @@ func _ensure_initialized() -> void:
 	if session != null:
 		_refresh()
 
-func bind(p_session) -> void:
+func bind(p_session, p_audio = null) -> void:
 	_ensure_initialized()
 	if session != null and session.changed.is_connected(_refresh):
 		session.changed.disconnect(_refresh)
 	session = p_session
+	audio = p_audio
 	if session == null:
 		return
 	session.changed.connect(_refresh)
@@ -397,6 +401,8 @@ func _advance_story(view: View.ViewState) -> void:
 		_story_room = view.room_code
 		_seen_log_id = Moments.max_log_id(view.log)
 		story_state = Moments.initial_state()
+		_round_verdict_key = ""
+		_match_verdict_key = ""
 		director.clear()
 		return
 	var max_id := Moments.max_log_id(view.log)
@@ -422,7 +428,11 @@ func _reset_story() -> void:
 	_story_room = ""
 	_seen_log_id = 0
 	story_state = Moments.initial_state()
+	_round_verdict_key = ""
+	_match_verdict_key = ""
 	display_view = null
+	if audio != null:
+		audio.stop_cues()
 	if director != null:
 		director.clear()
 
@@ -442,6 +452,14 @@ func _on_story_changed() -> void:
 		_needs_refresh = true
 		return
 	_refresh()
+
+## Sound follows each narrated card beat. Reduce motion drains a whole burst of
+## moments in one frame, so action cues are suppressed there (verdict stings
+## still play from the overlay path).
+func _on_moment_started(moment) -> void:
+	if audio != null and session != null and not session.reduced_motion:
+		audio.play_moment(str(moment.kind))
+	_on_story_changed()
 
 func _seat_positions(others: Array) -> Array:
 	var count := others.size() + 1
@@ -1056,9 +1074,21 @@ func _player_name(id: String, view: View.ViewState) -> String:
 func _refresh_overlays(view: View.ViewState) -> void:
 	var loc := _loc()
 	var busy: bool = director.is_busy()
+	if view.phase == "round" or view.phase == "lobby":
+		if _round_verdict_key != "" or _match_verdict_key != "":
+			if audio != null:
+				audio.stop_cues()
+		_round_verdict_key = ""
+		_match_verdict_key = ""
 	var show_round: bool = view.phase == "roundEnded" and not busy and not _leave_overlay.visible
 	_round_overlay.visible = show_round
 	if show_round:
+		var round_key := str(view.round_number)
+		if round_key != _round_verdict_key:
+			_round_verdict_key = round_key
+			if audio != null:
+				audio.stop_cues()
+				audio.play_verdict("roundEnded", view.round_winner_ids.has(_self_id()))
 		var names: Array = []
 		for winner_id in view.round_winner_ids:
 			names.append(_player_name(winner_id, view))
@@ -1081,6 +1111,11 @@ func _refresh_overlays(view: View.ViewState) -> void:
 	var show_match: bool = view.phase == "matchEnded" and view.match_winner_id != null and not busy and not _leave_overlay.visible
 	_match_overlay.visible = show_match
 	if show_match:
+		if _match_verdict_key == "":
+			_match_verdict_key = "shown"
+			if audio != null:
+				audio.stop_cues()
+				audio.play_verdict("matchEnded", str(view.match_winner_id) == _self_id())
 		var winner_name := _player_name(str(view.match_winner_id), view)
 		_match_label_end.text = Messages.t(loc, "game.matchWon", {"name": winner_name})
 		_match_rematch_label.text = Messages.t(loc, "game.matchRematch", {"count": view.token_target})

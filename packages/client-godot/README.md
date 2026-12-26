@@ -47,7 +47,8 @@ godot --editor --path packages/client-godot
 - **Localization** — the client speaks English and Simplified Chinese (`EN/中文` chip on Home, Language row in the Settings sheet). The locale auto-detects from `OS.get_locale()` on first launch and a manual choice persists in `user://`. Chinese glyphs come from bundled OFL Noto fallbacks (see `theme/fonts.gd` and ADR-0015); rerun `python3 scripts/build_cjk_fonts.py` (needs `pip install fonttools`) if new copy uses characters outside GB2312.
 - **Screens** — "the table before the deal": Home Foyer (rose hero), Lobby Table set (seats at game positions), Game Heart hub (shared kitty at table centre, 2/3/4 seat ring), unified right-hand Chronicle | Chat drawer, felt verdicts + parchment leave confirm. Decisions G18–G24 in `DESIGN.md`.
 - **Card moments** — Draw A hold-and-land, Action C hub sentence (`<Actor> [card] → <Target>`), Guard A claim at the accused seat, Baron B verdict at the loser's seat, Elimination B candle-dies, and double-click-to-play (no Play chip). Decisions G25–G31, ADR-0016.
-- **Prototypes** — `npm run godot:redesign` opens the throwaway redesign prototype (keys `1`–`4` surfaces, `H` hero art, `L` locale), and `npm run godot:anim` the card-moment animation prototype. See `prototype/README.md`.
+- **Sound** — CC0 medieval theme (RandomMind *Minstrel Dance*) plus per-moment cue stings for draw / play / discard / reveal / out, and round / match win-lose verdicts. `Music` and `Sound effects` ink checks live in the parchment Settings sheet and persist in `user://`; source/provenance in `assets/audio/CREDITS.md`. Decision G32 in `DESIGN.md`.
+- **Prototypes** — `npm run godot:redesign` opens the throwaway redesign prototype (keys `1`–`4` surfaces, `H` hero art, `L` locale), `npm run godot:audio` the audio audition prototype, and `npm run godot:anim` the card-moment animation prototype. See `prototype/README.md`.
 
 ## Layout
 
@@ -55,9 +56,10 @@ godot --editor --path packages/client-godot
 |---|---|
 | `project.godot` | 1920×1080 16:9 stage, `canvas_items` stretch, aspect keep (Godot default), GL Compatibility, main scene `main.tscn` |
 | `main.tscn`, `main.gd` | App shell: owns the `Session`, polls it each frame, routes Home vs room |
-| `app/` | `prefs.gd` (`user://` settings/identity persistence) and `session.gd` (connection/identity controller) |
+| `app/` | `prefs.gd` (`user://` settings/identity persistence), `session.gd` (connection/identity controller), and `audio.gd` (theme + cue manager) |
 | `screens/` | Screen scenes + scripts (`home.tscn` / `home.gd`, `lobby.tscn` / `lobby.gd`, `game.tscn` / `game.gd`) and the parchment `settings_sheet.gd` |
 | `assets/cards/` | Existing rank-keyed card PNGs, backs, and logo (art unchanged) |
+| `assets/audio/` | Chosen CC0 theme loop + cue stings with `CREDITS.md` (source URLs) |
 | `assets/fonts/` | Bundled OFL fonts — Cinzel Decorative (display) + Inter (HUD), plus Noto Serif SC Bold / Noto Sans SC Medium CJK fallback subsets — with licenses |
 | `theme/` | `palette.gd` (oxblood & gold palette), `fonts.gd` + `display_font.tres` / `hud_font.tres` (Latin faces with bundled CJK fallbacks), `court_theme.tres` (`Theme`), `seat_layout.gd` (shared 1920×1080 ring/hub coordinates), borderless controls (`lit_button.gd`, `seal_button.gd`, `code_entry.gd`, `check_mark.gd`), `hero_art.gd` (code-drawn rose hero), `table_drawer.gd` (non-modal Chronicle/Chat drawer), `verdict_backdrop.gd`, plus older court widgets (`court_style.gd`, `court_backdrop.gd`/shader, `ornate_frame.gd`, `table_surface.gd`, `token_seals.gd`, `seat_medallion.gd`) |
 | `net/` | Wire protocol packet classes (`packets.gd`) and WebSocket transport (`net.gd`) |

@@ -10,6 +10,19 @@ const EXPECTED_CARD_FILES := [
 	"back-deep.png", "back-light.png", "logo.png",
 ]
 
+const EXPECTED_AUDIO_FILES := [
+	"res://assets/audio/music/minstrel-dance.mp3",
+	"res://assets/audio/sfx/card-slide-1.ogg",
+	"res://assets/audio/sfx/card-place-1.ogg",
+	"res://assets/audio/sfx/card-shove-2.ogg",
+	"res://assets/audio/sfx/bell-ding-1.mp3",
+	"res://assets/audio/sfx/heavy-bell-002.ogg",
+	"res://assets/audio/sfx/jingle-steel-01.ogg",
+	"res://assets/audio/sfx/lose-game-short.ogg",
+	"res://assets/audio/sfx/victory-theme.mp3",
+	"res://assets/audio/sfx/defeat-theme.mp3",
+]
+
 const EXPECTED_FONT_FILES := [
 	"res://assets/fonts/CinzelDecorative-Bold.ttf",
 	"res://assets/fonts/Inter-Variable.ttf",
@@ -48,3 +61,15 @@ func test_bundled_fonts_render_chinese_through_fallbacks() -> void:
 	assert_true(hud.has_char("房".unicode_at(0)))
 	assert_true(display.get_string_size("侍女", HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x > 30.0)
 	assert_true(hud.get_string_size("房间代码", HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x > 40.0)
+
+func test_selected_audio_assets_exist_load_and_carry_credits() -> void:
+	for path in EXPECTED_AUDIO_FILES:
+		assert_true(FileAccess.file_exists(path), "missing %s" % path)
+		var stream := load(path) as AudioStream
+		assert_true(stream != null, "not an AudioStream: %s" % path)
+		if stream != null:
+			assert_true(stream.get_length() > 0.05, "empty audio: %s" % path)
+	assert_true(FileAccess.file_exists("res://assets/audio/CREDITS.md"), "audio credits must be bundled")
+	var credits := FileAccess.get_file_as_string("res://assets/audio/CREDITS.md")
+	assert_contains(credits, "CC0")
+	assert_contains(credits, "Minstrel Dance")

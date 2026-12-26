@@ -227,3 +227,40 @@ Questions to answer while flipping:
 3. Baron: A, B, or C — which shows the comparison and the loser without ever showing the hidden winner's card?
 4. Out: A (tip), B (candle), or C (sweep) — which reads unmistakably as "Wren is out"?
 5. Action: A (light thread), B (card on the target), or C (hub sentence) — which makes "Priya used Guard on Wren" unmistakable for every player watching someone else act?
+
+---
+
+# THROWAWAY PROTOTYPE — audio audition (round 6)
+
+Picks the medieval theme music and per-cue sound effects before audio is wired
+into the real client (DESIGN.md G14). All 40 candidate files are CC0 and live in
+`prototype/audio/`; provenance is in `prototype/audio/CREDITS.md`.
+
+Run:
+
+```bash
+npm run godot:audio
+# or: godot --path packages/client-godot res://prototype/audio_prototype.tscn
+```
+
+Controls:
+
+- **Click a theme row** — plays that loop; click the playing row again to pause/resume
+- **Click a sound chip** — auditions it and makes it the cue for that moment
+- `Space` play/pause theme · `1`–`6` pick theme
+- `Enter` **Hear the table** (duck music, play draw → play → discard → reveal → out with the current choices)
+- `C` **Copy choice** — copies the plain-text selection to the clipboard; paste it back to the assistant
+- `Esc` quit
+
+What is on offer:
+
+| Section | Rows | Candidates |
+|---|---|---|
+| Theme music | 6 loops | Minstrel Dance, The Old Tower Inn, King's Feast, Rejoicing, A New Town (harp solo), The Lord's Court |
+| Table cues | Draw · Play · Discard · Reveal · Eliminated | Kenney card foley (slide/fan/place/shove), PWL bell dings, Kenney heavy bell / wood / soft impacts |
+| Round & match | Round won · Round lost · Match won · Match lost | Kenney steel/pizzicato jingles, organ fanfare, RandomMind Victory/Defeat Themes, short win/lose clips |
+
+Each cue starts on the recommended default; the lit chip is the current choice.
+`--shot=/path.png` is supported for dev screenshots like the other prototypes.
+
+**Decided (2026-12-26):** Draw **A**, Guard **A**, Baron **B**, Elimination **B**, Action **C** — implemented in the real moment scenes (ADR-0016, DESIGN G25–G31).

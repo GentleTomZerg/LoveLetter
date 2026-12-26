@@ -3,11 +3,13 @@
 extends Control
 
 const SessionScript = preload("res://app/session.gd")
+const AudioScript = preload("res://app/audio.gd")
 const HomeScene = preload("res://screens/home.tscn")
 const LobbyScene = preload("res://screens/lobby.tscn")
 const GameScene = preload("res://screens/game.tscn")
 
 var session
+var audio
 var _home: Control
 var _lobby: Control
 var _game: Control
@@ -17,6 +19,10 @@ func _ready() -> void:
 		get_window().title = "Love Letter"
 		get_window().min_size = Vector2i(960, 540)
 	session = SessionScript.new()
+	audio = AudioScript.new()
+	audio.name = "Audio"
+	add_child(audio)
+	audio.bind(session)
 	_home = HomeScene.instantiate()
 	add_child(_home)
 	_home.bind(session)
@@ -25,9 +31,10 @@ func _ready() -> void:
 	_lobby.bind(session)
 	_game = GameScene.instantiate()
 	add_child(_game)
-	_game.bind(session)
+	_game.bind(session, audio)
 	session.changed.connect(_refresh)
 	session.start()
+	audio.start_music()
 	_refresh()
 
 func _process(_delta: float) -> void:

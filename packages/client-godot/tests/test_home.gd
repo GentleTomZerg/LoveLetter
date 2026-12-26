@@ -176,6 +176,33 @@ func test_home_settings_sheet_edits_url_motion_and_language() -> void:
 	home.free()
 	_cleanup(prefs)
 
+func test_home_settings_sheet_toggles_music_and_sound_effects() -> void:
+	var parts := _open_session("sound")
+	var session = parts[0]
+	var prefs: Prefs = parts[2]
+	var home := _mount_home(session)
+	home.settings_button.pressed.emit()
+	assert_true(home.settings_sheet._music.checked)
+	assert_true(home.settings_sheet._sfx.checked)
+	home.settings_sheet._music.checked = false
+	home.settings_sheet._music.toggled.emit(false)
+	assert_false(session.music_on)
+	assert_false(prefs.music_on)
+	assert_false(home.settings_sheet._music.checked)
+	home.settings_sheet._sfx.checked = false
+	home.settings_sheet._sfx.toggled.emit(false)
+	assert_false(session.sfx_on)
+	assert_false(prefs.sfx_on)
+	var reloaded := Prefs.new(prefs.path)
+	assert_false(reloaded.music_on)
+	assert_false(reloaded.sfx_on)
+	home.settings_sheet._music.checked = true
+	home.settings_sheet._music.toggled.emit(true)
+	assert_true(session.music_on)
+	assert_true(prefs.music_on)
+	home.free()
+	_cleanup(prefs)
+
 func test_home_room_closed_notice_and_retry() -> void:
 	var parts := _open_session("closed")
 	var session = parts[0]
