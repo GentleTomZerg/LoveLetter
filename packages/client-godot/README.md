@@ -52,7 +52,7 @@ godot --editor --path packages/client-godot
 | `screens/` | Screen scenes + scripts (`home.tscn` / `home.gd`, `lobby.tscn` / `lobby.gd`, `game.tscn` / `game.gd`) |
 | `assets/cards/` | Existing rank-keyed card PNGs, backs, and logo (art unchanged) |
 | `assets/fonts/` | Bundled OFL fonts — Cinzel Decorative (display) + Inter (HUD) — with licenses |
-| `theme/` | `palette.gd` (oxblood & gold palette) and `court_theme.tres` (`Theme` skeleton) |
+| `theme/` | `palette.gd` (oxblood & gold palette), `court_theme.tres` (`Theme`), shared court widgets (`court_style.gd`, `court_backdrop.gd`/shader, `ornate_frame.gd`, `table_surface.gd`, `token_seals.gd`, `seat_medallion.gd`) |
 | `net/` | Wire protocol packet classes (`packets.gd`) and WebSocket transport (`net.gd`) |
 | `game/` | Typed view model + reducer (`view.gd`), ingestion (`view_fold.gd`), card names (`cards.gd`), locale dictionaries (`messages.gd`), log formatting/strip merge (`log_format.gd`), moment grouping + held-draw ledger (`moments.gd`), pure table interaction state (`interaction.gd`), TableDirector (`table_director.gd`), moment duration budget + base contract (`moment_durations.gd`, `moment_base.gd`) |
 | `game/moments/` | Reusable moment `.tscn` pieces (deal, draw, play, discard, reveal, peek, guard, baron, eliminate, round/match banners, token fly) |

@@ -7,9 +7,11 @@
 extends Control
 
 const Messages = preload("res://game/messages.gd")
+const CourtStyle = preload("res://theme/court_style.gd")
+const Palette = preload("res://theme/palette.gd")
 const NetScript = preload("res://net/net.gd")
 
-const LOCALE := "en"
+const LOCALE := Messages.DEFAULT_LOCALE
 
 var session = null
 var _syncing := false
@@ -79,6 +81,7 @@ func _ensure_initialized() -> void:
 	_code_edit = %CodeEdit
 	_join_button = %JoinButton
 	_set_static_texts()
+	_style_surfaces()
 	_capacity_option.clear()
 	_capacity_option.add_item("2")
 	_capacity_option.add_item("3")
@@ -135,6 +138,40 @@ func _set_static_texts() -> void:
 	_retry_button.text = Messages.t(LOCALE, "app.retry")
 	_back_home_button.text = Messages.t(LOCALE, "app.backHome")
 
+func _style_surfaces() -> void:
+	_tagline.add_theme_font_size_override("font_size", 24)
+	_tagline.add_theme_color_override("font_color", CourtStyle.PARCHMENT_DIM)
+	for card_path in ["Margin/Layout/CardsRow/StartCard", "Margin/Layout/CardsRow/JoinCard"]:
+		var card = get_node_or_null(card_path)
+		if card is PanelContainer:
+			CourtStyle.apply_panel(card, Color(0.08, 0.03, 0.037, 0.86), Palette.GOLD, 2, 18, 18, 24, 20)
+	CourtStyle.apply_panel(_room_closed_panel, Color("#1b0b10"), Palette.GOLD, 2, 16, 14, 22, 18)
+	CourtStyle.apply_panel(_error_banner, Color("#4a1216"), CourtStyle.GOLD_BRIGHT, 2, 12, 8, 16, 10)
+	CourtStyle.style_button(_create_button, "primary")
+	CourtStyle.style_button(_join_button, "primary")
+	CourtStyle.style_button(_retry_button, "primary")
+	CourtStyle.style_button(_code_toggle, "ghost")
+	CourtStyle.style_button(_back_home_button, "ghost")
+	CourtStyle.style_input(_server_url_edit)
+	CourtStyle.style_input(_name_edit)
+	CourtStyle.style_input(_code_edit)
+	for title in [_start_title, _join_title]:
+		title.add_theme_font_override("font", load("res://assets/fonts/CinzelDecorative-Bold.ttf"))
+		title.add_theme_font_size_override("font_size", 34)
+		title.add_theme_color_override("font_color", Palette.GOLD)
+	for label in [_name_label, _server_url_label, _players_label, _open_tables_label]:
+		label.add_theme_font_size_override("font_size", 21)
+		label.add_theme_color_override("font_color", CourtStyle.PARCHMENT_DIM)
+	_open_tables_label.add_theme_color_override("font_color", Palette.GOLD)
+	_reduced_motion.add_theme_font_size_override("font_size", 20)
+	_no_rooms_label.add_theme_font_size_override("font_size", 20)
+	_no_rooms_label.add_theme_color_override("font_color", CourtStyle.PARCHMENT_DIM)
+	_status_label.add_theme_font_size_override("font_size", 21)
+	_room_closed_label.add_theme_font_size_override("font_size", 22)
+	_room_list_scroll.add_theme_constant_override("separation", 6)
+	_tagline.add_theme_color_override("font_color", CourtStyle.PARCHMENT_DIM)
+
+
 func _refresh() -> void:
 	if session == null:
 		return
@@ -189,6 +226,8 @@ func _refresh_rooms(can_join: bool) -> void:
 			var button := Button.new()
 			button.text = "%s   %s   %d/%d" % [names_text, room.code, room.seated, room.capacity]
 			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			CourtStyle.style_button(button, "ghost")
+			button.add_theme_font_size_override("font_size", 19)
 			button.pressed.connect(_on_room_pressed.bind(room.code))
 			_room_list.add_child(button)
 			_room_buttons.append(button)

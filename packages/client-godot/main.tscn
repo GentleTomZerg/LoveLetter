@@ -1,7 +1,9 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://main.gd" id="1_main"]
 [ext_resource type="Theme" path="res://theme/court_theme.tres" id="2_theme"]
+[ext_resource type="Script" path="res://theme/court_backdrop.gd" id="3_backdrop"]
+[ext_resource type="Script" path="res://theme/ornate_frame.gd" id="4_frame"]
 
 [node name="Main" type="Control"]
 layout_mode = 3
@@ -13,11 +15,23 @@ grow_vertical = 2
 theme = ExtResource("2_theme")
 script = ExtResource("1_main")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Backdrop" type="ColorRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.23137255, 0.050980393, 0.078431375, 1)
+mouse_filter = 2
+color = Color(0.07058824, 0.019607844, 0.02745098, 1)
+script = ExtResource("3_backdrop")
+
+[node name="OrnateFrame" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("4_frame")

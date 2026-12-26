@@ -15,6 +15,9 @@ const LogFormat = preload("res://game/log_format.gd")
 const Messages = preload("res://game/messages.gd")
 const Cards = preload("res://game/cards.gd")
 const Palette = preload("res://theme/palette.gd")
+const CourtStyle = preload("res://theme/court_style.gd")
+const SeatMedallion = preload("res://theme/seat_medallion.gd")
+const TokenSeals = preload("res://theme/token_seals.gd")
 
 const LOCALE := "en"
 const CARD_BACK := "res://assets/cards/back-light.png"
@@ -46,6 +49,7 @@ var _log_strip: Button
 var _leave_button: Button
 var _error_banner: Button
 var _reconnect_banner: Label
+var _meta_panel: PanelContainer
 var _table_ring: Control
 var _center_table: PanelContainer
 var _deck_stack: TextureRect
@@ -58,7 +62,7 @@ var _guard_chips: HBoxContainer
 var _own_dock: PanelContainer
 var _own_header: HBoxContainer
 var _own_name: Label
-var _own_tokens: Label
+var _own_tokens: HBoxContainer
 var _own_badges: HBoxContainer
 var _own_cards: HBoxContainer
 var _own_hand_info: HBoxContainer
@@ -102,6 +106,7 @@ func _ensure_initialized() -> void:
 	_leave_button = %LeaveButton
 	_error_banner = %ErrorBanner
 	_reconnect_banner = %ReconnectBanner
+	_meta_panel = %MetaPanel
 	_table_ring = %TableRing
 	_center_table = %CenterTable
 	_deck_stack = %DeckStack
@@ -168,6 +173,7 @@ func _ensure_initialized() -> void:
 	_leave_cancel_button.pressed.connect(_close_leave)
 	_leave_confirm_button.pressed.connect(_confirm_leave)
 	_set_static_texts()
+	_style_surfaces()
 	if session != null:
 		_refresh()
 
@@ -180,6 +186,93 @@ func bind(p_session) -> void:
 		return
 	session.changed.connect(_refresh)
 	_refresh()
+
+func _style_surfaces() -> void:
+	CourtStyle.apply_panel(_own_dock, Color("#211016"), Palette.GOLD, 3, 20, 20, 20, 10)
+	CourtStyle.apply_panel(_choice_slot, Color("#1b0d11"), Palette.GOLD, 2, 14, 12, 20, 10)
+	CourtStyle.apply_panel(_center_table, Color(0.065, 0.022, 0.028, 0.38), Color(Palette.GOLD, 0.38), 1, 26, 16, 26, 14)
+	CourtStyle.apply_panel(_meta_panel, Color("#1a0c10"), Color(Palette.GOLD, 0.72), 2, 12, 6, 18, 6)
+	CourtStyle.style_button(_log_strip, "ghost")
+	_log_strip.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_log_strip.clip_text = true
+	_log_strip.add_theme_font_size_override("font_size", 24)
+	CourtStyle.style_button(_leave_button, "danger")
+	_leave_button.add_theme_font_size_override("font_size", 20)
+	CourtStyle.style_button(_error_banner, "danger")
+	_error_banner.add_theme_font_size_override("font_size", 22)
+	_room_label.add_theme_color_override("font_color", CourtStyle.PARCHMENT_DIM)
+	_room_label.add_theme_font_size_override("font_size", 21)
+	_round_label.add_theme_color_override("font_color", Palette.GOLD)
+	_round_label.add_theme_font_size_override("font_size", 22)
+	_deck_label.add_theme_color_override("font_color", CourtStyle.GOLD_BRIGHT)
+	_deck_label.add_theme_font_size_override("font_size", 22)
+	_own_name.add_theme_color_override("font_color", CourtStyle.GOLD_BRIGHT)
+	_own_name.add_theme_font_size_override("font_size", 30)
+	_turn_banner.add_theme_color_override("font_color", CourtStyle.GOLD_BRIGHT)
+	_turn_banner.add_theme_color_override("font_outline_color", Color("#160709"))
+	_turn_banner.add_theme_constant_override("outline_size", 6)
+	_turn_banner.add_theme_font_size_override("font_size", 24)
+	_choice_hint.add_theme_color_override("font_color", Palette.PARCHMENT)
+	_choice_hint.add_theme_font_size_override("font_size", 25)
+	_empty_hand.add_theme_color_override("font_color", CourtStyle.PARCHMENT_DIM)
+	_empty_hand.add_theme_font_size_override("font_size", 23)
+	_reconnect_banner.add_theme_color_override("font_color", CourtStyle.GOLD_BRIGHT)
+	_reconnect_banner.add_theme_color_override("font_outline_color", Color("#160709"))
+	_reconnect_banner.add_theme_constant_override("outline_size", 5)
+	_reconnect_banner.add_theme_font_size_override("font_size", 22)
+	# Own seat medallion once, at the head of the dock.
+	_own_name.add_theme_font_override("font", load("res://assets/fonts/CinzelDecorative-Bold.ttf"))
+	var self_medallion = SeatMedallion.new()
+	self_medallion.name = "OwnMedallion"
+	self_medallion.setup(Messages.t(LOCALE, "common.you"), false, true)
+	_own_header.add_child(self_medallion)
+	_own_header.move_child(self_medallion, 0)
+	# Chat pill sits as a dark glass tab.
+	CourtStyle.style_button(_chat_pill, "ghost")
+	_chat_pill.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_chat_pill.clip_text = true
+	_chat_pill.add_theme_font_size_override("font_size", 20)
+	# Overlay panels + dialogs.
+	for panel_path in [
+		"Overlays/LogOverlay/Panel",
+		"Overlays/ChatOverlay/Panel",
+		"Overlays/RoundEndOverlay/Panel",
+		"Overlays/MatchEndOverlay/Panel",
+		"Overlays/LeaveOverlay/Panel",
+	]:
+		var panel_node = get_node_or_null(panel_path)
+		if panel_node is PanelContainer:
+			CourtStyle.apply_panel(panel_node, Color("#170a0d"), Palette.GOLD, 3, 20, 26, 26, 22)
+	for title_path in [
+		"Overlays/LogOverlay/Panel/Box/Header/Title",
+		"Overlays/ChatOverlay/Panel/Box/Header/Title",
+	]:
+		var title = get_node_or_null(title_path)
+		if title is Label:
+			title.add_theme_font_size_override("font_size", 42)
+			title.add_theme_color_override("font_color", CourtStyle.GOLD_BRIGHT)
+	for panel_title in []:
+		pass
+	_log_close.text = Messages.t(LOCALE, "chat.close")
+	_chat_close.text = Messages.t(LOCALE, "chat.close")
+	CourtStyle.style_button(_log_close, "ghost")
+	CourtStyle.style_button(_chat_close, "ghost")
+	CourtStyle.style_button(_chat_send, "primary")
+	CourtStyle.style_input(_chat_input)
+	CourtStyle.style_button(_next_round_button, "primary")
+	CourtStyle.style_button(_rematch_button, "primary")
+	CourtStyle.style_button(_leave_cancel_button, "ghost")
+	CourtStyle.style_button(_leave_confirm_button, "danger")
+	_round_label_end.add_theme_font_size_override("font_size", 32)
+	_round_label_end.add_theme_color_override("font_color", Palette.PARCHMENT)
+	_round_reason_label.add_theme_font_size_override("font_size", 24)
+	_round_reason_label.add_theme_color_override("font_color", CourtStyle.GOLD_BRIGHT)
+	_match_label_end.add_theme_font_size_override("font_size", 32)
+	_match_label_end.add_theme_color_override("font_color", Palette.PARCHMENT)
+	_leave_confirm_label.add_theme_font_size_override("font_size", 26)
+	_leave_confirm_label.add_theme_color_override("font_color", Palette.PARCHMENT)
+	# Style the chat send button text capitalization? keep messages verbatim.
+
 
 func _set_static_texts() -> void:
 	_leave_button.text = Messages.t(LOCALE, "game.leaveGame")
@@ -361,7 +454,7 @@ func _refresh_center(view: View.ViewState) -> void:
 		child.queue_free()
 	for card in view.face_up_removed:
 		var thumb := _card_texture(card.rank)
-		thumb.custom_minimum_size = Vector2(90, 129)
+		thumb.custom_minimum_size = Vector2(106, 152)
 		thumb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		thumb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		thumb.tooltip_text = Messages.t(LOCALE, "game.faceUp")
@@ -424,97 +517,114 @@ func _ring_positions(count: int) -> Array:
 func _position_seat(panel: Control, position: String) -> void:
 	panel.anchor_top = 0.0
 	panel.anchor_bottom = 0.0
-	panel.offset_top = 20.0
-	panel.offset_bottom = 250.0
+	panel.offset_top = 8.0
+	panel.offset_bottom = 130.0
 	match position:
 		"tl":
-			panel.anchor_left = 0.02
-			panel.anchor_right = 0.02
+			panel.anchor_left = 0.018
+			panel.anchor_right = 0.018
 			panel.offset_left = 0.0
-			panel.offset_right = 460.0
+			panel.offset_right = 380.0
 		"top":
 			panel.anchor_left = 0.5
 			panel.anchor_right = 0.5
-			panel.offset_left = -230.0
-			panel.offset_right = 230.0
+			panel.offset_left = -190.0
+			panel.offset_right = 190.0
 		"tr":
-			panel.anchor_left = 0.98
-			panel.anchor_right = 0.98
-			panel.offset_left = -460.0
+			panel.anchor_left = 0.982
+			panel.anchor_right = 0.982
+			panel.offset_left = -380.0
 			panel.offset_right = 0.0
 
 func _make_seat(player: View.PlayerView, view: View.ViewState, away: Array, _is_self: bool) -> PanelContainer:
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(440, 220)
+	panel.custom_minimum_size = Vector2(360, 122)
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	panel.gui_input.connect(_on_seat_gui_input.bind(player.id))
 	panel.set_meta("player_id", player.id)
-	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 6)
-	panel.add_child(vbox)
-	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 10)
-	vbox.add_child(head)
+	var root := VBoxContainer.new()
+	root.add_theme_constant_override("separation", 4)
+	panel.add_child(root)
+	# Top row: medallion + name/tokens + hand info.
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 10)
+	root.add_child(top)
+	var medallion = SeatMedallion.new()
+	medallion.setup(player.name, player.robot, false)
+	top.add_child(medallion)
+	var identity := VBoxContainer.new()
+	identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	identity.add_theme_constant_override("separation", 2)
+	top.add_child(identity)
 	var name_label := Label.new()
 	name_label.name = "Name"
 	name_label.text = player.name
-	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_label.clip_text = true
-	head.add_child(name_label)
-	var tokens := Label.new()
-	tokens.name = "Tokens"
-	tokens.text = "♥ %d / %d" % [player.tokens, view.token_target]
-	tokens.tooltip_text = Messages.t(LOCALE, "table.tokensTitle")
-	head.add_child(tokens)
-	var badges := HBoxContainer.new()
-	badges.name = "Badges"
-	badges.add_theme_constant_override("separation", 6)
-	vbox.add_child(badges)
-	if player.robot:
-		badges.add_child(_badge(Messages.t(LOCALE, "table.robot")))
-	if view.current_turn == player.id and view.phase == "round":
-		badges.add_child(_badge(Messages.t(LOCALE, "table.turn")))
-	if player.is_protected:
-		badges.add_child(_badge(Messages.t(LOCALE, "table.protected")))
-	if player.out:
-		badges.add_child(_badge(Messages.t(LOCALE, "table.out")))
-	if away.has(player.id):
-		badges.add_child(_badge(Messages.t(LOCALE, "table.reconnecting")))
-	var cards := HBoxContainer.new()
-	cards.name = "Cards"
-	cards.add_theme_constant_override("separation", 8)
-	vbox.add_child(cards)
-	var pile := HBoxContainer.new()
-	pile.name = "Pile"
-	pile.add_theme_constant_override("separation", 3)
-	pile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	pile.tooltip_text = Messages.t(LOCALE, "table.discards", {"count": player.discard_pile.size()})
-	cards.add_child(pile)
-	for card in player.discard_pile:
-		var thumb := _card_texture(card.rank)
-		thumb.custom_minimum_size = Vector2(44, 63)
-		thumb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		thumb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		pile.add_child(thumb)
+	name_label.add_theme_font_size_override("font_size", 21)
+	name_label.add_theme_color_override("font_color", Palette.PARCHMENT)
+	identity.add_child(name_label)
+	var tokens_row := HBoxContainer.new()
+	tokens_row.name = "Tokens"
+	identity.add_child(tokens_row)
+	CourtStyle.fill_token_row(tokens_row, player.tokens, view.token_target)
 	var hand_info := HBoxContainer.new()
 	hand_info.name = "HandInfo"
 	hand_info.add_theme_constant_override("separation", 4)
 	hand_info.tooltip_text = Messages.t(LOCALE, "table.handTitle", {"count": player.hand_count})
-	cards.add_child(hand_info)
+	top.add_child(hand_info)
 	var backs := HBoxContainer.new()
-	backs.add_theme_constant_override("separation", -8)
+	backs.add_theme_constant_override("separation", -10)
 	hand_info.add_child(backs)
 	for i in player.hand_count:
 		var back := TextureRect.new()
 		back.texture = load(CARD_BACK)
-		back.custom_minimum_size = Vector2(32, 46)
+		back.custom_minimum_size = Vector2(24, 34)
 		back.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		back.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		backs.add_child(back)
-	var count := Label.new()
+	var count = Label.new()
 	count.name = "HandCount"
 	count.text = str(player.hand_count)
+	count.add_theme_font_size_override("font_size", 21)
+	count.add_theme_color_override("font_color", CourtStyle.GOLD_BRIGHT)
 	hand_info.add_child(count)
+	# Bottom row: status badges + readable discard pile.
+	var bottom := HBoxContainer.new()
+	bottom.add_theme_constant_override("separation", 8)
+	root.add_child(bottom)
+	var badges := HBoxContainer.new()
+	badges.name = "Badges"
+	badges.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	badges.add_theme_constant_override("separation", 5)
+	bottom.add_child(badges)
+	if player.robot:
+		badges.add_child(_badge(Messages.t(LOCALE, "table.robot"), Color("#3b3442")))
+	if view.current_turn == player.id and view.phase == "round":
+		badges.add_child(_badge(Messages.t(LOCALE, "table.turn"), Color("#6f5514")))
+	if player.is_protected:
+		badges.add_child(_badge(Messages.t(LOCALE, "table.protected"), Color("#1f4a3a")))
+	if player.out:
+		badges.add_child(_badge(Messages.t(LOCALE, "table.out"), Color("#3a1a1d")))
+	if away.has(player.id):
+		badges.add_child(_badge(Messages.t(LOCALE, "table.reconnecting"), Palette.OXBLOOD))
+	var pile := HBoxContainer.new()
+	pile.name = "Pile"
+	pile.add_theme_constant_override("separation", -12)
+	pile.tooltip_text = Messages.t(LOCALE, "table.discards", {"count": player.discard_pile.size()})
+	bottom.add_child(pile)
+	if player.discard_pile.is_empty():
+		var dash := Label.new()
+		dash.text = "—"
+		dash.add_theme_color_override("font_color", Color(Palette.PARCHMENT, 0.35))
+		dash.add_theme_font_size_override("font_size", 16)
+		pile.add_child(dash)
+	for card in player.discard_pile:
+		var thumb := _card_texture(card.rank)
+		thumb.custom_minimum_size = Vector2(30, 43)
+		thumb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		thumb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		thumb.tooltip_text = Cards.card_name(card.rank, LOCALE)
+		pile.add_child(thumb)
 	return panel
 
 func _refresh_own_seat(view: View.ViewState, away: Array) -> void:
@@ -524,48 +634,49 @@ func _refresh_own_seat(view: View.ViewState, away: Array) -> void:
 			me = player
 			break
 	_own_name.text = Messages.t(LOCALE, "common.you")
+	CourtStyle.fill_token_row(_own_tokens, me.tokens if me != null else 0, view.token_target)
 	for child in _own_badges.get_children():
 		_own_badges.remove_child(child)
 		child.queue_free()
-	if me == null:
-		_own_tokens.text = "♥ 0 / %d" % view.token_target
-		_own_cards.visible = false
-		return
-	_own_tokens.text = "♥ %d / %d" % [me.tokens, view.token_target]
-	_own_tokens.tooltip_text = Messages.t(LOCALE, "table.tokensTitle")
-	if view.current_turn == me.id and view.phase == "round":
-		_own_badges.add_child(_badge(Messages.t(LOCALE, "table.turn")))
-	if me.is_protected:
-		_own_badges.add_child(_badge(Messages.t(LOCALE, "table.protected")))
-	if me.out:
-		_own_badges.add_child(_badge(Messages.t(LOCALE, "table.out")))
-	if away.has(me.id):
-		_own_badges.add_child(_badge(Messages.t(LOCALE, "table.reconnecting")))
 	for child in _own_cards.get_children():
 		_own_cards.remove_child(child)
 		child.queue_free()
-	for card in me.discard_pile:
-		var thumb := _card_texture(card.rank)
-		thumb.custom_minimum_size = Vector2(48, 69)
-		thumb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		thumb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		_own_cards.add_child(thumb)
-	_own_cards.visible = not me.discard_pile.is_empty()
 	for child in _own_hand_info.get_children():
 		_own_hand_info.remove_child(child)
 		child.queue_free()
+	if me == null:
+		_own_cards.visible = false
+		return
+	if view.current_turn == me.id and view.phase == "round":
+		_own_badges.add_child(_badge(Messages.t(LOCALE, "table.turn"), Color("#6f5514")))
+	if me.is_protected:
+		_own_badges.add_child(_badge(Messages.t(LOCALE, "table.protected"), Color("#1f4a3a")))
+	if me.out:
+		_own_badges.add_child(_badge(Messages.t(LOCALE, "table.out"), Color("#3a1a1d")))
+	if away.has(me.id):
+		_own_badges.add_child(_badge(Messages.t(LOCALE, "table.reconnecting"), Palette.OXBLOOD))
+	for card in me.discard_pile:
+		var thumb := _card_texture(card.rank)
+		thumb.custom_minimum_size = Vector2(38, 55)
+		thumb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		thumb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		thumb.tooltip_text = Cards.card_name(card.rank, LOCALE)
+		_own_cards.add_child(thumb)
+	_own_cards.visible = not me.discard_pile.is_empty()
 	var backs := HBoxContainer.new()
-	backs.add_theme_constant_override("separation", -8)
+	backs.add_theme_constant_override("separation", -10)
 	_own_hand_info.add_child(backs)
 	for i in me.hand_count:
 		var back := TextureRect.new()
 		back.texture = load(CARD_BACK)
-		back.custom_minimum_size = Vector2(34, 49)
+		back.custom_minimum_size = Vector2(30, 43)
 		back.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		back.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		backs.add_child(back)
 	var count := Label.new()
 	count.text = str(me.hand_count)
+	count.add_theme_font_size_override("font_size", 20)
+	count.add_theme_color_override("font_color", CourtStyle.GOLD_BRIGHT)
 	count.tooltip_text = Messages.t(LOCALE, "table.handTitle", {"count": me.hand_count})
 	_own_hand_info.add_child(count)
 
@@ -594,53 +705,23 @@ func _update_seat_visuals(view: View.ViewState) -> void:
 	)
 
 func _apply_seat_style(panel: PanelContainer, player: View.PlayerView, selectable: bool, chosen: bool, is_turn: bool) -> void:
-	var box := StyleBoxFlat.new()
-	box.bg_color = Palette.OXBLOOD if player.id == _self_id() else Palette.WALNUT
+	var bg := Color("#1b0b0f")
+	if player.id == _self_id():
+		bg = Color("#2a1015")
 	if player.out:
-		box.bg_color = box.bg_color.darkened(0.35)
-	box.border_color = Palette.GOLD
+		bg = bg.darkened(0.32)
+	var border := Palette.GOLD
 	if chosen:
-		box.border_color = Palette.WAX_SEAL
+		border = Palette.WAX_SEAL
 	elif selectable:
-		box.border_color = Palette.GOLD.lightened(0.35)
+		border = CourtStyle.GOLD_BRIGHT
 	elif is_turn:
-		box.border_color = Palette.PARCHMENT
+		border = Palette.PARCHMENT
 	var width := 6 if chosen or selectable else (4 if is_turn else 2)
-	box.border_width_left = width
-	box.border_width_top = width
-	box.border_width_right = width
-	box.border_width_bottom = width
-	box.corner_radius_top_left = 10
-	box.corner_radius_top_right = 10
-	box.corner_radius_bottom_left = 10
-	box.corner_radius_bottom_right = 10
-	box.content_margin_left = 12
-	box.content_margin_top = 10
-	box.content_margin_right = 12
-	box.content_margin_bottom = 10
-	panel.add_theme_stylebox_override("panel", box)
+	CourtStyle.apply_panel(panel, bg, border, width, 16, 14 if chosen or selectable else 10, 12, 9)
 
-func _badge(text: String) -> PanelContainer:
-	var badge := PanelContainer.new()
-	var box := StyleBoxFlat.new()
-	box.bg_color = Palette.WAX_SEAL
-	box.border_color = Palette.GOLD
-	box.border_width_left = 1
-	box.border_width_top = 1
-	box.border_width_right = 1
-	box.border_width_bottom = 1
-	box.corner_radius_top_left = 6
-	box.corner_radius_top_right = 6
-	box.corner_radius_bottom_left = 6
-	box.corner_radius_bottom_right = 6
-	box.content_margin_left = 6
-	box.content_margin_right = 6
-	badge.add_theme_stylebox_override("panel", box)
-	var label := Label.new()
-	label.text = text
-	label.add_theme_font_size_override("font_size", 14)
-	badge.add_child(label)
-	return badge
+func _badge(text: String, background: Color = Palette.WAX_SEAL) -> PanelContainer:
+	return CourtStyle.badge(text, background, 13)
 
 func _refresh_choice(view: View.ViewState) -> void:
 	var pending: View.PendingChoice = view.pending_choice
@@ -697,6 +778,8 @@ func _show_guard_chips(pending: View.PendingChoice) -> void:
 			var chip := Button.new()
 			chip.text = Cards.card_name(rank, LOCALE)
 			chip.set_meta("rank", rank)
+			CourtStyle.style_button(chip, "primary")
+			chip.add_theme_font_size_override("font_size", 22)
 			chip.disabled = not interaction.is_guard_rank_selectable(rank)
 			chip.pressed.connect(_on_guard_rank_pressed.bind(rank))
 			_guard_chips.add_child(chip)
@@ -726,25 +809,48 @@ func _refresh_hand(view: View.ViewState) -> void:
 	_layout_hand()
 
 func _make_hand_card(card: View.Card, index: int, selected: bool) -> Control:
+	var card_w := 220.0
+	var card_h := 316.0
 	var slot := Control.new()
 	slot.name = "Card%d" % index
-	slot.custom_minimum_size = Vector2(170, 244)
-	slot.size = Vector2(170, 244)
+	slot.custom_minimum_size = Vector2(card_w, card_h)
+	slot.size = Vector2(card_w, card_h)
 	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var shadow := ColorRect.new()
 	shadow.name = "Shadow"
-	shadow.color = Color(0, 0, 0, 0.35)
-	shadow.position = Vector2(10, 12)
-	shadow.size = Vector2(170, 244)
+	shadow.color = Color(0, 0, 0, 0.45)
+	shadow.position = Vector2(10, 13)
+	shadow.size = Vector2(card_w, card_h)
 	shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	slot.add_child(shadow)
+	if selected:
+		var glow := Panel.new()
+		glow.name = "Glow"
+		glow.position = Vector2(-8, -8)
+		glow.size = Vector2(card_w + 16, card_h + 16)
+		glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var glow_box := StyleBoxFlat.new()
+		glow_box.bg_color = Color(0, 0, 0, 0)
+		glow_box.border_color = CourtStyle.GOLD_BRIGHT
+		glow_box.border_width_left = 3
+		glow_box.border_width_top = 3
+		glow_box.border_width_right = 3
+		glow_box.border_width_bottom = 3
+		glow_box.corner_radius_top_left = 14
+		glow_box.corner_radius_top_right = 14
+		glow_box.corner_radius_bottom_left = 14
+		glow_box.corner_radius_bottom_right = 14
+		glow_box.shadow_color = Color(Palette.GOLD, 0.55)
+		glow_box.shadow_size = 16
+		glow.add_theme_stylebox_override("panel", glow_box)
+		slot.add_child(glow)
 	var button := TextureButton.new()
 	button.name = "Button"
 	button.texture_normal = _card_texture(card.rank).texture
 	button.ignore_texture_size = true
 	button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
 	button.position = Vector2.ZERO
-	button.size = Vector2(170, 244)
+	button.size = Vector2(card_w, card_h)
 	button.mouse_filter = Control.MOUSE_FILTER_STOP
 	button.disabled = not interaction.can_play()
 	button.tooltip_text = Cards.card_name(card.rank, LOCALE)
@@ -756,20 +862,26 @@ func _make_hand_card(card: View.Card, index: int, selected: bool) -> Control:
 	caption.name = "Caption"
 	caption.text = Cards.card_name(card.rank, LOCALE)
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	caption.position = Vector2(0, 208)
-	caption.size = Vector2(170, 30)
+	caption.position = Vector2(0, card_h - 36)
+	caption.size = Vector2(card_w, 28)
 	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	caption.add_theme_font_size_override("font_size", 20)
+	caption.add_theme_color_override("font_color", Palette.PARCHMENT)
+	caption.add_theme_color_override("font_outline_color", Color("#140608"))
+	caption.add_theme_constant_override("outline_size", 6)
+	caption.visible = false
 	slot.add_child(caption)
 	if selected:
+		slot.modulate = Color(1.06, 1.06, 1.06)
 		var chip := Button.new()
 		chip.name = "PlayChip"
 		chip.text = Messages.t(LOCALE, "game.playChip")
-		chip.position = Vector2(112, 6)
-		chip.size = Vector2(56, 34)
+		chip.position = Vector2(card_w - 82, 8)
+		chip.size = Vector2(72, 40)
+		CourtStyle.style_button(chip, "primary")
+		chip.add_theme_font_size_override("font_size", 22)
 		chip.pressed.connect(_on_play_chip_pressed)
 		slot.add_child(chip)
-		slot.position.y -= 24
-		slot.scale = Vector2(1.06, 1.06)
 	return slot
 
 func _card_texture(rank: int) -> TextureRect:
@@ -787,28 +899,28 @@ func _layout_hand() -> void:
 		return
 	var width := _hand_fan.size.x
 	if width <= 0.0:
-		width = 1200.0
-	var card_w := 170.0
-	var spacing := minf(140.0, maxf(60.0, (width - card_w) / maxf(1.0, float(count - 1))))
+		width = 1500.0
+	var card_w := 220.0
+	var spacing := minf(164.0, maxf(104.0, (width - card_w) / maxf(1.0, float(count - 1))))
 	var total := card_w + spacing * (count - 1)
 	var start_x := (width - total) / 2.0
-	var center_y := _hand_fan.size.y / 2.0 if _hand_fan.size.y > 0.0 else 130.0
+	var center_y := _hand_fan.size.y / 2.0 if _hand_fan.size.y > 0.0 else 172.0
 	for i in count:
 		var slot: Control = _hand_slots[i]
 		var offset := (i - (count - 1) / 2.0)
 		var x := start_x + spacing * i
-		var y := center_y - 122.0 + absf(offset) * 6.0
+		var y := center_y - 158.0 + absf(offset) * 8.0
 		if interaction.selected_index == i:
-			y -= 24.0
+			y -= 34.0
+			slot.z_index = 30
 		elif _hovered_index == i and interaction.can_play():
-			y -= 16.0
+			y -= 18.0
+			slot.z_index = 20
+		else:
+			slot.z_index = i
 		slot.position = Vector2(x, y)
-		slot.rotation = deg_to_rad(offset * 3.0)
-		slot.pivot_offset = Vector2(card_w / 2.0, 122.0)
-
-# ---------------------------------------------------------------------------
-# Log strip + history overlay
-# ---------------------------------------------------------------------------
+		slot.rotation = deg_to_rad(offset * 4.0)
+		slot.pivot_offset = Vector2(card_w / 2.0, 158.0)
 
 func _refresh_log_strip(view: View.ViewState) -> void:
 	var entry: Variant = null
@@ -818,10 +930,10 @@ func _refresh_log_strip(view: View.ViewState) -> void:
 	else:
 		entry = LogFormat.latest_log_entry(view.log, session.activity, session.log_arrivals)
 	if entry == null:
-		_log_strip.text = Messages.t(LOCALE, "game.logEmpty")
+		_log_strip.text = "❖  %s" % Messages.t(LOCALE, "game.logEmpty")
 	else:
 		var log_entry: View.LogEntry = entry
-		_log_strip.text = LogFormat.format_log_entry(view, log_entry, LOCALE, _self_id())
+		_log_strip.text = "❖  %s" % LogFormat.format_log_entry(view, log_entry, LOCALE, _self_id())
 	if _log_open:
 		_refresh_log_overlay(view)
 
@@ -837,8 +949,11 @@ func _refresh_log_overlay(view: View.ViewState) -> void:
 		var label := Label.new()
 		label.text = LogFormat.format_log_entry(view, item.entry, LOCALE, _self_id())
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.add_theme_font_size_override("font_size", 21)
 		if i == 0:
 			label.modulate = Palette.GOLD
+		else:
+			label.modulate = Color(0.92, 0.86, 0.76, 0.92)
 		_log_list.add_child(label)
 	if merged.is_empty():
 		var empty := Label.new()
@@ -890,8 +1005,11 @@ func _render_chat() -> void:
 		var label := Label.new()
 		label.text = "%s: %s" % [who, message.text]
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.add_theme_font_size_override("font_size", 21)
 		if message.from == _self_id():
 			label.modulate = Palette.GOLD
+		else:
+			label.modulate = Color(0.92, 0.86, 0.76, 0.94)
 		_chat_log.add_child(label)
 	if is_inside_tree():
 		call_deferred("_scroll_chat_bottom")

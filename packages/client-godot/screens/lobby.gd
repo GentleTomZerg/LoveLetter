@@ -7,8 +7,10 @@ extends Control
 
 const Messages = preload("res://game/messages.gd")
 const Palette = preload("res://theme/palette.gd")
+const CourtStyle = preload("res://theme/court_style.gd")
+const SeatMedallion = preload("res://theme/seat_medallion.gd")
 
-const LOCALE := "en"
+const LOCALE := Messages.DEFAULT_LOCALE
 
 var session = null
 var _initialized := false
@@ -49,6 +51,7 @@ func _ensure_initialized() -> void:
 	_leave_button.pressed.connect(_on_leave)
 	_error_banner.pressed.connect(_on_error_banner_pressed)
 	_set_static_texts()
+	_style_surfaces()
 	if session != null:
 		_refresh()
 
@@ -88,6 +91,23 @@ static func invite_text(server_url: String, room_code: String) -> String:
 	if url == "" or room_code == "":
 		return Messages.t(LOCALE, "lobby.inviteUnavailable", {"code": room_code})
 	return Messages.t(LOCALE, "lobby.inviteText", {"code": room_code, "url": url})
+
+func _style_surfaces() -> void:
+	_title.add_theme_font_size_override("font_size", 48)
+	_tagline.add_theme_font_size_override("font_size", 23)
+	_tagline.add_theme_color_override("font_color", CourtStyle.PARCHMENT_DIM)
+	CourtStyle.style_button(_copy_code_button, "ghost")
+	CourtStyle.style_button(_copy_invite_button, "ghost")
+	CourtStyle.style_button(_start_robots_button, "primary")
+	CourtStyle.style_button(_leave_button, "danger")
+	CourtStyle.apply_panel(_error_banner, Color("#4a1216"), CourtStyle.GOLD_BRIGHT, 2, 12, 8, 16, 10)
+	_invite_label.add_theme_font_size_override("font_size", 19)
+	_invite_label.add_theme_color_override("font_color", CourtStyle.PARCHMENT_DIM)
+	_status_label.add_theme_font_size_override("font_size", 23)
+	_status_label.add_theme_color_override("font_color", Palette.GOLD)
+	_start_robots_button.add_theme_font_size_override("font_size", 23)
+	_leave_button.add_theme_font_size_override("font_size", 20)
+
 
 func _refresh() -> void:
 	if session == null:
@@ -133,24 +153,15 @@ func _refresh_seats(view) -> void:
 
 func _seat_panel(player) -> PanelContainer:
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(260, 340)
+	panel.custom_minimum_size = Vector2(300, 380)
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var is_self: bool = player != null and player.id == session.self_id
-	var box := StyleBoxFlat.new()
-	box.bg_color = Palette.OXBLOOD if is_self else Palette.WALNUT
-	box.border_color = Palette.GOLD
-	box.border_width_left = 4 if is_self else 2
-	box.border_width_top = 4 if is_self else 2
-	box.border_width_right = 4 if is_self else 2
-	box.border_width_bottom = 4 if is_self else 2
-	box.corner_radius_top_left = 10
-	box.corner_radius_top_right = 10
-	box.corner_radius_bottom_left = 10
-	box.corner_radius_bottom_right = 10
-	box.content_margin_left = 16
-	box.content_margin_top = 16
-	box.content_margin_right = 16
-	box.content_margin_bottom = 16
+	var border_width := 4 if is_self else 2
+	var box := CourtStyle.panel(
+		Color("#2a1015") if is_self else Color(0.08, 0.03, 0.037, 0.88),
+		CourtStyle.GOLD_BRIGHT if is_self else Palette.GOLD,
+		border_width, 16, 14, 18, 18
+	)
 	panel.add_theme_stylebox_override("panel", box)
 	var vbox := VBoxContainer.new()
 	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -169,10 +180,15 @@ func _seat_panel(player) -> PanelContainer:
 		waiting.modulate = Color(1, 1, 1, 0.65)
 		vbox.add_child(waiting)
 		return panel
+	var medallion = SeatMedallion.new()
+	medallion.setup(player.name, player.robot, is_self)
+	medallion.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	vbox.add_child(medallion)
 	var name_label := Label.new()
 	name_label.text = player.name
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name_label.add_theme_font_size_override("font_size", 28)
+	name_label.add_theme_font_size_override("font_size", 24)
+	name_label.add_theme_color_override("font_color", Palette.PARCHMENT)
 	vbox.add_child(name_label)
 	var badges := HBoxContainer.new()
 	badges.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -187,26 +203,7 @@ func _seat_panel(player) -> PanelContainer:
 	return panel
 
 func _badge(text: String, background: Color) -> PanelContainer:
-	var badge := PanelContainer.new()
-	var box := StyleBoxFlat.new()
-	box.bg_color = background
-	box.border_color = Palette.GOLD
-	box.border_width_left = 1
-	box.border_width_top = 1
-	box.border_width_right = 1
-	box.border_width_bottom = 1
-	box.corner_radius_top_left = 6
-	box.corner_radius_top_right = 6
-	box.corner_radius_bottom_left = 6
-	box.corner_radius_bottom_right = 6
-	box.content_margin_left = 8
-	box.content_margin_right = 8
-	badge.add_theme_stylebox_override("panel", box)
-	var label := Label.new()
-	label.text = text
-	label.add_theme_font_size_override("font_size", 16)
-	badge.add_child(label)
-	return badge
+	return CourtStyle.badge(text, background, 15)
 
 # ---------------------------------------------------------------------------
 # Actions
