@@ -14,18 +14,32 @@ tickets live in `.scratch/love-letter-godot/`.
 
 ## Commands
 
+From the repo root, the npm wrappers resolve the Godot binary automatically:
+
 ```bash
-# Import assets and validate the project (headless).
-/Applications/Godot.app/Contents/MacOS/Godot --headless --path packages/client-godot --import
-
-# Run the headless test suite (exit 0 = pass, exit 1 = failure).
-/Applications/Godot.app/Contents/MacOS/Godot --headless --path packages/client-godot --script res://tests/run.gd
-
-# Open the project in the editor.
-/Applications/Godot.app/Contents/MacOS/Godot --editor --path packages/client-godot
+npm run server       # start the game server on :3001
+npm run godot        # launch the Godot desktop client (alias: godot:client)
+npm run godot:dev    # launch server + Godot client together
+npm run godot:test   # run the headless test suite
+npm run godot:editor # open the project in the Godot editor
+npm run godot:import # re-import assets
+npm run godot:export # unsigned macOS .app zip into builds/
 
 # Regenerate the committed protocol fixtures from the real server (rarely needed).
 npm run protocol:fixtures --workspace @love-letter/server
+```
+
+Raw Godot commands (if you prefer the CLI directly):
+
+```bash
+# Import assets and validate the project (headless).
+godot --headless --path packages/client-godot --import
+
+# Run the headless test suite (exit 0 = pass, exit 1 = failure).
+godot --headless --path packages/client-godot --script res://tests/run.gd
+
+# Open the project in the editor.
+godot --editor --path packages/client-godot
 ```
 
 ## Layout

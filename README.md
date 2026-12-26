@@ -24,6 +24,25 @@ sudo ./scripts/lan-allow.sh       # open ports 5173/3001 to the LAN subnet
 # friends open http://<this-machine-ip>:5173 — roll back with lan-deny.sh
 ```
 
+## Godot desktop client
+
+Short commands (run from the repo root):
+
+```bash
+npm run server       # start the game server on :3001 (same as dev:server)
+npm run godot        # open the Godot desktop client (alias: godot:client)
+npm run godot:dev    # start the server + Godot client together
+npm run godot:test   # run the Godot headless test suite
+npm run godot:editor # open the project in the Godot editor
+npm run godot:import # (re)import Godot assets
+npm run godot:export # build the unsigned macOS .app zip into builds/
+```
+
+The first `npm run godot` imports assets automatically; if Godot is not on your
+`PATH`, the wrapper finds `/Applications/Godot.app/Contents/MacOS/Godot` or
+uses `GODOT=/path/to/Godot`. The client connects to the server URL saved on Home
+(default `ws://localhost:3001/ws`).
+
 ## Development
 
 ```bash

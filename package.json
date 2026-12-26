@@ -2,7 +2,7 @@
   "name": "love-letter",
   "version": "0.1.0",
   "private": true,
-  "description": "Love Letter Online — server-authoritative multiplayer Love Letter (original 16-card edition). Learning project + playable with friends on a LAN.",
+  "description": "Love Letter Online \u2014 server-authoritative multiplayer Love Letter (original 16-card edition). Learning project + playable with friends on a LAN.",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -14,12 +14,20 @@
     "dev": "concurrently -n server,client -c blue,green \"npm run dev --workspace @love-letter/server\" \"npm run dev --workspace @love-letter/client\"",
     "dev:server": "npm run dev --workspace @love-letter/server",
     "dev:client": "npm run dev --workspace @love-letter/client",
+    "server": "npm run dev:server",
     "stop": "bash scripts/dev-stop.sh",
     "play": "bash scripts/play.sh",
     "build": "npm run build --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "test:watch": "npm run test:watch --workspace @love-letter/core",
-    "typecheck": "npm run typecheck --workspaces --if-present"
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "godot": "bash scripts/godot.sh client",
+    "godot:client": "bash scripts/godot.sh client",
+    "godot:editor": "bash scripts/godot.sh editor",
+    "godot:test": "bash scripts/godot.sh test",
+    "godot:import": "bash scripts/godot.sh import",
+    "godot:export": "bash scripts/godot.sh export",
+    "godot:dev": "concurrently -n server,godot -c blue,magenta \"npm run dev:server\" \"bash scripts/godot.sh client\""
   },
   "devDependencies": {
     "concurrently": "^9.1.2"
