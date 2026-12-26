@@ -1,9 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://screens/game.gd" id="1_game"]
 [ext_resource type="Theme" path="res://theme/court_theme.tres" id="2_theme"]
 [ext_resource type="Texture2D" path="res://assets/cards/back-light.png" id="3_back"]
-[ext_resource type="Script" path="res://theme/table_surface.gd" id="4_surface"]
+[ext_resource type="Script" path="res://game/table_layer.gd" id="4_layer"]
+[ext_resource type="Script" path="res://game/guard_fan.gd" id="5_fan"]
 
 [node name="Game" type="Control"]
 layout_mode = 3
@@ -15,279 +16,263 @@ grow_vertical = 2
 theme = ExtResource("2_theme")
 script = ExtResource("1_game")
 
-
-[node name="Margin" type="MarginContainer" parent="."]
+[node name="TableLayer" type="Control" parent="."]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 26
-theme_override_constants/margin_top = 16
-theme_override_constants/margin_right = 26
-theme_override_constants/margin_bottom = 16
+mouse_filter = 2
+script = ExtResource("4_layer")
 
-[node name="Stage" type="VBoxContainer" parent="Margin"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="TopBar" type="HBoxContainer" parent="Margin/Stage"]
-custom_minimum_size = Vector2(0, 64)
-layout_mode = 2
-theme_override_constants/separation = 14
-
-[node name="LogStrip" type="Button" parent="Margin/Stage/TopBar"]
+[node name="RoomLabel" type="Label" parent="."]
 unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-text = "No events yet."
-clip_text = true
-
-[node name="MetaPanel" type="PanelContainer" parent="Margin/Stage/TopBar"]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="MetaRow" type="HBoxContainer" parent="Margin/Stage/TopBar/MetaPanel"]
-layout_mode = 2
-theme_override_constants/separation = 22
-
-[node name="RoomLabel" type="Label" parent="Margin/Stage/TopBar/MetaPanel/MetaRow"]
-unique_name_in_owner = true
-layout_mode = 2
+layout_mode = 0
+offset_left = 56.0
+offset_top = 30.0
+offset_right = 230.0
+offset_bottom = 62.0
 text = "Room"
 
-[node name="RoundLabel" type="Label" parent="Margin/Stage/TopBar/MetaPanel/MetaRow"]
+[node name="RoundLabel" type="Label" parent="."]
 unique_name_in_owner = true
-layout_mode = 2
+layout_mode = 0
+offset_left = 238.0
+offset_top = 30.0
+offset_right = 380.0
+offset_bottom = 62.0
 text = "Round"
 
-[node name="DeckLabel" type="Label" parent="Margin/Stage/TopBar/MetaPanel/MetaRow"]
+[node name="DeckLabel" type="Label" parent="."]
 unique_name_in_owner = true
-layout_mode = 2
+layout_mode = 0
+offset_left = 380.0
+offset_top = 30.0
+offset_right = 520.0
+offset_bottom = 62.0
 text = "Deck: 0"
 
-[node name="LeaveButton" type="Button" parent="Margin/Stage/TopBar"]
+[node name="DeckCount" type="Label" parent="."]
 unique_name_in_owner = true
-layout_mode = 2
-text = "Leave game"
-
-[node name="ReconnectBanner" type="Label" parent="Margin/Stage"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-horizontal_alignment = 1
-theme_override_colors/font_color = Color(0.7882353, 0.63529414, 0.15294118, 1)
-text = "reconnecting…"
-
-[node name="TableBand" type="Control" parent="Margin/Stage"]
-custom_minimum_size = Vector2(0, 360)
-layout_mode = 2
-size_flags_vertical = 3
-
-[node name="TableSurface" type="Control" parent="Margin/Stage/TableBand"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-script = ExtResource("4_surface")
-
-[node name="TableRing" type="Control" parent="Margin/Stage/TableBand"]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 1
-
-[node name="CenterTable" type="PanelContainer" parent="Margin/Stage/TableBand/TableRing"]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.64
-anchor_right = 0.5
-anchor_bottom = 0.64
-offset_left = -370.0
-offset_top = -135.0
-offset_right = 370.0
-offset_bottom = 135.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="CenterRow" type="HBoxContainer" parent="Margin/Stage/TableBand/TableRing/CenterTable"]
-layout_mode = 2
-theme_override_constants/separation = 32
-alignment = 1
-
-[node name="DeckBox" type="Control" parent="Margin/Stage/TableBand/TableRing/CenterTable/CenterRow"]
-custom_minimum_size = Vector2(156, 224)
-layout_mode = 2
-
-[node name="DeckShadow" type="ColorRect" parent="Margin/Stage/TableBand/TableRing/CenterTable/CenterRow/DeckBox"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 8.0
-offset_top = 10.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0, 0, 0, 0.45)
-
-[node name="DeckStack" type="TextureRect" parent="Margin/Stage/TableBand/TableRing/CenterTable/CenterRow/DeckBox"]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-texture = ExtResource("3_back")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="DeckCount" type="Label" parent="Margin/Stage/TableBand/TableRing/CenterTable/CenterRow/DeckBox"]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+layout_mode = 0
+offset_left = 490.0
+offset_top = 288.0
+offset_right = 590.0
+offset_bottom = 336.0
 horizontal_alignment = 1
 vertical_alignment = 1
-theme_override_colors/font_color = Color(0.9019608, 0.78431374, 0.38431373, 1)
-theme_override_colors/font_outline_color = Color(0.047058824, 0.015686275, 0.023529412, 1)
-theme_override_constants/outline_size = 10
-theme_override_font_sizes/font_size = 56
 text = "0"
 
-[node name="BurnedCard" type="TextureRect" parent="Margin/Stage/TableBand/TableRing/CenterTable/CenterRow"]
+[node name="BurnedCard" type="TextureRect" parent="."]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(120, 172)
-layout_mode = 2
-size_flags_vertical = 4
+visible = false
+layout_mode = 0
+offset_left = 640.0
+offset_top = 236.0
+offset_right = 696.0
+offset_bottom = 316.0
+mouse_filter = 2
 texture = ExtResource("3_back")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="FaceUpRemoved" type="HBoxContainer" parent="Margin/Stage/TableBand/TableRing/CenterTable/CenterRow"]
+[node name="FaceUpRemoved" type="HBoxContainer" parent="."]
 unique_name_in_owner = true
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_constants/separation = 12
-
-[node name="Bottom" type="VBoxContainer" parent="Margin/Stage"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="ChoiceSlot" type="PanelContainer" parent="Margin/Stage/Bottom"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 72)
-layout_mode = 2
-
-[node name="ChoiceBox" type="VBoxContainer" parent="Margin/Stage/Bottom/ChoiceSlot"]
-layout_mode = 2
+layout_mode = 0
+offset_left = 760.0
+offset_top = 236.0
+offset_right = 1120.0
+offset_bottom = 302.0
+mouse_filter = 2
 theme_override_constants/separation = 4
 
-[node name="ChoiceHint" type="Label" parent="Margin/Stage/Bottom/ChoiceSlot/ChoiceBox"]
+[node name="TableRing" type="Control" parent="."]
 unique_name_in_owner = true
-layout_mode = 2
-horizontal_alignment = 1
-text = ""
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 
-[node name="GuardChips" type="HBoxContainer" parent="Margin/Stage/Bottom/ChoiceSlot/ChoiceBox"]
+[node name="OwnDock" type="Control" parent="."]
 unique_name_in_owner = true
-visible = false
-layout_mode = 2
-alignment = 1
-theme_override_constants/separation = 10
+layout_mode = 0
+offset_left = 0.0
+offset_top = 900.0
+offset_right = 300.0
+offset_bottom = 1040.0
+mouse_filter = 0
 
-[node name="OwnDock" type="PanelContainer" parent="Margin/Stage/Bottom"]
+[node name="OwnName" type="Label" parent="OwnDock"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 420)
-layout_mode = 2
-
-[node name="OwnBox" type="VBoxContainer" parent="Margin/Stage/Bottom/OwnDock"]
-layout_mode = 2
-theme_override_constants/separation = 4
-
-[node name="OwnHeader" type="HBoxContainer" parent="Margin/Stage/Bottom/OwnDock/OwnBox"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/separation = 14
-
-[node name="OwnName" type="Label" parent="Margin/Stage/Bottom/OwnDock/OwnBox/OwnHeader"]
-unique_name_in_owner = true
-layout_mode = 2
+layout_mode = 0
+offset_left = 186.0
+offset_top = 44.0
+offset_right = 300.0
+offset_bottom = 86.0
+horizontal_alignment = 0
 text = "You"
 
-[node name="OwnTokens" type="HBoxContainer" parent="Margin/Stage/Bottom/OwnDock/OwnBox/OwnHeader"]
+[node name="Caption" type="Label" parent="."]
 unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/separation = 6
+layout_mode = 0
+offset_left = 290.0
+offset_top = 540.0
+offset_right = 1630.0
+offset_bottom = 616.0
+mouse_filter = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+text = ""
 
-[node name="OwnBadges" type="HBoxContainer" parent="Margin/Stage/Bottom/OwnDock/OwnBox/OwnHeader"]
+[node name="ChoiceHint" type="Label" parent="."]
 unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 6
+layout_mode = 0
+offset_left = 290.0
+offset_top = 332.0
+offset_right = 1630.0
+offset_bottom = 376.0
+mouse_filter = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+text = ""
 
-[node name="OwnCards" type="HBoxContainer" parent="Margin/Stage/Bottom/OwnDock/OwnBox/OwnHeader"]
+[node name="PromptNote" type="Label" parent="."]
 unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/separation = 3
+layout_mode = 0
+offset_left = 340.0
+offset_top = 378.0
+offset_right = 1580.0
+offset_bottom = 412.0
+mouse_filter = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+text = ""
 
-[node name="OwnHandInfo" type="HBoxContainer" parent="Margin/Stage/Bottom/OwnDock/OwnBox/OwnHeader"]
+[node name="GuardFan" type="Control" parent="."]
 unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/separation = 4
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("5_fan")
 
-[node name="TurnBanner" type="Label" parent="Margin/Stage/Bottom/OwnDock/OwnBox"]
+[node name="HandFan" type="Control" parent="."]
 unique_name_in_owner = true
-layout_mode = 2
+layout_mode = 0
+offset_left = 0.0
+offset_top = 680.0
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 1
+
+[node name="EmptyHand" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 0.0
+offset_top = 900.0
+offset_right = 1920.0
+offset_bottom = 940.0
+mouse_filter = 2
 horizontal_alignment = 1
 text = ""
 
-[node name="HandDivider" type="ColorRect" parent="Margin/Stage/Bottom/OwnDock/OwnBox"]
-custom_minimum_size = Vector2(0, 2)
-layout_mode = 2
-mouse_filter = 2
-color = Color(0.7882353, 0.63529414, 0.15294118, 0.22)
-
-[node name="HandArea" type="Control" parent="Margin/Stage/Bottom/OwnDock/OwnBox"]
-custom_minimum_size = Vector2(0, 332)
-layout_mode = 2
-size_flags_vertical = 3
-
-[node name="HandFan" type="Control" parent="Margin/Stage/Bottom/OwnDock/OwnBox/HandArea"]
+[node name="LogStrip" type="Button" parent="."]
 unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 1
+layout_mode = 0
+offset_left = 1310.0
+offset_top = 860.0
+offset_right = 1864.0
+offset_bottom = 936.0
+focus_mode = 0
+text = ""
+autowrap_mode = 3
 
-[node name="EmptyHand" type="Label" parent="Margin/Stage/Bottom/OwnDock/OwnBox/HandArea"]
+[node name="StoryOld1" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1310.0
+offset_top = 942.0
+offset_right = 1864.0
+offset_bottom = 976.0
+mouse_filter = 2
+autowrap_mode = 3
+text = ""
+
+[node name="StoryOld2" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1310.0
+offset_top = 982.0
+offset_right = 1864.0
+offset_bottom = 1016.0
+mouse_filter = 2
+autowrap_mode = 3
+text = ""
+
+[node name="StoryOld3" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1310.0
+offset_top = 1022.0
+offset_right = 1864.0
+offset_bottom = 1056.0
+mouse_filter = 2
+autowrap_mode = 3
+text = ""
+
+[node name="ChatPill" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1552.0
+offset_top = 26.0
+offset_right = 1702.0
+offset_bottom = 64.0
+focus_mode = 0
+text = "Chat"
+
+[node name="LeaveButton" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1716.0
+offset_top = 26.0
+offset_right = 1884.0
+offset_bottom = 64.0
+focus_mode = 0
+text = "Leave game"
+
+[node name="ReconnectBanner" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 700.0
+offset_top = 88.0
+offset_right = 1220.0
+offset_bottom = 128.0
+mouse_filter = 2
+horizontal_alignment = 1
+text = "reconnecting…"
+
+[node name="ErrorBanner" type="Button" parent="."]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
-anchors_preset = 15
+anchors_preset = 10
 anchor_right = 1.0
-anchor_bottom = 1.0
+offset_left = 420.0
+offset_top = 84.0
+offset_right = -420.0
+offset_bottom = 132.0
 grow_horizontal = 2
-grow_vertical = 2
-horizontal_alignment = 1
-vertical_alignment = 1
 text = ""
 
 [node name="MomentLayer" type="Control" parent="."]
@@ -299,19 +284,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-
-[node name="ErrorBanner" type="Button" parent="."]
-unique_name_in_owner = true
-visible = false
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_left = 300.0
-offset_top = 18.0
-offset_right = -300.0
-offset_bottom = 70.0
-grow_horizontal = 2
-text = ""
 
 [node name="Overlays" type="Control" parent="."]
 layout_mode = 1
@@ -339,25 +311,24 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 0.6)
+color = Color(0.02, 0.01, 0.015, 0.55)
 
 [node name="Panel" type="PanelContainer" parent="Overlays/LogOverlay"]
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -420.0
-offset_top = -340.0
-offset_right = 420.0
-offset_bottom = 340.0
-grow_horizontal = 2
+anchor_left = 1.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -560.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = -20.0
+grow_horizontal = 0
 grow_vertical = 2
 
 [node name="Box" type="VBoxContainer" parent="Overlays/LogOverlay/Panel"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 12
 
 [node name="Header" type="HBoxContainer" parent="Overlays/LogOverlay/Panel/Box"]
 layout_mode = 2
@@ -366,7 +337,7 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"TitleLabel"
-text = "Game log"
+text = "The Chronicle"
 
 [node name="LogClose" type="Button" parent="Overlays/LogOverlay/Panel/Box/Header"]
 unique_name_in_owner = true
@@ -382,23 +353,7 @@ horizontal_scroll_mode = 0
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 6
-
-[node name="ChatPill" type="Button" parent="Overlays"]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -420.0
-offset_top = -76.0
-offset_right = -28.0
-offset_bottom = -28.0
-grow_horizontal = 0
-grow_vertical = 0
-text = "Chat"
+theme_override_constants/separation = 10
 
 [node name="ChatOverlay" type="Control" parent="Overlays"]
 unique_name_in_owner = true

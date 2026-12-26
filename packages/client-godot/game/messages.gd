@@ -230,6 +230,16 @@ const EN_EXTRA := {
 	"lobby.inviteUnavailable": "Room {code}",
 	"game.roundReason.lastStanding": "Last player standing",
 	"game.roundReason.highestHand": "Highest hand",
+	"game.turnPrompt": "Your turn — choose a card to play.",
+	"game.openLog": "Open the full story",
+	"choice.priestPrompt": "Choose whose hand to look at with your Priest.",
+	"choice.baronPrompt": "Choose who to challenge with your Baron.",
+	"choice.princePrompt": "Choose who receives the Prince.",
+	"choice.kingPrompt": "Choose whose hand to trade with your King.",
+	"choice.guardTarget": "Choose a seat to Guard.",
+	"choice.guardNote": "Shielded seats cannot be chosen.",
+	"choice.guardRankName": "Name the card you think {name} holds.",
+	"choice.guardRankNote": "Point at a card in the fan to accuse.",
 }
 
 const MESSAGES_EXTRA := {

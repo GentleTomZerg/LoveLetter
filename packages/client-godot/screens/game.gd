@@ -1,10 +1,10 @@
-## Game table (tickets 09 + 10): the fixed non-scrolling tabletop stage,
-## driven by the live event stream through the TableDirector. Incoming events
-## fold through the session into the true view; fresh log entries group into
-## moments and enqueue on the director; held draws keep the displayed board
-## lagged until their moment releases; interaction stays locked while the
-## story narrates. Overlays: log history, chat, round/match panels, error
-## banner, and leave confirmation.
+## Game table — "Candlelit Parlour" (DESIGN: Candlelit Parlour + Fanned
+## Accusation). The fixed non-scrolling tabletop stage is driven by the live
+## event stream through the TableDirector: seats are borderless clusters on the
+## felt, turn is a pool of light, protection is a wax seal, targeting dims the
+## table and lights legal seats, and Guard's rank choice is a fan of real card
+## faces. The full story lives in an on-demand chronicle drawer; the ribbon at
+## the foot of the table shows the current moment and the last few lines.
 extends Control
 
 const View = preload("res://game/view.gd")
@@ -16,8 +16,8 @@ const Messages = preload("res://game/messages.gd")
 const Cards = preload("res://game/cards.gd")
 const Palette = preload("res://theme/palette.gd")
 const CourtStyle = preload("res://theme/court_style.gd")
-const SeatMedallion = preload("res://theme/seat_medallion.gd")
-const TokenSeals = preload("res://theme/token_seals.gd")
+const Paint = preload("res://theme/table_paint.gd")
+const TableLayer = preload("res://game/table_layer.gd")
 
 const LOCALE := "en"
 const CARD_BACK := "res://assets/cards/back-light.png"
@@ -30,9 +30,11 @@ var display_view: View.ViewState = null
 var _initialized := false
 var _seats_signature := ""
 var _hand_signature := ""
-var _choice_signature := ""
 var _hand_slots: Array = []
-var _opponent_panels: Dictionary = {}
+var _seat_nodes: Dictionary = {}
+var _seat_labels: Dictionary = {}
+var _seat_away_labels: Dictionary = {}
+var _seat_centers: Dictionary = {}
 var _seen_log_id := 0
 var _story_room := ""
 var _refreshing := false
@@ -42,38 +44,32 @@ var _chat_open := false
 var _error_text := ""
 var _error_generation := 0
 
+var _table_layer: Control
 var _room_label: Label
 var _round_label: Label
 var _deck_label: Label
-var _log_strip: Button
-var _leave_button: Button
-var _error_banner: Button
-var _reconnect_banner: Label
-var _meta_panel: PanelContainer
-var _table_ring: Control
-var _center_table: PanelContainer
-var _deck_stack: TextureRect
 var _deck_count: Label
 var _burned_card: TextureRect
 var _face_up: HBoxContainer
-var _choice_slot: PanelContainer
-var _choice_hint: Label
-var _guard_chips: HBoxContainer
-var _own_dock: PanelContainer
-var _own_header: HBoxContainer
+var _table_ring: Control
+var _own_dock: Control
 var _own_name: Label
-var _own_tokens: HBoxContainer
-var _own_badges: HBoxContainer
-var _own_cards: HBoxContainer
-var _own_hand_info: HBoxContainer
-var _turn_banner: Label
+var _caption: Label
+var _choice_hint: Label
+var _prompt_note: Label
+var _guard_fan: Control
 var _hand_fan: Control
 var _empty_hand: Label
+var _log_strip: Button
+var _story_old: Array = []
+var _chat_pill: Button
+var _leave_button: Button
+var _reconnect_banner: Label
+var _error_banner: Button
 var _moment_layer: Control
 var _log_overlay: Control
 var _log_list: VBoxContainer
 var _log_close: Button
-var _chat_pill: Button
 var _chat_overlay: Control
 var _chat_log: VBoxContainer
 var _chat_scroll: ScrollContainer
@@ -92,45 +88,41 @@ var _leave_confirm_label: Label
 var _leave_cancel_button: Button
 var _leave_confirm_button: Button
 
+
 func _ready() -> void:
 	_ensure_initialized()
+
 
 func _ensure_initialized() -> void:
 	if _initialized:
 		return
 	_initialized = true
+	_table_layer = %TableLayer
 	_room_label = %RoomLabel
 	_round_label = %RoundLabel
 	_deck_label = %DeckLabel
-	_log_strip = %LogStrip
-	_leave_button = %LeaveButton
-	_error_banner = %ErrorBanner
-	_reconnect_banner = %ReconnectBanner
-	_meta_panel = %MetaPanel
-	_table_ring = %TableRing
-	_center_table = %CenterTable
-	_deck_stack = %DeckStack
 	_deck_count = %DeckCount
 	_burned_card = %BurnedCard
 	_face_up = %FaceUpRemoved
-	_choice_slot = %ChoiceSlot
-	_choice_hint = %ChoiceHint
-	_guard_chips = %GuardChips
+	_table_ring = %TableRing
 	_own_dock = %OwnDock
-	_own_header = %OwnHeader
 	_own_name = %OwnName
-	_own_tokens = %OwnTokens
-	_own_badges = %OwnBadges
-	_own_cards = %OwnCards
-	_own_hand_info = %OwnHandInfo
-	_turn_banner = %TurnBanner
+	_caption = %Caption
+	_choice_hint = %ChoiceHint
+	_prompt_note = %PromptNote
+	_guard_fan = %GuardFan
 	_hand_fan = %HandFan
 	_empty_hand = %EmptyHand
+	_log_strip = %LogStrip
+	_story_old = [%StoryOld1, %StoryOld2, %StoryOld3]
+	_chat_pill = %ChatPill
+	_leave_button = %LeaveButton
+	_reconnect_banner = %ReconnectBanner
+	_error_banner = %ErrorBanner
 	_moment_layer = %MomentLayer
 	_log_overlay = %LogOverlay
 	_log_list = %LogList
 	_log_close = %LogClose
-	_chat_pill = %ChatPill
 	_chat_overlay = %ChatOverlay
 	_chat_log = %ChatLog
 	_chat_scroll = %ChatScroll
@@ -159,7 +151,7 @@ func _ensure_initialized() -> void:
 	_leave_button.pressed.connect(_on_leave_pressed)
 	_own_dock.gui_input.connect(_on_seat_gui_input.bind("__self__"))
 	_own_dock.mouse_filter = Control.MOUSE_FILTER_STOP
-	_center_table.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_own_dock.set_meta("player_id", "__self__")
 	_hand_fan.resized.connect(_layout_hand)
 	_log_strip.pressed.connect(_open_log)
 	_log_close.pressed.connect(_close_log)
@@ -172,10 +164,13 @@ func _ensure_initialized() -> void:
 	_rematch_button.pressed.connect(_on_rematch)
 	_leave_cancel_button.pressed.connect(_close_leave)
 	_leave_confirm_button.pressed.connect(_confirm_leave)
+	_guard_fan.rank_picked.connect(_on_guard_rank_picked)
+	_guard_fan.cancel_requested.connect(_on_guard_cancel)
 	_set_static_texts()
 	_style_surfaces()
 	if session != null:
 		_refresh()
+
 
 func bind(p_session) -> void:
 	_ensure_initialized()
@@ -187,54 +182,105 @@ func bind(p_session) -> void:
 	session.changed.connect(_refresh)
 	_refresh()
 
+
+func _style_flat_button(button: Button, font_size: int, align: int = HORIZONTAL_ALIGNMENT_LEFT) -> void:
+	button.flat = true
+	button.focus_mode = Control.FOCUS_NONE
+	button.alignment = align
+	button.add_theme_font_override("font", Paint.hud_font())
+	button.add_theme_font_size_override("font_size", font_size)
+	button.add_theme_color_override("font_color", Paint.PARCHMENT_DIM)
+	button.add_theme_color_override("font_hover_color", Paint.GOLD_BRIGHT)
+	button.add_theme_color_override("font_pressed_color", Paint.GOLD)
+	button.add_theme_color_override("font_focus_color", Paint.GOLD_BRIGHT)
+	for state_name in ["normal", "hover", "pressed", "focus", "disabled"]:
+		button.add_theme_stylebox_override(state_name, StyleBoxEmpty.new())
+
+
 func _style_surfaces() -> void:
-	CourtStyle.apply_panel(_own_dock, Color("#211016"), Palette.GOLD, 3, 20, 20, 20, 10)
-	CourtStyle.apply_panel(_choice_slot, Color("#1b0d11"), Palette.GOLD, 2, 14, 12, 20, 10)
-	CourtStyle.apply_panel(_center_table, Color(0.065, 0.022, 0.028, 0.38), Color(Palette.GOLD, 0.38), 1, 26, 16, 26, 14)
-	CourtStyle.apply_panel(_meta_panel, Color("#1a0c10"), Color(Palette.GOLD, 0.72), 2, 12, 6, 18, 6)
-	CourtStyle.style_button(_log_strip, "ghost")
-	_log_strip.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	_log_strip.clip_text = true
-	_log_strip.add_theme_font_size_override("font_size", 24)
-	CourtStyle.style_button(_leave_button, "danger")
-	_leave_button.add_theme_font_size_override("font_size", 20)
-	CourtStyle.style_button(_error_banner, "danger")
-	_error_banner.add_theme_font_size_override("font_size", 22)
-	_room_label.add_theme_color_override("font_color", CourtStyle.PARCHMENT_DIM)
-	_room_label.add_theme_font_size_override("font_size", 21)
-	_round_label.add_theme_color_override("font_color", Palette.GOLD)
-	_round_label.add_theme_font_size_override("font_size", 22)
-	_deck_label.add_theme_color_override("font_color", CourtStyle.GOLD_BRIGHT)
-	_deck_label.add_theme_font_size_override("font_size", 22)
-	_own_name.add_theme_color_override("font_color", CourtStyle.GOLD_BRIGHT)
-	_own_name.add_theme_font_size_override("font_size", 30)
-	_turn_banner.add_theme_color_override("font_color", CourtStyle.GOLD_BRIGHT)
-	_turn_banner.add_theme_color_override("font_outline_color", Color("#160709"))
-	_turn_banner.add_theme_constant_override("outline_size", 6)
-	_turn_banner.add_theme_font_size_override("font_size", 24)
-	_choice_hint.add_theme_color_override("font_color", Palette.PARCHMENT)
-	_choice_hint.add_theme_font_size_override("font_size", 25)
-	_empty_hand.add_theme_color_override("font_color", CourtStyle.PARCHMENT_DIM)
-	_empty_hand.add_theme_font_size_override("font_size", 23)
-	_reconnect_banner.add_theme_color_override("font_color", CourtStyle.GOLD_BRIGHT)
+	# Top-left meta rail: quiet brass inscriptions, not panels.
+	for label in [_room_label, _round_label, _deck_label]:
+		label.add_theme_font_override("font", Paint.hud_font())
+		label.add_theme_font_size_override("font_size", 20)
+		label.add_theme_color_override("font_color", Paint.GOLD_DIM)
+	_deck_count.add_theme_font_override("font", Paint.display_font())
+	_deck_count.add_theme_font_size_override("font_size", 38)
+	_deck_count.add_theme_color_override("font_color", Paint.GOLD_BRIGHT)
+	_deck_count.add_theme_color_override("font_outline_color", Color("#160709"))
+	_deck_count.add_theme_constant_override("outline_size", 7)
+	_own_name.add_theme_font_override("font", Paint.display_font())
+	_own_name.add_theme_font_size_override("font_size", 26)
+	_own_name.add_theme_color_override("font_color", Paint.GOLD_BRIGHT)
+	_own_name.add_theme_color_override("font_outline_color", Color("#160709"))
+	_own_name.add_theme_constant_override("outline_size", 6)
+	_caption.add_theme_font_override("font", Paint.hud_font())
+	_caption.add_theme_font_size_override("font_size", 30)
+	_caption.add_theme_color_override("font_color", Paint.PARCHMENT)
+	_caption.add_theme_color_override("font_outline_color", Color("#160709"))
+	_caption.add_theme_constant_override("outline_size", 8)
+	_choice_hint.add_theme_font_override("font", Paint.hud_font())
+	_choice_hint.add_theme_font_size_override("font_size", 27)
+	_choice_hint.add_theme_color_override("font_color", Paint.GOLD_BRIGHT)
+	_choice_hint.add_theme_color_override("font_outline_color", Color("#160709"))
+	_choice_hint.add_theme_constant_override("outline_size", 7)
+	_prompt_note.add_theme_font_override("font", Paint.hud_font())
+	_prompt_note.add_theme_font_size_override("font_size", 20)
+	_prompt_note.add_theme_color_override("font_color", Paint.PARCHMENT_DIM)
+	_prompt_note.add_theme_color_override("font_outline_color", Color("#160709"))
+	_prompt_note.add_theme_constant_override("outline_size", 5)
+	_empty_hand.add_theme_font_override("font", Paint.hud_font())
+	_empty_hand.add_theme_font_size_override("font_size", 22)
+	_empty_hand.add_theme_color_override("font_color", Paint.PARCHMENT_DIM)
+	_reconnect_banner.add_theme_font_override("font", Paint.hud_font())
+	_reconnect_banner.add_theme_font_size_override("font_size", 22)
+	_reconnect_banner.add_theme_color_override("font_color", Paint.GOLD_BRIGHT)
 	_reconnect_banner.add_theme_color_override("font_outline_color", Color("#160709"))
 	_reconnect_banner.add_theme_constant_override("outline_size", 5)
-	_reconnect_banner.add_theme_font_size_override("font_size", 22)
-	# Own seat medallion once, at the head of the dock.
-	_own_name.add_theme_font_override("font", load("res://assets/fonts/CinzelDecorative-Bold.ttf"))
-	var self_medallion = SeatMedallion.new()
-	self_medallion.name = "OwnMedallion"
-	self_medallion.setup(Messages.t(LOCALE, "common.you"), false, true)
-	_own_header.add_child(self_medallion)
-	_own_header.move_child(self_medallion, 0)
-	# Chat pill sits as a dark glass tab.
-	CourtStyle.style_button(_chat_pill, "ghost")
-	_chat_pill.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	_chat_pill.clip_text = true
-	_chat_pill.add_theme_font_size_override("font_size", 20)
-	# Overlay panels + dialogs.
+	# Story ribbon: the newest line is the clickable target for the full chronicle.
+	_style_flat_button(_log_strip, 21, HORIZONTAL_ALIGNMENT_LEFT)
+	_log_strip.add_theme_color_override("font_color", Paint.PARCHMENT)
+	_log_strip.add_theme_color_override("font_outline_color", Color("#160709"))
+	_log_strip.add_theme_constant_override("outline_size", 5)
+	_log_strip.tooltip_text = Messages.t(LOCALE, "game.openLog")
+	for i in _story_old.size():
+		var old: Label = _story_old[i]
+		old.add_theme_font_override("font", Paint.hud_font())
+		old.add_theme_font_size_override("font_size", 15)
+		old.add_theme_color_override("font_color", Paint.PARCHMENT_DIM)
+		old.add_theme_color_override("font_outline_color", Color("#160709"))
+		old.add_theme_constant_override("outline_size", 4)
+		old.modulate = Color(1, 1, 1, 0.78 - i * 0.18)
+	# Top-right utility controls are quiet text, not buttons with chrome.
+	_style_flat_button(_chat_pill, 20, HORIZONTAL_ALIGNMENT_CENTER)
+	_style_flat_button(_leave_button, 20, HORIZONTAL_ALIGNMENT_CENTER)
+	_leave_button.add_theme_color_override("font_color", Color("#d98a8a"))
+	_style_flat_button(_error_banner, 22, HORIZONTAL_ALIGNMENT_CENTER)
+	_error_banner.add_theme_color_override("font_color", Color("#ffd9d9"))
+	# The Chronicle drawer is parchment with ink type.
+	var log_panel: PanelContainer = get_node_or_null("Overlays/LogOverlay/Panel")
+	if log_panel != null:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color("#efe0c0")
+		sb.border_color = Color("#b08a3c")
+		sb.set_border_width_all(2)
+		sb.set_corner_radius_all(6)
+		sb.shadow_color = Color(0, 0, 0, 0.55)
+		sb.shadow_size = 24
+		sb.content_margin_left = 36
+		sb.content_margin_right = 36
+		sb.content_margin_top = 30
+		sb.content_margin_bottom = 30
+		log_panel.add_theme_stylebox_override("panel", sb)
+	var log_title: Label = get_node_or_null("Overlays/LogOverlay/Panel/Box/Header/Title")
+	if log_title != null:
+		log_title.add_theme_font_override("font", Paint.display_font())
+		log_title.add_theme_font_size_override("font_size", 36)
+		log_title.add_theme_color_override("font_color", Color("#5a1a1e"))
+	_style_flat_button(_log_close, 22, HORIZONTAL_ALIGNMENT_CENTER)
+	_log_close.add_theme_color_override("font_color", Color("#5a1a1e"))
+	_log_close.add_theme_color_override("font_hover_color", Color("#a11d1d"))
+	# Utility dialogs (chat, round/match/leave): dark glass panels, screen-space.
 	for panel_path in [
-		"Overlays/LogOverlay/Panel",
 		"Overlays/ChatOverlay/Panel",
 		"Overlays/RoundEndOverlay/Panel",
 		"Overlays/MatchEndOverlay/Panel",
@@ -243,40 +289,37 @@ func _style_surfaces() -> void:
 		var panel_node = get_node_or_null(panel_path)
 		if panel_node is PanelContainer:
 			CourtStyle.apply_panel(panel_node, Color("#170a0d"), Palette.GOLD, 3, 20, 26, 26, 22)
-	for title_path in [
-		"Overlays/LogOverlay/Panel/Box/Header/Title",
-		"Overlays/ChatOverlay/Panel/Box/Header/Title",
-	]:
-		var title = get_node_or_null(title_path)
-		if title is Label:
-			title.add_theme_font_size_override("font_size", 42)
-			title.add_theme_color_override("font_color", CourtStyle.GOLD_BRIGHT)
-	for panel_title in []:
-		pass
+	var chat_title: Label = get_node_or_null("Overlays/ChatOverlay/Panel/Box/Header/Title")
+	if chat_title != null:
+		chat_title.add_theme_font_override("font", Paint.display_font())
+		chat_title.add_theme_font_size_override("font_size", 36)
+		chat_title.add_theme_color_override("font_color", Paint.GOLD_BRIGHT)
 	_log_close.text = Messages.t(LOCALE, "chat.close")
 	_chat_close.text = Messages.t(LOCALE, "chat.close")
-	CourtStyle.style_button(_log_close, "ghost")
-	CourtStyle.style_button(_chat_close, "ghost")
+	_style_flat_button(_chat_close, 20, HORIZONTAL_ALIGNMENT_CENTER)
+	_style_flat_button(_chat_pill, 20, HORIZONTAL_ALIGNMENT_CENTER)
 	CourtStyle.style_button(_chat_send, "primary")
 	CourtStyle.style_input(_chat_input)
 	CourtStyle.style_button(_next_round_button, "primary")
 	CourtStyle.style_button(_rematch_button, "primary")
 	CourtStyle.style_button(_leave_cancel_button, "ghost")
 	CourtStyle.style_button(_leave_confirm_button, "danger")
+	_round_label_end.add_theme_font_override("font", Paint.hud_font())
 	_round_label_end.add_theme_font_size_override("font_size", 32)
 	_round_label_end.add_theme_color_override("font_color", Palette.PARCHMENT)
+	_round_reason_label.add_theme_font_override("font", Paint.hud_font())
 	_round_reason_label.add_theme_font_size_override("font_size", 24)
-	_round_reason_label.add_theme_color_override("font_color", CourtStyle.GOLD_BRIGHT)
+	_round_reason_label.add_theme_color_override("font_color", Paint.GOLD_BRIGHT)
+	_match_label_end.add_theme_font_override("font", Paint.hud_font())
 	_match_label_end.add_theme_font_size_override("font_size", 32)
 	_match_label_end.add_theme_color_override("font_color", Palette.PARCHMENT)
+	_leave_confirm_label.add_theme_font_override("font", Paint.hud_font())
 	_leave_confirm_label.add_theme_font_size_override("font_size", 26)
 	_leave_confirm_label.add_theme_color_override("font_color", Palette.PARCHMENT)
-	# Style the chat send button text capitalization? keep messages verbatim.
 
 
 func _set_static_texts() -> void:
 	_leave_button.text = Messages.t(LOCALE, "game.leaveGame")
-	_turn_banner.text = Messages.t(LOCALE, "game.turnBanner")
 	_empty_hand.text = Messages.t(LOCALE, "game.emptyHand")
 	_chat_pill.text = Messages.t(LOCALE, "chat.title")
 	_chat_input.placeholder_text = Messages.t(LOCALE, "chat.placeholder")
@@ -289,13 +332,16 @@ func _set_static_texts() -> void:
 	_leave_cancel_button.text = Messages.t(LOCALE, "chat.close")
 	_leave_confirm_button.text = Messages.t(LOCALE, "game.leaveGame")
 
+
 func _current_view():
 	if session == null:
 		return null
 	return session.view
 
+
 func _self_id() -> String:
 	return session.self_id if session != null else ""
+
 
 # ---------------------------------------------------------------------------
 # Story pipeline + rendering
@@ -341,6 +387,7 @@ func _refresh() -> void:
 		_needs_refresh = false
 		_refresh()
 
+
 func _advance_story(view: View.ViewState) -> void:
 	if view.room_code != _story_room:
 		_story_room = view.room_code
@@ -363,9 +410,11 @@ func _advance_story(view: View.ViewState) -> void:
 	story_state = result.state
 	director.enqueue_many(result.moments)
 
+
 func _lagged_view(view: View.ViewState) -> View.ViewState:
 	var held: Array = director.held_draws(story_state, view.log)
 	return Moments.lag_view_of(view, held)
+
 
 func _reset_story() -> void:
 	_story_room = ""
@@ -375,10 +424,10 @@ func _reset_story() -> void:
 	if director != null:
 		director.clear()
 
+
 func _reset_screen() -> void:
 	_seats_signature = ""
 	_hand_signature = ""
-	_choice_signature = ""
 	_close_log()
 	_close_chat()
 	_leave_overlay.visible = false
@@ -386,34 +435,47 @@ func _reset_screen() -> void:
 	_match_overlay.visible = false
 	_error_banner.visible = false
 
+
 func _on_story_changed() -> void:
 	if _refreshing:
 		_needs_refresh = true
 		return
 	_refresh()
 
+
+func _seat_positions(ids: Array) -> Array:
+	match ids.size():
+		1:
+			return [Vector2(1560, 330)]
+		2:
+			return [Vector2(340, 360), Vector2(1580, 360)]
+		_:
+			return [Vector2(280, 360), Vector2(960, 290), Vector2(1640, 360)]
+
+
 func _moment_context(_moment) -> Dictionary:
-	var seats: Dictionary = {}
 	var seat_positions: Dictionary = {}
 	var pile_positions: Dictionary = {}
-	for id in _opponent_panels:
-		var panel: Control = _opponent_panels[id]
-		if panel != null:
-			seats[id] = panel
-			seat_positions[id] = _center_of(panel)
-			pile_positions[id] = _pile_center(id)
+	var seats: Dictionary = {}
+	for id in _seat_nodes:
+		var node: Control = _seat_nodes[id]
+		if node != null:
+			seats[id] = node
+		var pos: Vector2 = _seat_centers.get(id, Vector2.ZERO)
+		seat_positions[id] = pos
+		pile_positions[id] = pos + Vector2(132, 0)
 	var self_id := _self_id()
 	if self_id != "":
 		seats[self_id] = _own_dock
-		seat_positions[self_id] = _center_of(_own_dock)
-		pile_positions[self_id] = _pile_center(self_id)
+		seat_positions[self_id] = TableLayer.HAND_ANCHOR
+		pile_positions[self_id] = TableLayer.OWN_DISCARD
 	return {
 		"seats": seats,
 		"targets": {
 			"seat_positions": seat_positions,
 			"pile_positions": pile_positions,
-			"deck_position": _center_of(_deck_stack),
-			"center": _center_of(_center_table),
+			"deck_position": TableLayer.DECK_POS,
+			"center": TableLayer.CENTER,
 		},
 		"view": display_view,
 		"self_id": self_id,
@@ -421,32 +483,16 @@ func _moment_context(_moment) -> Dictionary:
 		"locale": LOCALE,
 	}
 
-func _center_of(control: Control) -> Vector2:
-	if control == null:
-		return Vector2.ZERO
-	return control.get_global_rect().get_center()
-
-func _pile_center(player_id: String) -> Vector2:
-	if player_id == _self_id():
-		if _own_cards != null and _own_cards.visible and _own_cards.get_global_rect().size.x > 0.0:
-			return _center_of(_own_cards)
-		return _center_of(_own_dock) + Vector2(0, 60)
-	var panel: Control = _opponent_panels.get(player_id)
-	if panel != null:
-		var pile: Control = panel.find_child("Pile", true, false)
-		if pile != null and pile.get_global_rect().size.x > 0.0:
-			return _center_of(pile)
-		return _center_of(panel) + Vector2(0, 40)
-	return Vector2.ZERO
 
 func _refresh_top(view: View.ViewState) -> void:
 	_room_label.text = Messages.t(LOCALE, "game.room", {"code": view.room_code})
 	_round_label.text = Messages.t(LOCALE, "game.round", {"number": view.round_number})
 	_deck_label.text = Messages.t(LOCALE, "game.deck", {"count": view.deck_count})
 
+
 func _refresh_center(view: View.ViewState) -> void:
 	_deck_count.text = str(view.deck_count)
-	_deck_stack.tooltip_text = Messages.t(LOCALE, "game.deck", {"count": view.deck_count})
+	_deck_count.tooltip_text = Messages.t(LOCALE, "game.deck", {"count": view.deck_count})
 	_burned_card.visible = view.burned_count > 0 and view.phase == "round"
 	_burned_card.tooltip_text = Messages.t(LOCALE, "game.burned")
 	for child in _face_up.get_children():
@@ -454,339 +500,203 @@ func _refresh_center(view: View.ViewState) -> void:
 		child.queue_free()
 	for card in view.face_up_removed:
 		var thumb := _card_texture(card.rank)
-		thumb.custom_minimum_size = Vector2(106, 152)
+		thumb.custom_minimum_size = Vector2(46, 64)
 		thumb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		thumb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		thumb.tooltip_text = Messages.t(LOCALE, "game.faceUp")
 		_face_up.add_child(thumb)
 
+
 func _refresh_seats(view: View.ViewState) -> void:
 	var away: Array = session.away if session != null else []
-	var signature := "%s|%s|%s|%s|%s|%s|%s|%s" % [
-		_self_id(),
-		view.current_turn,
-		view.phase,
-		interaction.guard_target,
-		interaction.is_my_choice(),
-		view.pending_choice != null,
-		str(director.is_busy()),
-		",".join(PackedStringArray(away)),
-	]
-	for player in view.players:
-		signature += "|%s:%s:%s:%s:%s:%s:%s" % [
-			player.id, player.name, player.robot, player.tokens, player.out,
-			player.is_protected, player.hand_count,
-		]
-		for card in player.discard_pile:
-			signature += ",%d" % card.rank
-	if signature == _seats_signature:
-		_update_seat_visuals(view)
-		return
-	_seats_signature = signature
-	for child in _table_ring.get_children():
-		if child.name.begins_with("Seat_"):
-			_table_ring.remove_child(child)
-			child.queue_free()
-	_opponent_panels.clear()
 	var others: Array = []
 	for player in view.players:
 		if player.id != _self_id():
 			others.append(player)
-	var positions := _ring_positions(others.size())
-	for i in others.size():
-		var player: View.PlayerView = others[i]
-		var panel := _make_seat(player, view, away, false)
-		panel.name = "Seat_%s" % player.id
-		_table_ring.add_child(panel)
-		_position_seat(panel, positions[i])
-		_opponent_panels[player.id] = panel
-	_update_seat_visuals(view)
-	_refresh_own_seat(view, away)
-
-func _ring_positions(count: int) -> Array:
-	match count:
-		1:
-			return ["top"]
-		2:
-			return ["tl", "tr"]
-		3:
-			return ["tl", "top", "tr"]
-		_:
-			return ["tl", "top", "tr"]
-
-func _position_seat(panel: Control, position: String) -> void:
-	panel.anchor_top = 0.0
-	panel.anchor_bottom = 0.0
-	panel.offset_top = 8.0
-	panel.offset_bottom = 130.0
-	match position:
-		"tl":
-			panel.anchor_left = 0.018
-			panel.anchor_right = 0.018
-			panel.offset_left = 0.0
-			panel.offset_right = 380.0
-		"top":
-			panel.anchor_left = 0.5
-			panel.anchor_right = 0.5
-			panel.offset_left = -190.0
-			panel.offset_right = 190.0
-		"tr":
-			panel.anchor_left = 0.982
-			panel.anchor_right = 0.982
-			panel.offset_left = -380.0
-			panel.offset_right = 0.0
-
-func _make_seat(player: View.PlayerView, view: View.ViewState, away: Array, _is_self: bool) -> PanelContainer:
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(360, 122)
-	panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	panel.gui_input.connect(_on_seat_gui_input.bind(player.id))
-	panel.set_meta("player_id", player.id)
-	var root := VBoxContainer.new()
-	root.add_theme_constant_override("separation", 4)
-	panel.add_child(root)
-	# Top row: medallion + name/tokens + hand info.
-	var top := HBoxContainer.new()
-	top.add_theme_constant_override("separation", 10)
-	root.add_child(top)
-	var medallion = SeatMedallion.new()
-	medallion.setup(player.name, player.robot, false)
-	top.add_child(medallion)
-	var identity := VBoxContainer.new()
-	identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	identity.add_theme_constant_override("separation", 2)
-	top.add_child(identity)
-	var name_label := Label.new()
-	name_label.name = "Name"
-	name_label.text = player.name
-	name_label.clip_text = true
-	name_label.add_theme_font_size_override("font_size", 21)
-	name_label.add_theme_color_override("font_color", Palette.PARCHMENT)
-	identity.add_child(name_label)
-	var tokens_row := HBoxContainer.new()
-	tokens_row.name = "Tokens"
-	identity.add_child(tokens_row)
-	CourtStyle.fill_token_row(tokens_row, player.tokens, view.token_target)
-	var hand_info := HBoxContainer.new()
-	hand_info.name = "HandInfo"
-	hand_info.add_theme_constant_override("separation", 4)
-	hand_info.tooltip_text = Messages.t(LOCALE, "table.handTitle", {"count": player.hand_count})
-	top.add_child(hand_info)
-	var backs := HBoxContainer.new()
-	backs.add_theme_constant_override("separation", -10)
-	hand_info.add_child(backs)
-	for i in player.hand_count:
-		var back := TextureRect.new()
-		back.texture = load(CARD_BACK)
-		back.custom_minimum_size = Vector2(24, 34)
-		back.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		back.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		backs.add_child(back)
-	var count = Label.new()
-	count.name = "HandCount"
-	count.text = str(player.hand_count)
-	count.add_theme_font_size_override("font_size", 21)
-	count.add_theme_color_override("font_color", CourtStyle.GOLD_BRIGHT)
-	hand_info.add_child(count)
-	# Bottom row: status badges + readable discard pile.
-	var bottom := HBoxContainer.new()
-	bottom.add_theme_constant_override("separation", 8)
-	root.add_child(bottom)
-	var badges := HBoxContainer.new()
-	badges.name = "Badges"
-	badges.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	badges.add_theme_constant_override("separation", 5)
-	bottom.add_child(badges)
-	if player.robot:
-		badges.add_child(_badge(Messages.t(LOCALE, "table.robot"), Color("#3b3442")))
-	if view.current_turn == player.id and view.phase == "round":
-		badges.add_child(_badge(Messages.t(LOCALE, "table.turn"), Color("#6f5514")))
-	if player.is_protected:
-		badges.add_child(_badge(Messages.t(LOCALE, "table.protected"), Color("#1f4a3a")))
-	if player.out:
-		badges.add_child(_badge(Messages.t(LOCALE, "table.out"), Color("#3a1a1d")))
-	if away.has(player.id):
-		badges.add_child(_badge(Messages.t(LOCALE, "table.reconnecting"), Palette.OXBLOOD))
-	var pile := HBoxContainer.new()
-	pile.name = "Pile"
-	pile.add_theme_constant_override("separation", -12)
-	pile.tooltip_text = Messages.t(LOCALE, "table.discards", {"count": player.discard_pile.size()})
-	bottom.add_child(pile)
-	if player.discard_pile.is_empty():
-		var dash := Label.new()
-		dash.text = "—"
-		dash.add_theme_color_override("font_color", Color(Palette.PARCHMENT, 0.35))
-		dash.add_theme_font_size_override("font_size", 16)
-		pile.add_child(dash)
-	for card in player.discard_pile:
-		var thumb := _card_texture(card.rank)
-		thumb.custom_minimum_size = Vector2(30, 43)
-		thumb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		thumb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		thumb.tooltip_text = Cards.card_name(card.rank, LOCALE)
-		pile.add_child(thumb)
-	return panel
-
-func _refresh_own_seat(view: View.ViewState, away: Array) -> void:
-	var me: View.PlayerView = null
+	var signature := "%s|%s" % [_self_id(), str(view.phase)]
 	for player in view.players:
-		if player.id == _self_id():
-			me = player
-			break
-	_own_name.text = Messages.t(LOCALE, "common.you")
-	CourtStyle.fill_token_row(_own_tokens, me.tokens if me != null else 0, view.token_target)
-	for child in _own_badges.get_children():
-		_own_badges.remove_child(child)
-		child.queue_free()
-	for child in _own_cards.get_children():
-		_own_cards.remove_child(child)
-		child.queue_free()
-	for child in _own_hand_info.get_children():
-		_own_hand_info.remove_child(child)
-		child.queue_free()
-	if me == null:
-		_own_cards.visible = false
-		return
-	if view.current_turn == me.id and view.phase == "round":
-		_own_badges.add_child(_badge(Messages.t(LOCALE, "table.turn"), Color("#6f5514")))
-	if me.is_protected:
-		_own_badges.add_child(_badge(Messages.t(LOCALE, "table.protected"), Color("#1f4a3a")))
-	if me.out:
-		_own_badges.add_child(_badge(Messages.t(LOCALE, "table.out"), Color("#3a1a1d")))
-	if away.has(me.id):
-		_own_badges.add_child(_badge(Messages.t(LOCALE, "table.reconnecting"), Palette.OXBLOOD))
-	for card in me.discard_pile:
-		var thumb := _card_texture(card.rank)
-		thumb.custom_minimum_size = Vector2(38, 55)
-		thumb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		thumb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		thumb.tooltip_text = Cards.card_name(card.rank, LOCALE)
-		_own_cards.add_child(thumb)
-	_own_cards.visible = not me.discard_pile.is_empty()
-	var backs := HBoxContainer.new()
-	backs.add_theme_constant_override("separation", -10)
-	_own_hand_info.add_child(backs)
-	for i in me.hand_count:
-		var back := TextureRect.new()
-		back.texture = load(CARD_BACK)
-		back.custom_minimum_size = Vector2(30, 43)
-		back.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		back.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		backs.add_child(back)
-	var count := Label.new()
-	count.text = str(me.hand_count)
-	count.add_theme_font_size_override("font_size", 20)
-	count.add_theme_color_override("font_color", CourtStyle.GOLD_BRIGHT)
-	count.tooltip_text = Messages.t(LOCALE, "table.handTitle", {"count": me.hand_count})
-	_own_hand_info.add_child(count)
+		signature += "|%s:%s:%s" % [player.id, player.name, str(player.robot)]
+	if signature != _seats_signature:
+		_seats_signature = signature
+		for child in _table_ring.get_children():
+			_table_ring.remove_child(child)
+			child.queue_free()
+		_seat_nodes.clear()
+		_seat_labels.clear()
+		_seat_away_labels.clear()
+		_seat_centers.clear()
+		var positions := _seat_positions(others)
+		for i in others.size():
+			var player: View.PlayerView = others[i]
+			var pos: Vector2 = positions[i]
+			_seat_centers[player.id] = pos
+			var seat := Control.new()
+			seat.name = "Seat_%s" % player.id
+			seat.set_meta("player_id", player.id)
+			seat.mouse_filter = Control.MOUSE_FILTER_STOP
+			seat.position = pos - Vector2(150, 150)
+			seat.size = Vector2(300, 300)
+			seat.tooltip_text = player.name
+			seat.gui_input.connect(_on_seat_gui_input.bind(player.id))
+			_table_ring.add_child(seat)
+			var name_label := Label.new()
+			name_label.name = "Name"
+			name_label.text = player.name
+			name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			name_label.position = Vector2(0, 212)
+			name_label.size = Vector2(300, 40)
+			name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			name_label.add_theme_font_override("font", Paint.display_font())
+			name_label.add_theme_font_size_override("font_size", 30)
+			name_label.add_theme_color_override("font_outline_color", Color("#160709"))
+			name_label.add_theme_constant_override("outline_size", 6)
+			seat.add_child(name_label)
+			var away_label := Label.new()
+			away_label.name = "Away"
+			away_label.text = Messages.t(LOCALE, "table.reconnecting")
+			away_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			away_label.position = Vector2(0, 252)
+			away_label.size = Vector2(300, 26)
+			away_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			away_label.add_theme_font_override("font", Paint.hud_font())
+			away_label.add_theme_font_size_override("font_size", 16)
+			away_label.add_theme_color_override("font_color", Color("#d98a8a"))
+			away_label.add_theme_color_override("font_outline_color", Color("#160709"))
+			away_label.add_theme_constant_override("outline_size", 4)
+			away_label.visible = false
+			seat.add_child(away_label)
+			_seat_nodes[player.id] = seat
+			_seat_labels[player.id] = name_label
+			_seat_away_labels[player.id] = away_label
+	_update_seat_visuals(view, away)
 
-func _update_seat_visuals(view: View.ViewState) -> void:
+
+func _update_seat_visuals(view: View.ViewState, away: Array) -> void:
 	var pending: View.PendingChoice = interaction.my_pending()
 	var choosing: bool = pending != null and not interaction.busy
-	for player in view.players:
-		var panel: PanelContainer = null
-		if player.id == _self_id():
-			panel = _own_dock
+	var selectable: Array = []
+	if choosing:
+		if interaction.guard_target != "":
+			selectable = []
 		else:
-			panel = _opponent_panels.get(player.id)
-		if panel == null:
+			for id in pending.targets:
+				selectable.append(id)
+	var target_id: String = interaction.guard_target
+	var turn_id: String = view.current_turn if view.phase == "round" else ""
+	var self_id := _self_id()
+	for player in view.players:
+		var is_self: bool = player.id == self_id
+		var dimmed: bool = choosing and not selectable.has(player.id) and player.id != target_id
+		var is_lit: bool = (player.id == turn_id) or selectable.has(player.id) or player.id == target_id
+		if is_self:
+			_own_dock.modulate = Color(1, 1, 1, 0.55 if dimmed else 1.0)
+			_own_dock.set_meta("selectable", choosing and selectable.has(player.id))
+			if _own_name != null:
+				_own_name.add_theme_color_override("font_color", Paint.PARCHMENT_DIM if player.out else (Paint.GOLD_BRIGHT if is_lit else Paint.PARCHMENT))
 			continue
-		var selectable: bool = choosing and pending.targets.has(player.id)
-		var dimmed: bool = choosing and not pending.targets.has(player.id)
-		var chosen: bool = interaction.guard_target == player.id
-		var is_turn: bool = view.current_turn == player.id and view.phase == "round"
-		_apply_seat_style(panel, player, selectable, chosen, is_turn)
-		panel.modulate = Color(1, 1, 1, 0.5 if dimmed else 1.0)
-	_turn_banner.visible = (
-		view.phase == "round"
-		and view.current_turn == _self_id()
-		and view.pending_choice == null
-		and not interaction.busy
-	)
+		var seat: Control = _seat_nodes.get(player.id)
+		if seat == null:
+			continue
+		seat.modulate = Color(1, 1, 1, 0.55 if dimmed else 1.0)
+		seat.set_meta("selectable", choosing and selectable.has(player.id))
+		seat.set_meta("protected", player.is_protected)
+		seat.set_meta("out", player.out)
+		var label: Label = _seat_labels.get(player.id)
+		if label != null:
+			var col := Paint.GOLD_BRIGHT if is_lit else Paint.PARCHMENT
+			if player.out:
+				col = Paint.PARCHMENT_DIM
+			label.add_theme_color_override("font_color", col)
+		var away_label: Label = _seat_away_labels.get(player.id)
+		if away_label != null:
+			var is_away: bool = away.has(player.id)
+			away_label.text = Messages.t(LOCALE, "table.reconnecting") if is_away else ""
+			away_label.visible = is_away
+	# Painter data.
+	var data := {
+		"seats": [],
+		"deck_count": view.deck_count,
+		"phase": view.phase,
+		"selection_mode": choosing,
+		"target_id": target_id,
+		"selectable": selectable,
+		"turn_id": turn_id,
+		"own_id": self_id,
+	}
+	for player in view.players:
+		var is_self: bool = player.id == self_id
+		var pos: Vector2 = TableLayer.OWN_POS if is_self else _seat_centers.get(player.id, Vector2(1560, 330))
+		var discs: Array = []
+		for card in player.discard_pile:
+			discs.append(card.rank)
+		var entry := {
+			"id": player.id,
+			"name": player.name,
+			"letter": player.name.substr(0, 1).to_upper() if player.name != "" else "?",
+			"robot": player.robot,
+			"self": is_self,
+			"tokens": player.tokens,
+			"tokens_target": view.token_target,
+			"protected": player.is_protected,
+			"out": player.out,
+			"discards": discs,
+			"hand_count": player.hand_count,
+			"pos": pos,
+			"target": player.id == target_id or selectable.has(player.id),
+		}
+		if is_self:
+			data["own"] = entry
+		else:
+			data["seats"].append(entry)
+	_table_layer.set_table(data)
 
-func _apply_seat_style(panel: PanelContainer, player: View.PlayerView, selectable: bool, chosen: bool, is_turn: bool) -> void:
-	var bg := Color("#1b0b0f")
-	if player.id == _self_id():
-		bg = Color("#2a1015")
-	if player.out:
-		bg = bg.darkened(0.32)
-	var border := Palette.GOLD
-	if chosen:
-		border = Palette.WAX_SEAL
-	elif selectable:
-		border = CourtStyle.GOLD_BRIGHT
-	elif is_turn:
-		border = Palette.PARCHMENT
-	var width := 6 if chosen or selectable else (4 if is_turn else 2)
-	CourtStyle.apply_panel(panel, bg, border, width, 16, 14 if chosen or selectable else 10, 12, 9)
-
-func _badge(text: String, background: Color = Palette.WAX_SEAL) -> PanelContainer:
-	return CourtStyle.badge(text, background, 13)
 
 func _refresh_choice(view: View.ViewState) -> void:
 	var pending: View.PendingChoice = view.pending_choice
-	_choice_slot.visible = pending != null
+	var hint := ""
+	var note := ""
 	if pending == null:
-		_choice_hint.text = ""
-		_clear_guard_chips()
-		return
-	if pending.player_id != _self_id():
-		var chooser := Messages.t(LOCALE, "choice.someone")
-		for player in view.players:
-			if player.id == pending.player_id:
-				chooser = player.name
-				break
-		_choice_hint.text = Messages.t(LOCALE, "choice.choosing", {"name": chooser})
-		_clear_guard_chips()
-		return
-	match pending.kind:
-		"guard":
-			if interaction.guard_target == "":
-				_choice_hint.text = Messages.t(LOCALE, "choice.guard")
-				_clear_guard_chips()
-			else:
-				_choice_hint.text = Messages.t(LOCALE, "choice.guardRank")
-				_show_guard_chips(pending)
-		"priest":
-			_choice_hint.text = Messages.t(LOCALE, "choice.priest")
-			_clear_guard_chips()
-		"baron":
-			_choice_hint.text = Messages.t(LOCALE, "choice.baron")
-			_clear_guard_chips()
-		"prince":
-			_choice_hint.text = Messages.t(LOCALE, "choice.prince")
-			_clear_guard_chips()
-		"king":
-			_choice_hint.text = Messages.t(LOCALE, "choice.king")
-			_clear_guard_chips()
+		_guard_fan.clear()
+		if view.phase == "round" and view.current_turn == _self_id() and interaction.can_play():
+			hint = Messages.t(LOCALE, "game.turnPrompt")
+	else:
+		if pending.player_id != _self_id():
+			var chooser := Messages.t(LOCALE, "choice.someone")
+			for player in view.players:
+				if player.id == pending.player_id:
+					chooser = player.name
+					break
+			hint = Messages.t(LOCALE, "choice.choosing", {"name": chooser})
+			_guard_fan.clear()
+		else:
+			match pending.kind:
+				"guard":
+					if interaction.guard_target == "":
+						hint = Messages.t(LOCALE, "choice.guardTarget")
+						note = Messages.t(LOCALE, "choice.guardNote")
+						_guard_fan.clear()
+					else:
+						var target_name := _player_name(interaction.guard_target, view)
+						hint = Messages.t(LOCALE, "choice.guardRankName", {"name": target_name})
+						note = Messages.t(LOCALE, "choice.guardRankNote")
+						_guard_fan.present(pending.named_options, not interaction.busy)
+				"priest":
+					hint = Messages.t(LOCALE, "choice.priestPrompt")
+					_guard_fan.clear()
+				"baron":
+					hint = Messages.t(LOCALE, "choice.baronPrompt")
+					_guard_fan.clear()
+				"prince":
+					hint = Messages.t(LOCALE, "choice.princePrompt")
+					_guard_fan.clear()
+				"king":
+					hint = Messages.t(LOCALE, "choice.kingPrompt")
+					_guard_fan.clear()
+	_choice_hint.text = hint
+	_choice_hint.visible = hint != ""
+	_prompt_note.text = note
+	_prompt_note.visible = note != ""
 
-func _clear_guard_chips() -> void:
-	_choice_signature = ""
-	for child in _guard_chips.get_children():
-		_guard_chips.remove_child(child)
-		child.queue_free()
-	_guard_chips.visible = false
-
-func _show_guard_chips(pending: View.PendingChoice) -> void:
-	var signature := "%s|%s|%s" % [interaction.guard_target, str(pending.named_options), str(interaction.busy)]
-	if signature != _choice_signature:
-		_choice_signature = signature
-		for child in _guard_chips.get_children():
-			_guard_chips.remove_child(child)
-			child.queue_free()
-		for rank in pending.named_options:
-			var chip := Button.new()
-			chip.text = Cards.card_name(rank, LOCALE)
-			chip.set_meta("rank", rank)
-			CourtStyle.style_button(chip, "primary")
-			chip.add_theme_font_size_override("font_size", 22)
-			chip.disabled = not interaction.is_guard_rank_selectable(rank)
-			chip.pressed.connect(_on_guard_rank_pressed.bind(rank))
-			_guard_chips.add_child(chip)
-	_guard_chips.visible = true
-	for chip in _guard_chips.get_children():
-		var rank_value: int = int(chip.get_meta("rank", 0))
-		chip.disabled = not interaction.is_guard_rank_selectable(rank_value)
 
 func _refresh_hand(view: View.ViewState) -> void:
 	var hand_key := View.hand_signature(view.hand)
@@ -807,6 +717,7 @@ func _refresh_hand(view: View.ViewState) -> void:
 		_hand_fan.add_child(slot)
 		_hand_slots.append(slot)
 	_layout_hand()
+
 
 func _make_hand_card(card: View.Card, index: int, selected: bool) -> Control:
 	var card_w := 220.0
@@ -832,14 +743,8 @@ func _make_hand_card(card: View.Card, index: int, selected: bool) -> Control:
 		var glow_box := StyleBoxFlat.new()
 		glow_box.bg_color = Color(0, 0, 0, 0)
 		glow_box.border_color = CourtStyle.GOLD_BRIGHT
-		glow_box.border_width_left = 3
-		glow_box.border_width_top = 3
-		glow_box.border_width_right = 3
-		glow_box.border_width_bottom = 3
-		glow_box.corner_radius_top_left = 14
-		glow_box.corner_radius_top_right = 14
-		glow_box.corner_radius_bottom_left = 14
-		glow_box.corner_radius_bottom_right = 14
+		glow_box.set_border_width_all(3)
+		glow_box.set_corner_radius_all(14)
 		glow_box.shadow_color = Color(Palette.GOLD, 0.55)
 		glow_box.shadow_size = 16
 		glow.add_theme_stylebox_override("panel", glow_box)
@@ -884,6 +789,7 @@ func _make_hand_card(card: View.Card, index: int, selected: bool) -> Control:
 		slot.add_child(chip)
 	return slot
 
+
 func _card_texture(rank: int) -> TextureRect:
 	var rect := TextureRect.new()
 	var path := "res://assets/cards/%d.png" % rank
@@ -893,34 +799,37 @@ func _card_texture(rank: int) -> TextureRect:
 		rect.texture = load(CARD_BACK)
 	return rect
 
+
 func _layout_hand() -> void:
 	var count := _hand_slots.size()
 	if count == 0:
 		return
 	var width := _hand_fan.size.x
 	if width <= 0.0:
-		width = 1500.0
+		width = 1920.0
 	var card_w := 220.0
-	var spacing := minf(164.0, maxf(104.0, (width - card_w) / maxf(1.0, float(count - 1))))
+	var spacing := 184.0
+	if count > 2:
+		spacing = minf(164.0, maxf(104.0, (width - card_w) / maxf(1.0, float(count - 1))))
 	var total := card_w + spacing * (count - 1)
 	var start_x := (width - total) / 2.0
-	var center_y := _hand_fan.size.y / 2.0 if _hand_fan.size.y > 0.0 else 172.0
 	for i in count:
 		var slot: Control = _hand_slots[i]
 		var offset := (i - (count - 1) / 2.0)
 		var x := start_x + spacing * i
-		var y := center_y - 158.0 + absf(offset) * 8.0
+		var y := 42.0 + absf(offset) * 8.0
 		if interaction.selected_index == i:
 			y -= 34.0
 			slot.z_index = 30
 		elif _hovered_index == i and interaction.can_play():
-			y -= 18.0
+			y -= 16.0
 			slot.z_index = 20
 		else:
 			slot.z_index = i
 		slot.position = Vector2(x, y)
-		slot.rotation = deg_to_rad(offset * 4.0)
+		slot.rotation = deg_to_rad(offset * 3.0)
 		slot.pivot_offset = Vector2(card_w / 2.0, 158.0)
+
 
 func _refresh_log_strip(view: View.ViewState) -> void:
 	var entry: Variant = null
@@ -929,13 +838,27 @@ func _refresh_log_strip(view: View.ViewState) -> void:
 		entry = moment.entries[moment.entries.size() - 1]
 	else:
 		entry = LogFormat.latest_log_entry(view.log, session.activity, session.log_arrivals)
+	var text := ""
 	if entry == null:
-		_log_strip.text = "❖  %s" % Messages.t(LOCALE, "game.logEmpty")
+		text = Messages.t(LOCALE, "game.logEmpty")
 	else:
 		var log_entry: View.LogEntry = entry
-		_log_strip.text = "❖  %s" % LogFormat.format_log_entry(view, log_entry, LOCALE, _self_id())
+		text = LogFormat.format_log_entry(view, log_entry, LOCALE, _self_id())
+	_caption.text = text
+	_caption.visible = text != "" and _choice_hint.text == ""
+	_log_strip.text = "❖  %s" % text
+	var merged := LogFormat.merge_log(view.log, session.activity, session.log_arrivals)
+	for i in _story_old.size():
+		var old: Label = _story_old[i]
+		var idx := i + 1
+		if idx < merged.size():
+			var item: LogFormat.MergedEntry = merged[idx]
+			old.text = LogFormat.format_log_entry(view, item.entry, LOCALE, _self_id())
+		else:
+			old.text = ""
 	if _log_open:
 		_refresh_log_overlay(view)
+
 
 func _refresh_log_overlay(view: View.ViewState) -> void:
 	if view == null:
@@ -949,17 +872,19 @@ func _refresh_log_overlay(view: View.ViewState) -> void:
 		var label := Label.new()
 		label.text = LogFormat.format_log_entry(view, item.entry, LOCALE, _self_id())
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		label.add_theme_font_size_override("font_size", 21)
+		label.add_theme_font_override("font", Paint.hud_font())
+		label.add_theme_font_size_override("font_size", 22)
 		if i == 0:
-			label.modulate = Palette.GOLD
+			label.add_theme_color_override("font_color", Color("#a11d1d"))
 		else:
-			label.modulate = Color(0.92, 0.86, 0.76, 0.92)
+			label.add_theme_color_override("font_color", Color("#2a1a12"))
 		_log_list.add_child(label)
 	if merged.is_empty():
 		var empty := Label.new()
 		empty.text = Messages.t(LOCALE, "game.logEmpty")
-		empty.modulate = Color(1, 1, 1, 0.6)
+		empty.add_theme_color_override("font_color", Color("#2a1a12"))
 		_log_list.add_child(empty)
+
 
 func _open_log() -> void:
 	_log_open = true
@@ -967,10 +892,12 @@ func _open_log() -> void:
 	if session != null:
 		_refresh_log_overlay(session.view)
 
+
 func _close_log() -> void:
 	_log_open = false
 	if _log_overlay != null:
 		_log_overlay.visible = false
+
 
 # ---------------------------------------------------------------------------
 # Chat
@@ -988,6 +915,7 @@ func _refresh_chat() -> void:
 		_chat_pill.text = "%s: %s" % [who, newest.text]
 	if _chat_open:
 		_render_chat()
+
 
 func _render_chat() -> void:
 	for child in _chat_log.get_children():
@@ -1014,9 +942,11 @@ func _render_chat() -> void:
 	if is_inside_tree():
 		call_deferred("_scroll_chat_bottom")
 
+
 func _scroll_chat_bottom() -> void:
 	if _chat_scroll != null:
 		_chat_scroll.scroll_vertical = int(_chat_scroll.get_v_scroll_bar().max_value)
+
 
 func _open_chat() -> void:
 	_chat_open = true
@@ -1025,13 +955,16 @@ func _open_chat() -> void:
 	if is_inside_tree():
 		_chat_input.grab_focus()
 
+
 func _close_chat() -> void:
 	_chat_open = false
 	if _chat_overlay != null:
 		_chat_overlay.visible = false
 
+
 func _on_chat_submitted(_text: String) -> void:
 	_send_chat()
+
 
 func _send_chat() -> void:
 	if session == null or _chat_input == null:
@@ -1043,6 +976,7 @@ func _send_chat() -> void:
 	_chat_input.text = ""
 	_close_chat()
 
+
 # ---------------------------------------------------------------------------
 # End panels, errors, leave confirm
 # ---------------------------------------------------------------------------
@@ -1051,6 +985,7 @@ func _player_name(id: String, view: View.ViewState) -> String:
 	if id == _self_id():
 		return Messages.t(LOCALE, "common.you")
 	return str(view.roster.get(id, id))
+
 
 func _refresh_overlays(view: View.ViewState) -> void:
 	var busy: bool = director.is_busy()
@@ -1085,10 +1020,12 @@ func _refresh_overlays(view: View.ViewState) -> void:
 		]
 		_rematch_button.disabled = session.status != "open"
 
+
 func _refresh_reconnect() -> void:
 	var show: bool = session.reconnecting or (session.status != "open" and session.view != null)
 	_reconnect_banner.visible = show
 	_reconnect_banner.text = Messages.t(LOCALE, "lobby.reconnecting")
+
 
 func _refresh_error() -> void:
 	var text: String = Messages.error_text(LOCALE, session.error, session.connection_error)
@@ -1101,32 +1038,40 @@ func _refresh_error() -> void:
 			var gen := _error_generation
 			get_tree().create_timer(4.0).timeout.connect(_auto_dismiss_error.bind(gen))
 
+
 func _auto_dismiss_error(generation: int) -> void:
 	if generation == _error_generation and session != null:
 		session.clear_error()
+
 
 func _dismiss_error() -> void:
 	if session != null:
 		session.clear_error()
 
+
 func _on_leave_pressed() -> void:
 	_leave_overlay.visible = true
 
+
 func _close_leave() -> void:
 	_leave_overlay.visible = false
+
 
 func _confirm_leave() -> void:
 	_leave_overlay.visible = false
 	if session != null:
 		session.leave()
 
+
 func _on_next_round() -> void:
 	if session != null:
 		session.next_round()
 
+
 func _on_rematch() -> void:
 	if session != null:
 		session.rematch()
+
 
 # ---------------------------------------------------------------------------
 # Input handlers
@@ -1137,9 +1082,11 @@ var _press_position: Vector2 = Vector2.ZERO
 var _dragging: bool = false
 var _hovered_index: int = -1
 
+
 func _on_card_hover(index: int, entered: bool) -> void:
 	_hovered_index = index if entered else -1
 	_layout_hand()
+
 
 func _on_card_gui_input(event: InputEvent, index: int) -> void:
 	if event is InputEventMouseButton:
@@ -1179,10 +1126,12 @@ func _on_card_gui_input(event: InputEvent, index: int) -> void:
 			interaction.drag_move(motion_pos)
 			_drag_visual(index, motion_pos)
 
+
 func _event_global(event: InputEventMouse) -> Vector2:
 	if is_inside_tree():
 		return get_global_mouse_position()
 	return event.global_position
+
 
 func _drag_visual(index: int, global_pos: Vector2) -> void:
 	if index < 0 or index >= _hand_slots.size():
@@ -1191,13 +1140,21 @@ func _drag_visual(index: int, global_pos: Vector2) -> void:
 	slot.global_position = global_pos - slot.size / 2.0
 	slot.z_index = 10
 
+
 func _on_play_chip_pressed() -> void:
 	_handle_intent(interaction.confirm())
 	_refresh()
 
-func _on_guard_rank_pressed(rank: int) -> void:
+
+func _on_guard_rank_picked(rank: int) -> void:
 	_handle_intent(interaction.select_guard_rank(rank))
 	_refresh()
+
+
+func _on_guard_cancel() -> void:
+	interaction.cancel()
+	_refresh()
+
 
 func _on_seat_gui_input(event: InputEvent, player_id: String) -> void:
 	if not (event is InputEventMouseButton):
@@ -1208,6 +1165,7 @@ func _on_seat_gui_input(event: InputEvent, player_id: String) -> void:
 	var target := _self_id() if player_id == "__self__" else player_id
 	_handle_intent(interaction.select_target(target))
 	_refresh()
+
 
 func _handle_intent(intent: Variant) -> void:
 	if intent == null or session == null:
@@ -1221,6 +1179,7 @@ func _handle_intent(intent: Variant) -> void:
 		"choice":
 			var choice: Dictionary = intent["choice"]
 			session.send_choice(choice)
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:

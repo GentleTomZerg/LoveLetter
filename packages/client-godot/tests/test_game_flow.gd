@@ -276,7 +276,7 @@ func test_log_overlay_merges_activity_lines_and_highlights_newest() -> void:
 	var list: VBoxContainer = game.get_node("%LogList")
 	assert_eq(list.get_child_count(), 2)
 	assert_contains(list.get_child(0).text, "Bob disconnected")
-	assert_eq(list.get_child(0).modulate, Palette.GOLD, "newest line is highlighted")
+	assert_eq(list.get_child(0).get_theme_color("font_color"), Color("#a11d1d"), "newest line is highlighted")
 	assert_contains(list.get_child(1).text, "played Handmaid")
 	game.get_node("%LogClose").pressed.emit()
 	assert_false(game.get_node("%LogOverlay").visible)
