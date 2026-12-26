@@ -177,10 +177,16 @@ func test_held_draw_withheld_while_busy_then_released_at_its_moment() -> void:
 	assert_eq(game.display_view.hand.size(), 1, "held draw keeps the card out of the hand")
 	assert_eq(View.player_by_id(game.display_view, "p0").hand_count, 1)
 	assert_false(game.interaction.can_play(), "still locked while the play moment narrates")
-	# Finish the play moment → the draw moment becomes current, releasing the draw.
+	# Finish the play moment → the draw moment becomes current, but Draw A holds
+	# the drawn card out of the hand until the draw moment finishes.
 	game.director.finish_current_now()
 	assert_true(game.director.is_busy(), "the draw moment is now playing")
-	assert_eq(game.display_view.deck_count, 9, "draw released when its moment is reached")
+	assert_eq(game.display_view.deck_count, 10, "hold & land: the draw stays withheld while it flies")
+	assert_eq(game.display_view.hand.size(), 1, "the new card is not in the hand during the flight")
+	assert_eq(View.player_by_id(game.display_view, "p0").hand_count, 1)
+	# Finishing the draw moment releases it: hand 2, deck 9, count 2.
+	game.director.finish_current_now()
+	assert_eq(game.display_view.deck_count, 9, "the draw releases when its moment finishes")
 	assert_eq(game.display_view.hand.size(), 2)
 	assert_eq(View.player_by_id(game.display_view, "p0").hand_count, 2)
 	_drain(game)
@@ -188,6 +194,25 @@ func test_held_draw_withheld_while_busy_then_released_at_its_moment() -> void:
 	assert_false(game.interaction.busy)
 	assert_true(game.interaction.can_play())
 	_unmount(parts)
+
+func test_band_caption_hands_off_to_the_moment_while_one_plays() -> void:
+	var parts := _mount("caption", {"currentTurn": "p1"})
+	var game = parts[0]
+	var stub: StubTransport = parts[2]
+	_use_stub_moments(game)
+	stub.emit_packet(Packets.EventPacket.new(1, {
+		"type": "cardPlayed",
+		"playerId": "p1",
+		"card": {"rank": 4, "name": "Handmaid"},
+		"which": 0,
+	}))
+	assert_true(game.director.is_busy())
+	assert_false(game.get_node("%Caption").visible, "the moment scene owns the narration band while playing")
+	_drain(game)
+	assert_true(game.get_node("%Caption").visible)
+	assert_contains(game.get_node("%Caption").text, "Handmaid")
+	_unmount(parts)
+
 
 func test_round_and_match_panels_wait_for_the_story_then_send_actions() -> void:
 	var parts := _mount("panels")

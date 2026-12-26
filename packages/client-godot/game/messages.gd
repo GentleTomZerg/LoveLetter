@@ -440,6 +440,19 @@ const EN_EXTRA := {
 	"choice.guardNote": "Shielded seats cannot be chosen.",
 	"choice.guardRankName": "Name the card you think {name} holds.",
 	"choice.guardRankNote": "Point at a card in the fan to accuse.",
+	"anim.action.herself": "herself",
+	"anim.action.forced": "forced",
+	"anim.action.out": "out",
+	"anim.action.no_target": "no target",
+	"anim.baron.loses.self": "{target}'s {card} loses to you — {target} is out.",
+	"anim.baron.loses.victim": "Your {card} loses to {actor} — you are out.",
+	"anim.baron.loses.other": "{target}'s {card} loses to {actor} — {target} is out.",
+	"anim.baron.backfire.self": "Your {card} loses to {target} — you are out.",
+	"anim.baron.backfire.victim": "{actor}'s {card} loses to you — {actor} is out.",
+	"anim.baron.backfire.other": "{actor}'s {card} loses to {target} — {actor} is out.",
+	"anim.baron.tied": "Tie — neither card is revealed.",
+	"anim.eliminate.out.self": "You are out of the round.",
+	"anim.countess.forced.self": "You must discard the {card} (forced).",
 }
 
 const ZH_EXTRA := {
@@ -467,6 +480,19 @@ const ZH_EXTRA := {
 	"choice.guardNote": "受保护的座位不能被选择。",
 	"choice.guardRankName": "猜一猜 {name} 拿着哪张牌。",
 	"choice.guardRankNote": "指向扇形中的一张牌进行指控。",
+	"anim.action.herself": "自己",
+	"anim.action.forced": "被迫弃牌",
+	"anim.action.out": "出局",
+	"anim.action.no_target": "无目标",
+	"anim.baron.loses.self": "{target} 的{card}不敌你——{target} 出局。",
+	"anim.baron.loses.victim": "你的{card}不敌 {actor}——你出局。",
+	"anim.baron.loses.other": "{target} 的{card}不敌 {actor}——{target} 出局。",
+	"anim.baron.backfire.self": "你的{card}不敌 {target}——你出局。",
+	"anim.baron.backfire.victim": "{actor} 的{card}不敌你——{actor} 出局。",
+	"anim.baron.backfire.other": "{actor} 的{card}不敌 {target}——{actor} 出局。",
+	"anim.baron.tied": "平局——双方手牌均不公开。",
+	"anim.eliminate.out.self": "你出局了。",
+	"anim.countess.forced.self": "你被迫弃掉{card}。",
 }
 
 const MESSAGES_EXTRA := {

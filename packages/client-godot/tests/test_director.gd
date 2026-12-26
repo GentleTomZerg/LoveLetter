@@ -115,33 +115,51 @@ func test_held_draw_release_timing_matches_director_position() -> void:
 	var result := Moments.moments_for(log, state, 2)
 	var m1 := _play_moment(2)
 	var m2 := _moment("draw", [log[2]])
-	var m3 := _moment("play", [log[3]])
+	var m3 := _play_moment(5)
 	var m4 := _moment("draw", [log[4]])
 	d.enqueue_many([m1, m2, m3, m4])
 	# Head moment tells up to entry 2: both draws are still ahead → held.
 	assert_eq(d.story_position(log), 2)
 	assert_eq(_ids(d.held_draws(result.state, log)), [3, 7])
 	d.finish_current_now()
-	# Reached the draw moment (entry 3): draw 3 releases, draw 7 stays held.
-	assert_eq(d.story_position(log), 3)
-	assert_eq(_ids(d.held_draws(result.state, log)), [7])
-	assert_eq(_ids(d.held(result.state, log).released), [3])
+	# The draw moment (entry 3) is current: its own draw stays held until the
+	# moment lands (Draw A — hold & land); draw 7 is still ahead.
+	assert_eq(d.story_position(log), 2)
+	assert_eq(_ids(d.held_draws(result.state, log)), [3, 7])
+	assert_eq(d.held(result.state, log).released.size(), 0)
 	d.finish_current_now()
-	# The play moment (entry 5) does not reach draw 7 yet.
+	# The play moment (entry 5) finishes the draw: draw 3 releases, draw 7 stays held.
 	assert_eq(d.story_position(log), 5)
 	assert_eq(_ids(d.held_draws(result.state, log)), [7])
 	assert_eq(_ids(d.held(result.state, log).released), [3])
 	d.finish_current_now()
-	# Reached the draw moment (entry 7): the last held draw releases.
-	assert_eq(d.story_position(log), 7)
-	assert_eq(d.held_draws(result.state, log).size(), 0)
-	assert_eq(_ids(d.held(result.state, log).released), [3, 7])
+	# The draw moment for entry 7 holds its own draw too (position stays at 5).
+	assert_eq(d.story_position(log), 5)
+	assert_eq(_ids(d.held_draws(result.state, log)), [7])
+	assert_eq(_ids(d.held(result.state, log).released), [3])
 	d.finish_current_now()
-	# Drained → position stays the newest log id (7): nothing left held.
+	# Drained → position stays the newest log id (7): the last draw releases.
 	assert_false(d.is_busy())
 	assert_eq(d.story_position(log), 7)
 	assert_eq(d.held_draws(result.state, log).size(), 0)
+	assert_eq(_ids(d.held(result.state, log).released), [3, 7])
 	d.free()
+
+func test_a_draw_moment_holds_its_draw_until_it_finishes() -> void:
+	var d = _director()
+	var log := [_entry(1, "draw", {"playerId": "A", "shrunk": true})]
+	var result := Moments.moments_for(log, Moments.initial_state(), 1)
+	var m := _moment("draw", [log[0]])
+	d.enqueue(m)
+	assert_true(d.is_busy())
+	assert_eq(d.story_position(log), 0, "the draw moment holds its draw at the pre-draw position")
+	assert_eq(_ids(d.held_draws(result.state, log)), [1])
+	d.finish_current_now()
+	assert_false(d.is_busy())
+	assert_eq(d.story_position(log), 1, "the draw releases once the moment finishes")
+	assert_eq(d.held_draws(result.state, log).size(), 0)
+	d.free()
+
 
 func _ids(draws: Array) -> Array:
 	var out: Array = []
@@ -166,11 +184,13 @@ func test_moment_duration_constants_fit_the_adr_0011_slot_budget() -> void:
 	for piece in Durations.PIECES:
 		var ms: int = Durations.PIECES[piece]
 		assert_true(ms >= 600, "%s must be at least 0.6s" % piece)
-		if piece == "round_banner" or piece == "match_banner":
-			assert_true(ms <= Durations.ADVANCE_SLOT_MS, "%s within the advance slot" % piece)
-		else:
-			assert_true(ms <= 1500, "%s within the 1.5s moment bound" % piece)
+		assert_true(ms <= Durations.MAX_BANNER_MS, "%s within the 2.8s banner bound" % piece)
+		assert_true(ms <= Durations.ceiling_for_piece(piece), "%s within its moment ceiling" % piece)
+		assert_true(ms <= Durations.ADVANCE_SLOT_MS, "%s within the advance slot" % piece)
 		assert_true(ms <= Durations.NARRATION_SLOT_MS, "%s within the narration slot" % piece)
+	assert_true(Durations.MAX_CARD_PLAY_MS <= 2400, "card-play ceiling ~2.2-2.4s")
+	assert_true(Durations.MAX_DRAW_MS <= 1500, "draw ceiling 1.5s")
+	assert_true(Durations.MAX_ELIMINATE_MS <= 2000, "elimination ceiling 2.0s")
 	for kind in Durations.MOMENT_PIECES:
 		var duration := Durations.duration_for_piece(Durations.MOMENT_PIECES[kind])
 		assert_true(duration > 0 and duration <= Durations.ADVANCE_SLOT_MS, "%s moment duration fits the slot" % kind)
@@ -236,24 +256,35 @@ func test_moment_motion_uses_deck_start_pile_end_and_draw_name_rank() -> void:
 		"seat_positions": {"A": Vector2(100, 100)},
 		"pile_positions": {"A": Vector2(150, 200)},
 		"deck_position": Vector2(300, 100),
+		"hand_positions": {"A": Vector2(400, 500)},
 		"center": Vector2(200, 150),
 	}
-	# Draw starts at the deck, ends at the actor's hand, and resolves the
-	# private draw name to the face-up rank.
+	# Draw starts at the deck, lands on the new hand slot (Draw A) and resolves
+	# the private draw name to the face-up rank.
 	var draw_node = load("res://game/moments/draw.tscn").instantiate()
 	var draw_moment := _moment("draw", [_entry(1, "draw", {"playerId": "A", "shrunk": true, "name": "Priest"})])
-	var draw_ctx := {"moment": draw_moment, "targets": targets, "reduced_motion": true, "locale": "en"}
+	var draw_ctx := {"moment": draw_moment, "targets": targets, "reduced_motion": true, "locale": "en", "self_id": "A"}
 	draw_node.play(draw_ctx)
-	var card: TextureRect = draw_node.get_node("%Card")
 	assert_eq(draw_node._start_position(), Vector2(210, -29), "draw starts at the deck center")
-	assert_eq(card.position, Vector2(10, -29), "draw ends at the actor's seat center")
-	assert_true(card.texture.resource_path.ends_with("/2.png"), "draw name maps to the card face")
+	assert_eq(draw_node._end_position(), Vector2(310, 371), "draw lands on the hand slot when supplied")
+	assert_eq(draw_node.draw_rank(), 2, "draw name resolves to the card rank")
+	assert_true(draw_node.get_node("%Card").texture.resource_path.ends_with("/2.png"), "draw name maps to the card face")
 	draw_node.free()
-	# Discard flies to the actor's discard pile, not back to the seat center.
+	# Without hand_positions the draw falls back to the actor's seat center.
+	var fallback_targets := {
+		"seat_positions": {"A": Vector2(100, 100)},
+		"pile_positions": {"A": Vector2(150, 200)},
+		"deck_position": Vector2(300, 100),
+		"center": Vector2(200, 150),
+	}
+	var draw_fallback = load("res://game/moments/draw.tscn").instantiate()
+	draw_fallback.play({"moment": draw_moment, "targets": fallback_targets, "reduced_motion": true, "locale": "en", "self_id": "A"})
+	assert_eq(draw_fallback._end_position(), Vector2(10, -29), "draw falls back to the actor's seat center")
+	draw_fallback.free()
+	# Discard lands on the actor's discard pile, not back at the seat center.
 	var discard_node = load("res://game/moments/discard.tscn").instantiate()
 	var discard_moment := _moment("discard", [_entry(2, "discard", {"playerId": "A", "rank": 3, "reason": "prince"})])
 	var discard_ctx := {"moment": discard_moment, "targets": targets, "reduced_motion": true, "locale": "en"}
 	discard_node.play(discard_ctx)
-	var discard_card: TextureRect = discard_node.get_node("%Card")
-	assert_eq(discard_card.position, Vector2(60, 71), "discard ends at the pile center")
+	assert_eq(discard_node._end_position(), Vector2(60, 71), "discard ends at the pile center")
 	discard_node.free()

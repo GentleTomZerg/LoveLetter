@@ -138,7 +138,7 @@ func test_game_renders_heart_hub_seat_ring_dock_and_fan_without_scrolling() -> v
 		assert_true(drawer.is_ancestor_of(scroller), "the table stage itself never scrolls")
 	_unmount(parts)
 
-func test_click_select_play_chip_sends_exactly_one_playcard() -> void:
+func test_click_select_then_enter_sends_exactly_one_playcard_and_no_chip() -> void:
 	var parts := _mount("play")
 	var game = parts[0]
 	var stub: StubTransport = parts[2]
@@ -149,10 +149,12 @@ func test_click_select_play_chip_sends_exactly_one_playcard() -> void:
 	button.gui_input.emit(_mouse_event(true))
 	button.gui_input.emit(_mouse_event(false))
 	assert_eq(stub.sent.size(), 0, "selecting alone sends nothing")
-	# Refresh rebuilds the fan; the selected slot lifts and shows the Play chip.
+	# Refresh rebuilds the fan; the selected slot lifts with a glow but no Play chip.
 	var refreshed: Control = fan.get_child(0)
-	assert_true(refreshed.has_node("PlayChip"), "selecting lifts the card and shows Play")
-	refreshed.get_node("PlayChip").pressed.emit()
+	assert_false(refreshed.has_node("PlayChip"), "the on-card Play button is gone")
+	assert_true(refreshed.has_node("Glow"), "selecting still lifts/highlights the card")
+	assert_true(refreshed.position.y < card0.position.y, "selected card lifts")
+	game._unhandled_input(_key(KEY_ENTER))
 	assert_eq(stub.sent.size(), 1)
 	assert_true(stub.sent[0] is Packets.PlayCard)
 	assert_eq(stub.sent[0].which, 0)
@@ -178,13 +180,14 @@ func test_second_click_commits_and_right_click_cancels() -> void:
 	# Right-click cancels a selection without sending.
 	button.gui_input.emit(_mouse_event(true))
 	button.gui_input.emit(_mouse_event(false))
-	assert_true(fan.get_child(1).has_node("PlayChip"))
+	assert_eq(game.interaction.selected_index, 1, "first click selects")
 	var refreshed: Control = fan.get_child(1)
 	var refreshed_button: TextureButton = refreshed.get_node("Button")
 	refreshed_button.gui_input.emit(_mouse_event(true, Vector2(10, 10), MOUSE_BUTTON_RIGHT))
 	assert_eq(stub.sent.size(), 0)
-	assert_false(fan.get_child(1).has_node("PlayChip"))
-	# Select then click the same card again: second click commits one playCard.
+	assert_eq(game.interaction.selected_index, -1, "right-click cancels the selection")
+	assert_false(fan.get_child(1).has_node("Glow"))
+	# Select then click the same card again (double-click): one playCard.
 	button = fan.get_child(1).get_node("Button")
 	button.gui_input.emit(_mouse_event(true))
 	button.gui_input.emit(_mouse_event(false))
@@ -269,4 +272,15 @@ func test_others_pending_choice_shows_choosing_and_leave_sends_leave() -> void:
 	game.get_node("%LeaveConfirmButton").pressed.emit()
 	assert_eq(stub.sent.size(), 1)
 	assert_true(stub.sent[0] is Packets.Leave)
+	_unmount(parts)
+
+
+func test_moment_context_supplies_hand_landing_slot_and_own_position() -> void:
+	var parts := _mount("context")
+	var game = parts[0]
+	var ctx: Dictionary = game._moment_context(null)
+	var targets: Dictionary = ctx["targets"]
+	assert_eq(targets["own_position"], Vector2(140, 958), "own dock medallion position")
+	assert_eq(targets["hand_positions"]["p0"], Vector2(1124, 888), "3rd hand slot (the drawn card's landing slot)")
+	assert_eq(targets["hand_positions"]["p1"], Vector2(828, 162), "2p opponent hand anchor (seat + fan offset)")
 	_unmount(parts)

@@ -30,6 +30,7 @@
     "godot:redesign": "bash scripts/godot.sh scene res://prototype/redesign_prototype.tscn",
     "godot:prototype": "bash scripts/godot.sh scene res://prototype/ui_prototype.tscn",
     "godot:moments": "bash scripts/godot.sh scene res://prototype/moments_prototype.tscn",
+    "godot:anim": "bash scripts/godot.sh scene res://prototype/anim_prototype.tscn",
     "godot:dev": "concurrently -n server,godot -c blue,magenta \"npm run dev:server\" \"bash scripts/godot.sh client\""
   },
   "devDependencies": {

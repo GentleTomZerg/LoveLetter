@@ -74,7 +74,8 @@ func can_play() -> bool:
 	return view.hand.size() > 0
 
 ## Click a hand card: first click selects/lifts it, a second click on the same
-## selected card commits the play. Returns a playCard intent on commit, else null.
+## selected card (a double-click) commits the play. Returns a playCard intent
+## on commit, else null.
 func click_card(index: int) -> Variant:
 	if not can_play() or index < 0 or index >= view.hand.size():
 		return null
@@ -83,8 +84,9 @@ func click_card(index: int) -> Variant:
 	selected_index = index
 	return null
 
-## Confirm the selected card (on-card Play chip or Enter). Returns exactly one
-## playCard intent, or null when there is nothing playable selected.
+## Confirm the selected card (Enter — the on-card Play chip was removed; the
+## second click on the card is the pointer path). Returns exactly one playCard
+## intent, or null when there is nothing playable selected.
 func confirm() -> Variant:
 	if not can_play():
 		selected_index = -1

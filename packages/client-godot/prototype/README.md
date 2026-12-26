@@ -168,3 +168,62 @@ The bitmap `logo.png` crest is no longer used on Home. Press `H` (or pass
 
 All three are procedural (no new art assets); hero 2 is the fallback if the
 drawn illustration is not wanted.
+
+---
+
+# THROWAWAY PROTOTYPE — card-moment animation polish (round 5)
+
+Third prototype, on the **live Candlelit Parlour table** (Heart hub, 3-player
+ring) with fake state — picks the card-moment animation grammar for four
+problems found in playtest, plus the **Action** beat (who did what to whom
+for every card when an *opponent* acts):
+
+```bash
+npm run godot:anim
+# or: godot --path packages/client-godot res://prototype/anim_prototype.tscn
+```
+
+Controls (blue pill at top = prototype chrome):
+
+- `←` / `→` — cycle the variant for the current beat
+- `1` `2` `3` `4` `5` — Draw to hand / Guard result / Baron compare / Elimination / Action
+- `Space` — replay the beat
+- `H` — cycle outcome (Guard hit ⇄ miss; Baron Wren loses ⇄ you lose ⇄ tie; Action card Guard → Priest → Handmaid → Prince → King → Countess → Princess)
+- `L` — English ⇄ 简体中文
+- `Esc` — quit
+
+CLI: `--scenario=draw|guard|baron|out|action --variant=0|1|2 --outcome=hit|miss|target|actor|tie|guard|priest|handmaid|prince|king|countess|princess --locale=en|zh --shot=/path.png [--shot-1080] [--at=seconds] [--no-loop]`
+
+The beats and variants:
+
+| Beat | Variant | Grammar |
+|---|---|---|
+| Draw to hand | A **Hold & land** | Hand stays at 2 cards; the drawn card flies deck→hand, flips face-up at the new slot, and the existing two slide aside as it settles. Deck count ticks on landing; opponents' draws fly deck→seat the same way. |
+| | B **Reserved slot** | Hand is already in its 3-slot layout with a faint empty card-back outline in the new slot; the card flies into it and flips; nothing shifts. |
+| Guard result | A **Claim at the seat** | Named card appears face-up beside the accused seat; the accused's card back flies out to meet it, flipping only on a hit; miss dims/tips the claim. |
+| | B **Centre cross-exam** | Named card and accused's card back meet at the table centre; the accused card flips on a hit and the pair flares; on a miss the claim sours and the card returns hidden. |
+| | C **Spotlight bust** | Table dims, the accused seat is lit, the named card is pinned as a tag at the seat; a hit drags the accused card to a big centre reveal; a miss collapses the tag. |
+| Baron compare | A **Centre duel (winner hidden)** | Two face-down hand cards meet at centre; the loser's card flips, dims and drops; the winner's side glows gold while its card stays face-down (never revealed). |
+| | B **Verdict at loser's seat** | No centre stage: the winner's seat glows, the loser's card reveals beside the loser's seat, verdict caption sits at the point of impact. |
+| | C **Face-down crossing** | The two face-down cards cross at centre; the loser's card flips and drops, the winner's card returns face-down to its owner. Tie: both return unseen. |
+| Elimination | A **Tip over & drop** | Hand fan drops, medallion tips over and dims, name greys, OUT wax seal stamps down. |
+| | B **Candle dies** | Medallion dims to black, warm glow fades, hand fan vanishes, smoke wisps rise, OUT seal lands. |
+| | C **Sweep off the table** | The seat body lifts and sweeps off the table edge; discards stay; a hollow seat ring, greyed name and OUT seal remain. |
+
+| Action (any card) | A **Light thread** | The played card stays with the actor; a golden thread draws actor seat → target seat; the effect resolves at the target (claim + flipped card for Guard, target discard+draw for Prince, crossing hands for King...). Self cards loop a short thread back to the actor. |
+| | B **Card on the target** | The played card itself flies from the actor's hand and parks at the target's seat (beside the claim/revealed card for Guard); the target seat lights. Self cards park below the actor's own seat. |
+| | C **Hub sentence** | The played card flies to the hub and a sentence reads `PRIYA [Guard] → WREN` (or `PRIYA [Countess] FORCED`) for the whole resolution; the effect still resolves at the target seat. |
+
+Action beat: actor is **Priya** (an opponent, left seat), target is **Wren**
+(right seat), viewer is **Tom** — the worst case for "who did what to whom".
+`H` cycles the card: Guard (hit, claim + reveal), Priest (viewer cannot see
+the peeked card), Handmaid (self, protected seal), Prince (discard + redraw),
+King (hands cross), Countess (forced self discard), Princess (self out).
+
+Questions to answer while flipping:
+
+1. Draw: A or B — should the hand make room with a shift, or reserve the slot up front?
+2. Guard: A (seat), B (centre), or C (spotlight) — which reads "Wren is accused of the X" fastest to everyone?
+3. Baron: A, B, or C — which shows the comparison and the loser without ever showing the hidden winner's card?
+4. Out: A (tip), B (candle), or C (sweep) — which reads unmistakably as "Wren is out"?
+5. Action: A (light thread), B (card on the target), or C (hub sentence) — which makes "Priya used Guard on Wren" unmistakable for every player watching someone else act?

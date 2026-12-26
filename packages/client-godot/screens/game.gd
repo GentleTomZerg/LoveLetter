@@ -30,6 +30,8 @@ var display_view: View.ViewState = null
 var _initialized := false
 var _seats_signature := ""
 var _hand_signature := ""
+var _hand_tw: Tween = null
+var _moment_hub_hidden := false
 var _hand_slots: Array = []
 var _seat_nodes: Dictionary = {}
 var _seat_labels: Dictionary = {}
@@ -427,6 +429,7 @@ func _reset_story() -> void:
 func _reset_screen() -> void:
 	_seats_signature = ""
 	_hand_signature = ""
+	_moment_hub_hidden = false
 	_drawer_tab = ""
 	_drawer.visible = false
 	_leave_overlay.visible = false
@@ -464,6 +467,26 @@ func _moment_context(_moment) -> Dictionary:
 		seats[self_id] = _own_dock
 		seat_positions[self_id] = TableLayer.HAND_ANCHOR
 		pile_positions[self_id] = TableLayer.OWN_DISCARD
+	# A snapshot of the displayed (lagged) view for this moment: a draw moment
+	# still holds its draw, so the hand is the pre-draw hand and the landing
+	# slot is the new card's slot.
+	var shown: View.ViewState = display_view
+	var current = _current_view()
+	if current != null:
+		shown = _lagged_view(current)
+	var hand_positions: Dictionary = {}
+	if shown != null:
+		for player in shown.players:
+			if player.id == self_id:
+				continue
+			var p: Vector2 = seat_positions.get(player.id, TableLayer.CENTER)
+			hand_positions[player.id] = p + Vector2(-132, -28)
+	if self_id != "" and shown != null:
+		var count: int = shown.hand.size() + 1
+		var landing: Dictionary = _hand_slot_math(shown.hand.size(), count)
+		hand_positions[self_id] = landing["center"]
+	elif self_id != "":
+		hand_positions[self_id] = TableLayer.HAND_ANCHOR
 	return {
 		"seats": seats,
 		"targets": {
@@ -471,12 +494,27 @@ func _moment_context(_moment) -> Dictionary:
 			"pile_positions": pile_positions,
 			"deck_position": TableLayer.DECK_POS,
 			"center": TableLayer.CENTER,
+			"own_position": TableLayer.OWN_POS,
+			"hand_positions": hand_positions,
 		},
-		"view": display_view,
+		"view": shown if shown != null else display_view,
 		"self_id": self_id,
 		"roster": session.view.roster if session != null and session.view != null else {},
 		"locale": _loc(),
+		"set_hub_hidden": Callable(self, "_set_hub_hidden"),
 	}
+
+
+## Action C (ADR-0016): a moment's hub sentence owns the hub while it plays —
+## hide the deck stack, count, round, burned card and face-up removals.
+func _set_hub_hidden(hidden: bool) -> void:
+	if _moment_hub_hidden == hidden:
+		return
+	_moment_hub_hidden = hidden
+	if _refreshing:
+		_needs_refresh = true
+	elif _table_layer != null:
+		_refresh()
 
 func _refresh_top(view: View.ViewState) -> void:
 	var loc := _loc()
@@ -708,6 +746,10 @@ func _refresh_hand(view: View.ViewState) -> void:
 		_layout_hand()
 		return
 	_hand_signature = hand_key
+	var old_slots: Array = []
+	for old in _hand_slots:
+		if is_instance_valid(old):
+			old_slots.append({"sig": str(old.get_meta("card_sig", "")), "pos": old.position, "rot": old.rotation})
 	for child in _hand_fan.get_children():
 		_hand_fan.remove_child(child)
 		child.queue_free()
@@ -717,9 +759,35 @@ func _refresh_hand(view: View.ViewState) -> void:
 	for i in view.hand.size():
 		var card: View.Card = view.hand[i]
 		var slot := _make_hand_card(card, i, interaction.selected_index == i)
+		slot.set_meta("card_sig", "%d:%s" % [card.rank, card.name])
 		_hand_fan.add_child(slot)
 		_hand_slots.append(slot)
 	_layout_hand()
+	_animate_hand_shift(old_slots)
+
+
+## Draw A aftermath: when the hand grows by the drawn card, the existing cards
+## slide aside to make room for it (the new card lands at its slot).
+func _animate_hand_shift(old_slots: Array) -> void:
+	if old_slots.is_empty() or _hand_slots.size() != old_slots.size() + 1:
+		return
+	for i in old_slots.size():
+		if str(old_slots[i]["sig"]) != str(_hand_slots[i].get_meta("card_sig", "")):
+			return
+	var targets: Array = []
+	for slot in _hand_slots:
+		var node: Control = slot
+		targets.append({"pos": node.position, "rot": node.rotation})
+	for i in old_slots.size():
+		var node: Control = _hand_slots[i]
+		node.position = old_slots[i]["pos"]
+		node.rotation = float(old_slots[i]["rot"])
+	_hand_tw = create_tween()
+	_hand_tw.set_parallel(true)
+	for i in old_slots.size():
+		var node: Control = _hand_slots[i]
+		_hand_tw.tween_property(node, "position", targets[i]["pos"], 0.24).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_hand_tw.tween_property(node, "rotation", float(targets[i]["rot"]), 0.24).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 func _make_hand_card(card: View.Card, index: int, selected: bool) -> Control:
 	var loc := _loc()
@@ -782,15 +850,6 @@ func _make_hand_card(card: View.Card, index: int, selected: bool) -> Control:
 	slot.add_child(caption)
 	if selected:
 		slot.modulate = Color(1.06, 1.06, 1.06)
-		var chip := Button.new()
-		chip.name = "PlayChip"
-		chip.text = Messages.t(loc, "game.playChip")
-		chip.position = Vector2(card_w - 82, 8)
-		chip.size = Vector2(72, 40)
-		CourtStyle.style_button(chip, "primary")
-		chip.add_theme_font_size_override("font_size", 22)
-		chip.pressed.connect(_on_play_chip_pressed)
-		slot.add_child(chip)
 	return slot
 
 func _card_texture(rank: int) -> TextureRect:
@@ -802,11 +861,10 @@ func _card_texture(rank: int) -> TextureRect:
 		rect.texture = load(CARD_BACK)
 	return rect
 
-func _layout_hand() -> void:
-	var count := _hand_slots.size()
-	if count == 0:
-		return
-	var width := _hand_fan.size.x
+## Hand slot geometry for `count` cards (offset relative to HandFan, global
+## centre for moment targets). Mirrors the production fan layout.
+func _hand_slot_math(index: int, count: int) -> Dictionary:
+	var width := _hand_fan.size.x if _hand_fan != null else 1920.0
 	if width <= 0.0:
 		width = 1920.0
 	var card_w := 220.0
@@ -815,29 +873,46 @@ func _layout_hand() -> void:
 		spacing = minf(164.0, maxf(104.0, (width - card_w) / maxf(1.0, float(count - 1))))
 	var total := card_w + spacing * (count - 1)
 	var start_x := (width - total) / 2.0
+	var offset := float(index) - float(count - 1) * 0.5
+	var x := start_x + spacing * float(index)
+	var y := 42.0 + absf(offset) * 8.0
+	return {
+		"offset": Vector2(x, y),
+		"rot": deg_to_rad(offset * 3.0),
+		"center": Vector2(x + card_w * 0.5, 680.0 + y + 158.0),
+	}
+
+
+func _layout_hand() -> void:
+	if _hand_tw != null and _hand_tw.is_valid():
+		_hand_tw.kill()
+	_hand_tw = null
+	var count := _hand_slots.size()
+	if count == 0:
+		return
 	for i in count:
 		var slot: Control = _hand_slots[i]
-		var offset := (i - (count - 1) / 2.0)
-		var x := start_x + spacing * i
-		var y := 42.0 + absf(offset) * 8.0
+		var math := _hand_slot_math(i, count)
+		var pos: Vector2 = math["offset"]
 		if interaction.selected_index == i:
-			y -= 34.0
+			pos.y -= 34.0
 			slot.z_index = 30
 		elif _hovered_index == i and interaction.can_play():
-			y -= 16.0
+			pos.y -= 16.0
 			slot.z_index = 20
 		else:
 			slot.z_index = i
-		slot.position = Vector2(x, y)
-		slot.rotation = deg_to_rad(offset * 3.0)
-		slot.pivot_offset = Vector2(card_w / 2.0, 158.0)
+		slot.position = pos
+		slot.rotation = float(math["rot"])
+		slot.pivot_offset = Vector2(110.0, 158.0)
 
 func _refresh_log_strip(view: View.ViewState) -> void:
 	var loc := _loc()
 	var self_id := _self_id()
 	var entry: Variant = null
 	var moment = director.current_moment()
-	if moment != null and not moment.entries.is_empty():
+	var in_moment: bool = moment != null and not moment.entries.is_empty()
+	if in_moment:
 		entry = moment.entries[moment.entries.size() - 1]
 	else:
 		entry = LogFormat.latest_log_entry(view.log, session.activity, session.log_arrivals)
@@ -847,8 +922,10 @@ func _refresh_log_strip(view: View.ViewState) -> void:
 	else:
 		var log_entry: View.LogEntry = entry
 		text = LogFormat.format_log_entry(view, log_entry, loc, self_id)
-	_caption.text = text
-	_caption.visible = text != "" and _choice_hint.text == ""
+	# While a moment plays, the moment scene owns the narration band caption
+	# (it changes captions mid-beat: accuse -> verdict -> out).
+	_caption.text = "" if in_moment else text
+	_caption.visible = not in_moment and _caption.text != "" and _choice_hint.text == ""
 	_log_strip.text = text
 	var merged := LogFormat.merge_log(view.log, session.activity, session.log_arrivals)
 	_story_empty = merged.is_empty()
@@ -949,15 +1026,16 @@ func _apply_drawer_layout() -> void:
 ## and the verdict overlays (verdicts leave a clean table: seats + hand only).
 func _apply_view_chrome() -> void:
 	var overlay_active: bool = _round_overlay.visible or _match_overlay.visible or _leave_overlay.visible
+	var hub_hidden: bool = overlay_active or _moment_hub_hidden
 	var drawer_open: bool = _drawer_tab != "" and not overlay_active
 	_drawer.visible = drawer_open
-	_table_layer.hide_hub = overlay_active
-	_deck_count.visible = not overlay_active
-	_round_label.visible = not overlay_active
-	_burned_card.visible = not overlay_active and _burned_card.visible
-	_burned_caption.visible = not overlay_active and _burned_caption.visible
-	_face_up.visible = not overlay_active and _face_up.visible
-	_face_up_caption.visible = not overlay_active and _face_up_caption.visible
+	_table_layer.hide_hub = hub_hidden
+	_deck_count.visible = not hub_hidden
+	_round_label.visible = not hub_hidden
+	_burned_card.visible = not hub_hidden and _burned_card.visible
+	_burned_caption.visible = not hub_hidden and _burned_caption.visible
+	_face_up.visible = not hub_hidden and _face_up.visible
+	_face_up_caption.visible = not hub_hidden and _face_up_caption.visible
 	for node in [_log_strip, _story_old[0], _story_old[1], _story_old[2]]:
 		node.visible = not overlay_active and not drawer_open and not _story_empty
 	_chat_toggle.visible = not overlay_active and not drawer_open
@@ -1115,10 +1193,6 @@ func _drag_visual(index: int, global_pos: Vector2) -> void:
 	var slot: Control = _hand_slots[index]
 	slot.global_position = global_pos - slot.size / 2.0
 	slot.z_index = 10
-
-func _on_play_chip_pressed() -> void:
-	_handle_intent(interaction.confirm())
-	_refresh()
 
 func _on_guard_rank_picked(rank: int) -> void:
 	_handle_intent(interaction.select_guard_rank(rank))

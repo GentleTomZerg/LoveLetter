@@ -34,6 +34,9 @@ var locale: String = "en"
 var _queue: Array = []
 var _current = null
 var _playing_node: Node = null
+## The last entry id the story has finished telling (Draw A holds a playing
+## draw moment at this position until it finishes).
+var _told_position: int = -1
 
 ## Queue moments from ticket 05 in order and start draining immediately.
 func enqueue(moment) -> void:
@@ -79,6 +82,7 @@ func clear() -> void:
 	_playing_node = null
 	_current = null
 	_queue.clear()
+	_told_position = -1
 	if node != null and is_instance_valid(node):
 		if node.get_parent() != null:
 			node.get_parent().remove_child(node)
@@ -87,8 +91,17 @@ func clear() -> void:
 ## The story position while the director narrates: the current moment's last
 ## entry id (the moment tells up to it), else the next queued moment's last
 ## entry id, else the newest log id when idle (the drain releases everything).
+##
+## Draw A (G25, ADR-0016): a playing `draw` moment holds its own draw out of
+## the display until it finishes — the flying card is the new card, so the
+## position stays one entry before the draw (the previously told position)
+## and the draw releases on `moment_finished`.
 func story_position(log_entries: Array) -> int:
 	if _current != null:
+		if str(_current.kind) == Moments.KIND_DRAW:
+			if _told_position >= 0:
+				return _told_position
+			return maxi(0, _current.last_entry_id() - 1)
 		return _current.last_entry_id()
 	if not _queue.is_empty():
 		return _queue[0].last_entry_id()
@@ -197,6 +210,8 @@ func _on_scene_finished(node: Node) -> void:
 	var done = _current
 	_playing_node = null
 	_current = null
+	if done != null:
+		_told_position = maxi(_told_position, done.last_entry_id())
 	if node.get_parent() != null:
 		node.queue_free()
 	emit_signal("moment_finished", done)
@@ -207,5 +222,6 @@ func _finish_without_node() -> void:
 	_current = null
 	if done == null:
 		return
+	_told_position = maxi(_told_position, done.last_entry_id())
 	emit_signal("moment_finished", done)
 	_drain_next()
