@@ -24,6 +24,7 @@ npm run godot:test   # run the headless test suite
 npm run godot:editor # open the project in the Godot editor
 npm run godot:import # re-import assets
 npm run godot:export # unsigned macOS .app zip into builds/
+npm run godot:export:windows # unsigned Windows .exe zip into builds/
 
 # Regenerate the committed protocol fixtures from the real server (rarely needed).
 npm run protocol:fixtures --workspace @love-letter/server
@@ -80,29 +81,48 @@ Each `tests/test_*.gd` extends `tests/test_case.gd` and declares zero-argument
 lines, treats a test with no assertions as a failure, and exits non-zero when
 anything fails.
 
-## Export for macOS (friend-facing)
+## Exporting for friends (macOS / Windows)
 
-The project ships a macOS desktop export preset (`export_presets.cfg`) that
-builds an unsigned `.app` with the game logo as its icon, a 1280×720 16:9
-resizable window (minimum 960×540), and the Games category. The zipped
-artifact lives in `builds/` and is gitignored — never commit builds.
+The project ships export presets (`export_presets.cfg`) for macOS and Windows.
+The zipped artifacts live in `builds/` and are gitignored — never commit builds.
 
 1. Install the Godot 4.x export templates for your engine version
    (Editor → Manage Export Templates, or `brew install --cask godot` plus the
    matching templates download).
-2. Build and zip:
+2. Build and zip the platform you need:
 
    ```bash
+   # macOS — writes packages/client-godot/builds/LoveLetter-macOS.zip
    packages/client-godot/scripts/export_macos.sh
+
+   # Windows — writes packages/client-godot/builds/LoveLetter-Windows.zip
+   packages/client-godot/scripts/export_windows.sh
    ```
 
-   This writes `packages/client-godot/builds/LoveLetter-macOS.zip`.
+   Or from the repo root: `npm run godot:export` / `npm run godot:export:windows`.
+
+The Windows build is a single unsigned `LoveLetter.exe` (embedded PCK,
+64-bit x86). Cross-exporting from macOS works; the default Godot icon is used
+because `application/modify_resources` is off. Set it to `true` and configure
+`rcedit` in Godot's editor settings if you want the game logo and version
+metadata baked into the `.exe`.
 
 ### Sending it to a friend
+
+**macOS:**
 
 1. Send `LoveLetter-macOS.zip` and unzip it.
 2. Right-click `Love Letter.app` → **Open**, then confirm **Open** (it is
    unsigned, so the first launch needs this instead of a double-click).
+
+**Windows:**
+
+1. Send `LoveLetter-Windows.zip` and unzip it.
+2. Run `LoveLetter.exe`. Windows SmartScreen may warn about an unknown
+   publisher — **More info** → **Run anyway** (it is unsigned).
+
+**Both platforms:**
+
 3. Start the server (`npm run dev` or the tunnel command), and in the app's
    Home screen enter the server URL — for a local LAN server that is
    `ws://<your-mac-ip>:3001/ws`; for a cloudflared tunnel use the `https://`

@@ -36,6 +36,7 @@ npm run godot:test   # run the Godot headless test suite
 npm run godot:editor # open the project in the Godot editor
 npm run godot:import # (re)import Godot assets
 npm run godot:export # build the unsigned macOS .app zip into builds/
+npm run godot:export:windows # build the unsigned Windows .exe zip into builds/
 ```
 
 The first `npm run godot` imports assets automatically; if Godot is not on your

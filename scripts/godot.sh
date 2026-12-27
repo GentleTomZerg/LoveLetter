@@ -61,7 +61,13 @@ case "$cmd" in
     "$GODOT_BIN" --path "$PROJECT" "$scene_path" "$@"
     ;;
   export)
-    GODOT="$GODOT_BIN" bash "$PROJECT/scripts/export_macos.sh" "$@"
+    platform="${1:-macos}"
+    if [[ $# -gt 0 ]]; then shift; fi
+    case "$platform" in
+      macos) GODOT="$GODOT_BIN" bash "$PROJECT/scripts/export_macos.sh" "$@" ;;
+      windows) GODOT="$GODOT_BIN" bash "$PROJECT/scripts/export_windows.sh" "$@" ;;
+      *) echo "Usage: bash scripts/godot.sh export <macos|windows>" >&2; exit 2 ;;
+    esac
     ;;
   *)
     echo "Usage: bash scripts/godot.sh <client|editor|test|import|export|scene>" >&2

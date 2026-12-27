@@ -19,6 +19,19 @@ func test_macos_export_preset_is_unsigned_and_configured() -> void:
 	assert_eq(int(config.get_value("preset.0.options", "codesign/codesign", -1)), 0, "unsigned export")
 	assert_eq(int(config.get_value("preset.0.options", "notarization/notarization", -1)), 0)
 
+func test_windows_export_preset_is_unsigned_and_configured() -> void:
+	var config := ConfigFile.new()
+	assert_eq(config.load(PRESET_PATH), OK, "export_presets.cfg must load")
+	assert_eq(str(config.get_value("preset.1", "name", "")), "Windows Desktop")
+	assert_eq(str(config.get_value("preset.1", "platform", "")), "Windows Desktop")
+	var export_path := str(config.get_value("preset.1", "export_path", ""))
+	assert_true(export_path.begins_with("builds/"), "artifacts go under gitignored builds/")
+	assert_true(export_path.ends_with(".exe"), "Windows artifact is an .exe")
+	assert_true(bool(config.get_value("preset.1.options", "binary_format/embed_pck", false)), "single-file exe")
+	assert_eq(str(config.get_value("preset.1.options", "binary_format/architecture", "")), "x86_64")
+	assert_false(bool(config.get_value("preset.1.options", "codesign/enable", false)), "unsigned export")
+	assert_true(FileAccess.file_exists("res://scripts/export_windows.sh"), "export helper exists")
+
 func test_project_uses_the_logo_icon_and_a_16_9_resizable_window() -> void:
 	assert_eq(str(ProjectSettings.get_setting("application/config/icon")), "res://assets/cards/logo.png")
 	assert_eq(int(ProjectSettings.get_setting("display/window/size/viewport_width")), 1920)
