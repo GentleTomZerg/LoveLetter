@@ -1,0 +1,1139 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>提词器 · Love Letter Godot Tour</title>
+<style>
+  @font-face {
+    font-family: 'Cinzel Decorative';
+    src: url('../packages/client-godot/assets/fonts/CinzelDecorative-Bold.ttf') format('truetype');
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Inter Local';
+    src: url('../packages/client-godot/assets/fonts/Inter-Variable.ttf') format('truetype');
+    font-display: swap;
+  }
+  :root {
+    --bg: #100406;
+    --panel: #1b080b;
+    --panel-2: #241014;
+    --line: rgba(176, 138, 60, 0.35);
+    --gold: #e6c862;
+    --gold-bright: #ffe08a;
+    --gold-dim: #8a6e22;
+    --parchment: #f4e6c4;
+    --dim: #bfae92;
+    --muted: #8d7c66;
+    --red: #a11d1d;
+    --green: #5bd48a;
+    --cue-size: 34px;
+    --ui: 'Inter Local', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background:
+      radial-gradient(1100px 700px at 18% 0%, rgba(120, 25, 30, .38), transparent 62%),
+      radial-gradient(900px 600px at 100% 100%, rgba(120, 70, 20, .14), transparent 55%),
+      var(--bg);
+    color: var(--parchment);
+    font-family: var(--ui);
+    overflow: hidden;
+  }
+  #app { height: 100%; display: flex; flex-direction: column; }
+
+  /* top bar */
+  header {
+    flex: 0 0 auto;
+    display: flex; align-items: center; gap: 14px;
+    padding: 10px 18px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(12, 3, 5, .72);
+    backdrop-filter: blur(8px);
+  }
+  .brand {
+    display: flex; align-items: baseline; gap: 12px; margin-right: auto; min-width: 0;
+  }
+  .brand h1 {
+    margin: 0; font-family: 'Cinzel Decorative', Georgia, serif; font-weight: 700;
+    font-size: 22px; color: var(--gold); letter-spacing: .02em; white-space: nowrap;
+  }
+  .brand .sub { color: var(--muted); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
+  .pill-group { display: flex; align-items: center; gap: 6px; }
+  .pill-group .label { color: var(--muted); font-size: 12px; margin-right: 2px; }
+
+  button, select {
+    font-family: var(--ui); font-size: 13px; color: var(--parchment);
+    background: rgba(46, 18, 22, .85);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 6px 11px;
+    cursor: pointer;
+    transition: background .15s, border-color .15s, color .15s;
+    white-space: nowrap;
+  }
+  button:hover, select:hover { background: rgba(74, 26, 32, .95); border-color: rgba(230, 200, 98, .65); color: #fff; }
+  button:disabled { opacity: .45; cursor: default; }
+  button.active, button[aria-pressed="true"] { border-color: var(--gold); color: var(--gold-bright); background: rgba(88, 35, 24, .85); }
+  button.rec { border-color: rgba(220, 80, 80, .7); color: #ffd6d6; }
+  button.rec.recording { background: #7e141a; border-color: #ff7676; color: #fff; animation: pulse 1.2s infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 4px rgba(255, 90, 90, .12); } }
+  select { padding-right: 22px; }
+  kbd {
+    font-family: ui-monospace, Menlo, monospace; font-size: 10px; color: var(--muted);
+    border: 1px solid rgba(255,255,255,.14); border-radius: 4px; padding: 0 4px; margin-left: 4px;
+  }
+
+  /* main */
+  main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(360px, 41%) 1fr; }
+
+  /* left: stage */
+  .stage {
+    min-height: 0; overflow-y: auto;
+    padding: 16px 16px 18px;
+    border-right: 1px solid var(--line);
+    display: flex; flex-direction: column; gap: 12px;
+    background: rgba(10, 2, 4, .35);
+  }
+  .video-shell {
+    position: relative; border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+    background: #080203; box-shadow: 0 18px 50px rgba(0,0,0,.45);
+  }
+  video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #080203; }
+  .scrub-row { display: flex; align-items: center; gap: 10px; }
+  .time { font-variant-numeric: tabular-nums; font-size: 13px; color: var(--dim); white-space: nowrap; }
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none; flex: 1 1 auto; height: 5px; border-radius: 99px;
+    background: rgba(255,255,255,.14); outline: none; cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%;
+    background: var(--gold); border: 2px solid #2a0d10; box-shadow: 0 0 0 2px rgba(230,200,98,.25);
+  }
+  .transport { display: flex; flex-wrap: wrap; gap: 7px; }
+  .transport .grow { flex: 1 1 auto; }
+  .transport select { height: 30px; }
+
+  .rec-panel {
+    border: 1px solid var(--line); border-radius: 12px; padding: 12px 13px;
+    background: rgba(28, 9, 12, .65); display: flex; flex-direction: column; gap: 9px;
+  }
+  .rec-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .rec-title { font-size: 13px; color: var(--gold); letter-spacing: .08em; text-transform: uppercase; }
+  .rec-dot {
+    width: 9px; height: 9px; border-radius: 50%; background: #6d3030; display: inline-block;
+  }
+  .rec-dot.on { background: #ff5a5a; box-shadow: 0 0 0 4px rgba(255, 90, 90, .16); animation: pulse 1.2s infinite; }
+  .rec-timer { font-variant-numeric: tabular-nums; font-size: 14px; color: #ffd6d6; }
+  .rec-note { font-size: 12px; line-height: 1.55; color: var(--dim); margin: 0; }
+  .rec-note.err { color: #ffb1a8; }
+  .mic-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .mic-row .label { font-size: 12px; color: var(--dim); }
+  .mic-row select { flex: 1 1 150px; min-width: 0; max-width: 100%; height: 28px; font-size: 12px; }
+  .mic-row button { padding: 4px 9px; font-size: 12px; }
+  .mic-meter-row { display: flex; align-items: center; gap: 9px; }
+  .mic-meter { flex: 1 1 auto; height: 8px; border-radius: 99px; background: rgba(255,255,255,.09); overflow: hidden; }
+  .mic-meter i {
+    display: block; height: 100%; width: 0%; border-radius: 99px;
+    background: linear-gradient(90deg, #3bbf72, #a8d05e 62%, #e6c862 82%, #ff6b6b);
+    transition: width .06s linear;
+  }
+  .mic-db { width: 54px; text-align: right; font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; }
+  .mic-status { font-size: 11px; color: var(--muted); line-height: 1.45; }
+  .mic-status.ok { color: #8be0a8; }
+  .mic-status.warn { color: #ffb1a8; }
+  .check-row { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--dim); cursor: pointer; user-select: none; }
+  .check-row input { accent-color: var(--gold); }
+  .rec-result { display: none; flex-direction: column; gap: 7px; border-top: 1px dashed var(--line); padding-top: 9px; }
+  .rec-result.show { display: flex; }
+  .rec-result audio { width: 100%; height: 34px; }
+  .rec-result a {
+    display: inline-block; text-align: center; text-decoration: none; font-size: 13px;
+    color: #2a090b; background: var(--gold); border-radius: 8px; padding: 7px 12px; font-weight: 600;
+  }
+  .rec-analysis {
+    display: none; font-size: 12px; line-height: 1.55; border-radius: 8px; padding: 7px 9px;
+    background: rgba(255,255,255,.04); color: var(--dim);
+  }
+  .rec-analysis.show { display: block; }
+  .rec-analysis.ok { color: #a7e8bd; background: rgba(40,120,70,.16); }
+  .rec-analysis.warn { color: #ffb1a8; background: rgba(140,30,30,.24); }
+  .tips { font-size: 12px; color: var(--muted); line-height: 1.65; }
+  .tips code {
+    color: var(--gold-dim); background: rgba(255,255,255,.05); border-radius: 4px; padding: 1px 5px;
+    font-family: ui-monospace, Menlo, monospace; font-size: 11px;
+  }
+
+  /* right: prompt */
+  .prompt { min-height: 0; display: flex; flex-direction: column; position: relative; }
+  .prompt-head {
+    flex: 0 0 auto; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 10px 20px; border-bottom: 1px solid rgba(176, 138, 60, .2);
+    background: rgba(10, 2, 4, .32);
+  }
+  .status { font-size: 13px; color: var(--dim); font-variant-numeric: tabular-nums; }
+  .status b { color: var(--gold); font-weight: 600; }
+  .prompt-head .spacer { flex: 1 1 auto; }
+  .toggle-label { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--dim); cursor: pointer; user-select: none; }
+  .toggle-label input { accent-color: var(--gold); }
+
+  .script-wrap { position: relative; flex: 1 1 auto; min-height: 0; }
+  .script {
+    height: 100%; overflow-y: auto; padding: 32vh 34px 34vh 26px;
+    scrollbar-width: thin; scrollbar-color: rgba(230,200,98,.4) transparent;
+    scroll-behavior: smooth;
+  }
+  .script::-webkit-scrollbar { width: 9px; }
+  .script::-webkit-scrollbar-thumb { background: rgba(230,200,98,.28); border-radius: 9px; border: 2px solid transparent; background-clip: content-box; }
+  .cue {
+    position: relative; margin: 0 0 14px; padding: 14px 20px 16px 22px;
+    border-radius: 14px; border: 1px solid transparent;
+    opacity: .34; transition: opacity .25s, background .25s, border-color .25s, transform .25s;
+    cursor: pointer;
+  }
+  .cue:hover { opacity: .7; }
+  .cue.past { opacity: .2; }
+  .cue.active {
+    opacity: 1; background: linear-gradient(90deg, rgba(120, 30, 34, .34), rgba(40, 14, 18, .32));
+    border-color: rgba(230, 200, 98, .42);
+    box-shadow: 0 10px 34px rgba(0,0,0,.28);
+  }
+  .cue.active::before {
+    content: ''; position: absolute; left: 0; top: 16px; bottom: 16px; width: 3px; border-radius: 3px;
+    background: var(--gold);
+  }
+  .cue-meta {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 7px;
+    font-size: 11px; letter-spacing: .08em; color: var(--muted); font-variant-numeric: tabular-nums;
+  }
+  .cue.active .cue-meta { color: var(--gold); }
+  .cue-no { font-weight: 700; }
+  .cue-dur { margin-left: auto; }
+  .cue-text {
+    margin: 0; font-size: var(--cue-size); line-height: 1.5; color: var(--parchment);
+    font-weight: 500; letter-spacing: .005em; transition: font-size .15s;
+  }
+  .cue.active .cue-text { color: #fff7e6; }
+  .cue-text em {
+    font-style: normal; font-weight: 800; color: #ffe08a;
+    text-shadow: 0 0 16px rgba(230, 200, 98, .28);
+  }
+  .stress-legend { font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .stress-legend b { color: #ffe08a; }
+  .cue-bar { height: 2px; margin-top: 12px; border-radius: 2px; background: rgba(255,255,255,.08); overflow: hidden; opacity: 0; }
+  .cue.active .cue-bar { opacity: 1; }
+  .cue-bar i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold-dim), var(--gold-bright)); }
+
+  .countdown {
+    position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    background: rgba(9, 2, 4, .82); backdrop-filter: blur(5px);
+  }
+  .countdown.hidden { display: none; }
+  .countdown .num {
+    font-family: 'Cinzel Decorative', Georgia, serif; font-size: min(28vw, 220px); line-height: 1;
+    color: var(--gold-bright); text-shadow: 0 0 60px rgba(230, 200, 98, .35), 0 8px 0 rgba(0,0,0,.35);
+  }
+  .countdown .hint { color: var(--dim); font-size: 15px; letter-spacing: .12em; }
+
+  /* responsive */
+  @media (max-width: 980px) {
+    body { overflow: auto; }
+    main { grid-template-columns: 1fr; }
+    .stage { border-right: none; border-bottom: 1px solid var(--line); }
+    .script { height: 58vh; padding: 24vh 18px 30vh 14px; }
+    .cue-text { font-size: calc(var(--cue-size) * .88); }
+    .brand .sub { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">
+      <h1>Love Letter</h1>
+      <span class="sub">Narration Prompter · 提词器</span>
+    </div>
+    <div class="pill-group">
+      <span class="label">口播语言</span>
+      <button id="btnZh" type="button" data-lang="zh" aria-pressed="true">中文</button>
+      <button id="btnEn" type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+    <button id="btnFs" type="button" title="全屏 F">⛶ 全屏</button>
+  </header>
+
+  <main>
+    <section class="stage" aria-label="原片预览">
+      <div class="video-shell">
+        <video id="video" src="love-letter-godot-tour.mp4" poster="poster.jpg" preload="auto" playsinline></video>
+      </div>
+
+      <div class="scrub-row">
+        <span class="time" id="timeNow">0:00 / 2:25</span>
+        <input id="scrub" type="range" min="0" max="145.2" step="0.01" value="0" aria-label="播放进度">
+      </div>
+
+      <div class="transport">
+        <button id="btnPlay" type="button" title="播放 / 暂停 Space">▶ 播放 <kbd>Space</kbd></button>
+        <button id="btnRestart" type="button" title="从头开始 R">↺ 从头 <kbd>R</kbd></button>
+        <button id="btnMute" type="button" title="原片声音 M" aria-pressed="true">🔇 静音 <kbd>M</kbd></button>
+        <span class="grow"></span>
+        <label class="toggle-label" title="跟随节奏">倍速
+          <select id="speed" aria-label="播放倍速">
+            <option value="0.85">0.85×</option>
+            <option value="0.9">0.9×</option>
+            <option value="1" selected>1.0×</option>
+            <option value="1.1">1.1×</option>
+          </select>
+        </label>
+        <label class="toggle-label" title="字幕字号">字号
+          <button id="fontDown" type="button" title="缩小字号 -">A−</button>
+          <button id="fontUp" type="button" title="放大字号 +">A+</button>
+        </label>
+      </div>
+
+      <div class="rec-panel">
+        <div class="rec-head">
+          <span class="rec-dot" id="recDot"></span>
+          <span class="rec-title">录音 / 配音</span>
+          <span class="rec-timer" id="recTimer">0:00</span>
+          <span style="flex:1 1 auto"></span>
+          <button id="btnRec" type="button" class="rec">● 开始录音</button>
+        </div>
+
+        <div class="mic-row">
+          <span class="label">麦克风</span>
+          <select id="micDevice" title="选择输入设备（AirPods / MacBook 麦克风等）">
+            <option value="">系统默认麦克风</option>
+          </select>
+          <button id="btnMicTest" type="button" title="试音：对着麦克风说话，看电平条是否跳动">🎙 检测麦克风</button>
+          <button id="btnMicRefresh" type="button" title="重新扫描输入设备">↻</button>
+        </div>
+
+        <div class="mic-meter-row" title="说话时电平条应明显跳动">
+          <div class="mic-meter" aria-hidden="true"><i id="micMeterFill"></i></div>
+          <span class="mic-db" id="micDb">静音</span>
+        </div>
+        <div class="mic-status" id="micStatus">先点「检测麦克风」：授权后下拉框会显示 AirPods / 麦克风名称，说话时电平条应明显跳动（约 -40 ～ -6 dB）。</div>
+
+        <label class="check-row" title="AirPods 蓝牙麦克风若录不到声音，可取消勾选后再试">
+          <input type="checkbox" id="micEnhance" checked> 语音增强（降噪 / 回声消除 / 自动增益）
+        </label>
+
+        <p class="rec-note" id="recNote">
+          先选好麦克风并点「检测麦克风」确认有电平，再点「开始录音」→ 3 秒倒计时 → 原片自动从头播放并同步录下你的麦克风。
+          读完自动停止，也可以随时手动停止。静音状态下不会把原片声音录进去；录音只保存在本地浏览器里。
+        </p>
+        <div class="rec-result" id="recResult">
+          <div class="rec-analysis" id="recAnalysis"></div>
+          <audio id="recAudio" controls></audio>
+          <a id="recDownload" href="#" download="love-letter-voiceover.webm">⬇ 下载配音文件</a>
+          <span class="rec-note">把下载的音频发给我，我就可以合进视频（自动压低配乐）。</span>
+        </div>
+      </div>
+
+      <div class="tips">
+        点击任意一句台词可跳到该句开头重练。快捷键：<code>Space</code> 播放/暂停 · <code>R</code> 从头 · <code>←/→</code> 快退/快进 1 秒 · <code>M</code> 静音 · <code>F</code> 全屏 · <code>+ / -</code> 字号。<br>
+        <b>AirPods 用户：</b>先在 macOS「系统设置 → 声音 → 输入」确认输入设备已接上 AirPods 4；回到本页点 <code>↻</code> 刷新后在「麦克风」里选中 AirPods，再点「检测麦克风」——说话时电平条必须明显跳动。若选中 AirPods 仍为「静音」：取消勾选「语音增强」重试，或把系统输出切回 Mac 扬声器 / 改选「MacBook 麦克风」。<br>
+        录音建议用 Chrome / Edge 打开；若浏览器拒绝麦克风，请在项目根目录运行
+        <code>node demo/serve.mjs</code>，再打开 <code>http://localhost:8000/demo/teleprompter.html</code>。
+      </div>
+    </section>
+
+    <section class="prompt" aria-label="提词区域">
+      <div class="prompt-head">
+        <span class="status" id="cueStatus">准备就绪 · 点击播放或按空格开始</span>
+        <span class="spacer"></span>
+        <span class="stress-legend" id="stressLegend">金色 = 重读</span>
+        <label class="toggle-label" title="切换到下一句时自动把当前句滚动到中间">
+          <input type="checkbox" id="autoScroll" checked> 自动居中
+        </label>
+      </div>
+      <div class="script-wrap">
+        <div class="script" id="script" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="countdown hidden" id="countdown" role="status" aria-live="assertive">
+  <div class="num" id="countNum">3</div>
+  <div class="hint">准备录音 · 原片即将从头播放</div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // -------------------------------------------------------------------------
+  // Script cues — contiguous, timed to the final edit (145.2 s)
+  // -------------------------------------------------------------------------
+  const CUES = [
+    { start: 0, end: 4.6,
+      zh: "《情书》——原生 Godot 桌面客户端。",
+      en: "Love Letter — on the Godot desktop *client*." },
+    { start: 4.6, end: 8.6,
+      zh: "这是《情书 Online》的 Godot 桌面版。",
+      en: "Native cards, seats, and *table motion*." },
+    { start: 8.6, end: 18.8,
+      zh: "在主页输入名字，选择二到四人，或从实时牌桌列表加入一桌；也可以直接输入四字母房间代码。",
+      en: "Type a name, pick two to four seats, or join a live table with a *code*." },
+    { start: 18.8, end: 31.1,
+      zh: "设置面板里有服务器地址、减少动态效果、叙事速度、音乐、音效和语言。把叙事速度调到「慢速」，每张牌的画面都能看得更清楚；界面也能切换成中文。",
+      en: "Settings keeps it simple: server, sound, language, and narration speed. *Slow* it down… and flip the whole UI to *Chinese*." },
+    { start: 31.1, end: 40.9,
+      zh: "创建房间后，你会得到一个房间代码和四个座位。复制代码或邀请链接发给朋友，或者点「与机器人开局」立刻发牌。",
+      en: "Share the code or the invite link — or just hit Start with *robots* and deal." },
+    { start: 40.9, end: 53.8,
+      zh: "对局开始。每个座位显示令牌、弃牌堆和手牌数。轮到你时先摸牌再出牌；这里我打出国王，和 Ada 交换手牌。",
+      en: "We're in. Each seat shows tokens, discards, hand count. I draw, then play a *King* — swapping hands with Ada." },
+    { start: 53.8, end: 60,
+      zh: "右侧抽屉是编年史和聊天：每一步都有记录，聊天也不会打断牌桌。",
+      en: "Side drawer: move *log* plus *chat* — the game never stops." },
+    { start: 60, end: 65.5,
+      zh: "Ada 的祭司偷看我的手牌；Bolt 的女仆保护他直到下回合。",
+      en: "Ada peeks; Bolt *hides* behind a Handmaid." },
+    { start: 65.5, end: 73,
+      zh: "Nova 的卫兵猜我是男爵，猜错了。我摸到一张卫兵。",
+      en: "Nova guesses Baron — and *misses*. I draw a Guard." },
+    { start: 73, end: 83.7,
+      zh: "点选 Ada 作为目标，再从扇形牌阵里猜她是男爵——猜中了，Ada 亮出男爵，出局。",
+      en: "Tap Ada, pick Baron from the fan — and it *lands*! Ada's out." },
+    { start: 83.7, end: 87.5,
+      zh: "接着 Bolt 的王子弄巧成拙，弃掉公主，自己也出局。",
+      en: "Bolt's Prince backfires — *Princess* discarded!" },
+    { start: 87.5, end: 100.6,
+      zh: "下一回合我再次打出卫兵，猜 Nova 是男爵；这次没猜中。座位发光和扇形选牌，让每次指控都一目了然。",
+      en: "Next turn, I try Guard again — calling Nova on the Baron. *Nope.* Not this time." },
+    { start: 100.6, end: 106.8,
+      zh: "牌库抽完，亮出所有手牌：我的女仆大过 Nova 的男爵，我赢下第一轮。",
+      en: "Deck's empty! Handmaid beats Baron — Round One is *mine*." },
+    { start: 106.8, end: 117.4,
+      zh: "第二轮开始。我又摸到卫兵，猜 Ada 是祭司，可惜这次没中。",
+      en: "Round Two. I try Guard again — Ada, you're holding the *Priest*. Wrong again." },
+    { start: 117.4, end: 120.4,
+      zh: "Ada 打出国王，和我交换手牌。",
+      en: "Ada's King *swaps* our hands." },
+    { start: 120.4, end: 124.7,
+      zh: "Bolt 的卫兵猜我是祭司，没猜中。",
+      en: "Bolt guesses Priest on me… and *misses*." },
+    { start: 124.7, end: 129.3,
+      zh: "Nova 的卫兵也没猜中我——随后我摸到女仆。",
+      en: "Nova misses too — my reward? A *Handmaid*." },
+    { start: 129.3, end: 135.3,
+      zh: "我把女仆打在自己面前，受到保护直到下回合。",
+      en: "I play her on myself — *safe* until my next turn." },
+    { start: 135.3, end: 138.7,
+      zh: "Ada 的卫兵猜 Bolt 是王子，也落空了。",
+      en: "Ada calls Bolt — and *misses*." },
+    { start: 138.7, end: 145.2,
+      zh: "Godot 桌面客户端：同服务器、同规则，原生牌桌手感。运行 npm run godot:dev 开玩。",
+      en: "Same server, same rules, *real table feel*. Run npm run godot:dev." },
+  ];
+
+  // -------------------------------------------------------------------------
+  // Elements
+  // -------------------------------------------------------------------------
+  const $ = (id) => document.getElementById(id);
+  const video = $('video');
+  const script = $('script');
+  const cueStatus = $('cueStatus');
+  const timeNow = $('timeNow');
+  const scrub = $('scrub');
+  const btnPlay = $('btnPlay');
+  const btnRestart = $('btnRestart');
+  const btnMute = $('btnMute');
+  const speedSel = $('speed');
+  const btnZh = $('btnZh');
+  const btnEn = $('btnEn');
+  const btnFs = $('btnFs');
+  const fontDown = $('fontDown');
+  const fontUp = $('fontUp');
+  const autoScroll = $('autoScroll');
+  const stressLegend = $('stressLegend');
+  const btnRec = $('btnRec');
+  const recDot = $('recDot');
+  const recTimer = $('recTimer');
+  const recNote = $('recNote');
+  const recResult = $('recResult');
+  const recAnalysis = $('recAnalysis');
+  const recAudio = $('recAudio');
+  const recDownload = $('recDownload');
+  const micDevice = $('micDevice');
+  const micEnhance = $('micEnhance');
+  const micMeterFill = $('micMeterFill');
+  const micDb = $('micDb');
+  const micStatus = $('micStatus');
+  const btnMicTest = $('btnMicTest');
+  const btnMicRefresh = $('btnMicRefresh');
+  const countdown = $('countdown');
+  const countNum = $('countNum');
+
+  let lang = 'zh';
+  try { const saved = localStorage.getItem('ll-prompter-lang'); if (saved === 'en' || saved === 'zh') lang = saved; } catch (e) {}
+  let cueSize = 34;
+  try { const savedSize = parseInt(localStorage.getItem('ll-prompter-size'), 10); if (savedSize >= 24 && savedSize <= 64) cueSize = savedSize; } catch (e) {}
+
+  let cueEls = [];
+  let lastIdx = -2;
+  let lastStatus = '';
+  let duration = 145.2;
+  let recording = false;
+  let preparing = false;
+  let mediaStream = null;
+  let mediaRecorder = null;
+  let recChunks = [];
+  let recStartedAt = 0;
+
+  // Microphone device / test-tone state
+  let selectedDeviceId = '';
+  try { selectedDeviceId = localStorage.getItem('ll-mic-id') || ''; } catch (e) {}
+  try { if (localStorage.getItem('ll-mic-enhance') === '0') micEnhance.checked = false; } catch (e) {}
+  let micTestStream = null;
+  let micTesting = false;
+  let micBusy = false;
+  let micDeviceCount = 0;
+  let meterCtx = null;
+  let meterSource = null;
+  let meterAnalyser = null;
+  let meterData = null;
+  let meterRaf = 0;
+
+  // -------------------------------------------------------------------------
+  // Helpers
+  // -------------------------------------------------------------------------
+  const fmt = (sec) => {
+    sec = Math.max(0, Math.floor(sec || 0));
+    return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+  };
+  const fmtFine = (sec) => {
+    sec = Math.max(0, sec || 0);
+    return `${Math.floor(sec / 60)}:${(sec % 60).toFixed(1).padStart(4, '0')}`;
+  };
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const setRecNote = (text, isErr = false) => {
+    recNote.textContent = text;
+    recNote.classList.toggle('err', isErr);
+  };
+
+  // -------------------------------------------------------------------------
+  // Script rendering
+  // -------------------------------------------------------------------------
+  // *word* marks the stressed word for English lines -> renders as <em>.
+  function setCueText(el, text) {
+    el.textContent = '';
+    const parts = String(text).split(/(\*[^*]+\*)/g);
+    for (const part of parts) {
+      if (!part) continue;
+      if (part.length > 2 && part.startsWith('*') && part.endsWith('*')) {
+        const em = document.createElement('em');
+        em.textContent = part.slice(1, -1);
+        el.appendChild(em);
+      } else {
+        el.appendChild(document.createTextNode(part));
+      }
+    }
+  }
+
+  function renderCues() {
+    script.innerHTML = '';
+    cueEls = [];
+    CUES.forEach((cue, i) => {
+      const el = document.createElement('article');
+      el.className = 'cue';
+      el.dataset.index = String(i);
+      el.innerHTML =
+        `<div class="cue-meta"><span class="cue-no">${String(i + 1).padStart(2, '0')}</span>` +
+        `<span class="cue-time">${fmt(cue.start)} – ${fmt(cue.end)}</span>` +
+        `<span class="cue-dur">${(cue.end - cue.start).toFixed(1)}s</span></div>` +
+        `<p class="cue-text"></p><div class="cue-bar"><i></i></div>`;
+      setCueText(el.querySelector('.cue-text'), cue[lang]);
+      el.addEventListener('click', () => {
+        try { video.currentTime = cue.start + 0.01; } catch (e) {}
+        lastIdx = -2; // force refresh
+      });
+      script.appendChild(el);
+      cueEls.push(el);
+    });
+    lastIdx = -2;
+  }
+
+  function applyLanguageUI() {
+    btnZh.setAttribute('aria-pressed', lang === 'zh' ? 'true' : 'false');
+    btnEn.setAttribute('aria-pressed', lang === 'en' ? 'true' : 'false');
+    btnZh.classList.toggle('active', lang === 'zh');
+    btnEn.classList.toggle('active', lang === 'en');
+    document.documentElement.lang = lang;
+    if (stressLegend) stressLegend.style.display = lang === 'en' ? 'inline' : 'none';
+    try { localStorage.setItem('ll-prompter-lang', lang); } catch (e) {}
+  }
+
+  function setLanguage(next) {
+    if (next !== 'en' && next !== 'zh') return;
+    lang = next;
+    applyLanguageUI();
+    cueEls.forEach((el, i) => { setCueText(el.querySelector('.cue-text'), CUES[i][lang]); });
+    // Re-center active cue after text height changes.
+    lastIdx = -2;
+    scrollToActive(findCue(video.currentTime));
+  }
+
+  function applyFontSize() {
+    document.documentElement.style.setProperty('--cue-size', cueSize + 'px');
+    try { localStorage.setItem('ll-prompter-size', String(cueSize)); } catch (e) {}
+    if (lastIdx >= 0) scrollToActive(lastIdx);
+  }
+
+  // -------------------------------------------------------------------------
+  // Playback / cues
+  // -------------------------------------------------------------------------
+  function findCue(t) {
+    for (let i = 0; i < CUES.length; i++) {
+      if (t >= CUES[i].start && t < CUES[i].end) return i;
+    }
+    return -1;
+  }
+
+  function scrollToActive(idx) {
+    if (!autoScroll.checked || idx < 0 || idx >= cueEls.length) return;
+    const el = cueEls[idx];
+    const target = el.offsetTop - script.clientHeight * 0.34 + el.offsetHeight * 0.5;
+    script.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
+  }
+
+  function updateCueUI(t) {
+    const idx = findCue(t);
+    if (idx !== lastIdx) {
+      cueEls.forEach((el, i) => {
+        el.classList.toggle('active', i === idx);
+        el.classList.toggle('past', idx >= 0 && i < idx);
+        if (i !== idx) el.querySelector('.cue-bar i').style.width = (idx >= 0 && i < idx) ? '100%' : '0%';
+      });
+      lastIdx = idx;
+      if (idx >= 0) scrollToActive(idx);
+    }
+    let status = '';
+    if (idx >= 0) {
+      const c = CUES[idx];
+      const p = Math.min(100, Math.max(0, ((t - c.start) / (c.end - c.start)) * 100));
+      const bar = cueEls[idx].querySelector('.cue-bar i');
+      if (bar) bar.style.width = p.toFixed(2) + '%';
+      const remaining = Math.max(0, c.end - t);
+      status = `第 <b>${idx + 1}</b> / ${CUES.length} 句 · 本句还剩 <b>${remaining.toFixed(1)}</b> 秒`;
+    } else {
+      let next = CUES.findIndex((c) => c.start > t);
+      if (next === -1) status = '口播结束 · 谢谢！';
+      else status = `准备下一句（${fmt(CUES[next].start)} 开始，还有 ${Math.max(0, CUES[next].start - t).toFixed(1)} 秒）`;
+    }
+    if (status !== lastStatus) {
+      lastStatus = status;
+      cueStatus.innerHTML = status;
+    }
+  }
+
+  function updateTransport(t) {
+    const d = isFinite(duration) && duration > 0 ? duration : 145.2;
+    scrub.max = String(d);
+    if (document.activeElement !== scrub) scrub.value = String(Math.min(t, d));
+    timeNow.textContent = `${fmt(t)} / ${fmt(d)}`;
+  }
+
+  function updatePlayButton() {
+    btnPlay.textContent = video.paused ? '▶ 播放' : '⏸ 暂停';
+    const kbd = document.createElement('kbd');
+    kbd.textContent = 'Space';
+    btnPlay.appendChild(document.createTextNode(' '));
+    btnPlay.appendChild(kbd);
+  }
+
+  function tick() {
+    const t = video.currentTime || 0;
+    updateTransport(t);
+    updateCueUI(t);
+    if (recording) {
+      const elapsed = (performance.now() - recStartedAt) / 1000;
+      recTimer.textContent = fmt(elapsed);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  // -------------------------------------------------------------------------
+  // Controls
+  // -------------------------------------------------------------------------
+  function togglePlay() {
+    if (video.paused) {
+      if (video.ended || video.currentTime >= (video.duration || 145.2) - 0.06) video.currentTime = 0;
+      video.play().catch(() => {});
+    } else {
+      video.pause();
+    }
+  }
+
+  function restart() {
+    try { video.currentTime = 0; } catch (e) {}
+    lastIdx = -2;
+    if (!video.paused) video.play().catch(() => {});
+  }
+
+  function toggleMute() {
+    video.muted = !video.muted;
+    btnMute.setAttribute('aria-pressed', video.muted ? 'true' : 'false');
+    btnMute.classList.toggle('active', video.muted);
+    btnMute.textContent = video.muted ? '🔇 静音' : '🔊 声音';
+    const kbd = document.createElement('kbd'); kbd.textContent = 'M';
+    btnMute.appendChild(document.createTextNode(' '));
+    btnMute.appendChild(kbd);
+  }
+
+  async function toggleFullscreen() {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch (e) {}
+  }
+
+  btnPlay.addEventListener('click', togglePlay);
+  btnRestart.addEventListener('click', restart);
+  btnMute.addEventListener('click', toggleMute);
+  btnFs.addEventListener('click', toggleFullscreen);
+  scrub.addEventListener('input', () => {
+    const d = isFinite(video.duration) && video.duration > 0 ? video.duration : 145.2;
+    video.currentTime = Math.min(d, Math.max(0, parseFloat(scrub.value) || 0));
+    lastIdx = -2;
+  });
+  speedSel.addEventListener('change', () => {
+    video.playbackRate = parseFloat(speedSel.value) || 1;
+  });
+  btnZh.addEventListener('click', () => setLanguage('zh'));
+  btnEn.addEventListener('click', () => setLanguage('en'));
+  fontDown.addEventListener('click', () => { cueSize = Math.max(24, cueSize - 2); applyFontSize(); });
+  fontUp.addEventListener('click', () => { cueSize = Math.min(64, cueSize + 2); applyFontSize(); });
+  document.addEventListener('fullscreenchange', () => {
+    btnFs.textContent = document.fullscreenElement ? '⛶ 退出全屏' : '⛶ 全屏';
+  });
+
+  video.addEventListener('loadedmetadata', () => {
+    if (isFinite(video.duration) && video.duration > 0) {
+      duration = video.duration;
+      scrub.max = String(duration);
+    }
+  });
+  video.addEventListener('play', updatePlayButton);
+  video.addEventListener('pause', updatePlayButton);
+  video.addEventListener('ended', () => {
+    updatePlayButton();
+    if (recording) stopRecording(false);
+  });
+  video.addEventListener('click', togglePlay);
+
+  document.addEventListener('keydown', (e) => {
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+    if (tag === 'input' || tag === 'select' || tag === 'textarea' || tag === 'button' || tag === 'a') {
+      // Let native controls handle their own keys, except global F/M when not typing.
+      if (e.key === 'f' || e.key === 'F') { e.preventDefault(); toggleFullscreen(); }
+      return;
+    }
+    switch (e.key) {
+      case ' ':
+        e.preventDefault(); togglePlay(); break;
+      case 'r': case 'R':
+        e.preventDefault(); restart(); break;
+      case 'ArrowLeft':
+        e.preventDefault(); video.currentTime = Math.max(0, video.currentTime - 1); break;
+      case 'ArrowRight':
+        e.preventDefault(); video.currentTime = Math.min(duration, video.currentTime + 1); break;
+      case 'm': case 'M':
+        e.preventDefault(); toggleMute(); break;
+      case 'f': case 'F':
+        e.preventDefault(); toggleFullscreen(); break;
+      case '+': case '=':
+        e.preventDefault(); cueSize = Math.min(64, cueSize + 2); applyFontSize(); break;
+      case '-': case '_':
+        e.preventDefault(); cueSize = Math.max(24, cueSize - 2); applyFontSize(); break;
+    }
+  });
+
+  // -------------------------------------------------------------------------
+  // Recording (mic → local audio blob)
+  // -------------------------------------------------------------------------
+  function pickMimeType() {
+    if (typeof MediaRecorder === 'undefined') return '';
+    const options = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+    for (const m of options) {
+      if (typeof MediaRecorder.isTypeSupported === 'function' && MediaRecorder.isTypeSupported(m)) return m;
+    }
+    return '';
+  }
+
+  function setMicStatus(text, cls = '') {
+    micStatus.textContent = text;
+    micStatus.className = 'mic-status' + (cls ? ' ' + cls : '');
+  }
+
+  function syncMicControls() {
+    const locked = recording || preparing || micBusy;
+    micDevice.disabled = locked;
+    micEnhance.disabled = locked;
+    btnMicRefresh.disabled = locked;
+    btnMicTest.disabled = locked;
+  }
+
+  function makeAudioConstraints() {
+    const audio = {};
+    if (selectedDeviceId) audio.deviceId = { exact: selectedDeviceId };
+    const enhance = micEnhance.checked;
+    audio.echoCancellation = enhance;
+    audio.noiseSuppression = enhance;
+    audio.autoGainControl = enhance;
+    return { audio };
+  }
+
+  async function refreshMics(showStatus = false) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const inputs = devices.filter((d) => d.kind === 'audioinput');
+      micDeviceCount = inputs.length;
+      micDevice.innerHTML = '';
+      const def = document.createElement('option');
+      def.value = '';
+      def.textContent = '系统默认麦克风';
+      micDevice.appendChild(def);
+      inputs.forEach((d, i) => {
+        const opt = document.createElement('option');
+        opt.value = d.deviceId;
+        opt.textContent = d.label || `麦克风 ${i + 1}（授权后显示名称）`;
+        micDevice.appendChild(opt);
+      });
+      if (selectedDeviceId && inputs.some((d) => d.deviceId === selectedDeviceId)) {
+        micDevice.value = selectedDeviceId;
+      } else if (selectedDeviceId) {
+        selectedDeviceId = '';
+        micDevice.value = '';
+      }
+      if (showStatus) {
+        const named = inputs.some((d) => d.label);
+        setMicStatus(`已刷新：找到 ${inputs.length} 个输入设备。` + (named ? '' : '点「检测麦克风」授权后才会显示 AirPods 等设备名称。'));
+      }
+    } catch (e) {}
+  }
+
+  async function openMicStream() {
+    try {
+      return await navigator.mediaDevices.getUserMedia(makeAudioConstraints());
+    } catch (err) {
+      if (selectedDeviceId && err && (err.name === 'OverconstrainedError' || err.name === 'NotFoundError' || err.name === 'NotReadableError')) {
+        selectedDeviceId = '';
+        micDevice.value = '';
+        setMicStatus('所选麦克风不可用，已切换为系统默认麦克风重试。', 'warn');
+        return await navigator.mediaDevices.getUserMedia(makeAudioConstraints());
+      }
+      throw err;
+    }
+  }
+
+  function stopMeter() {
+    if (meterRaf) cancelAnimationFrame(meterRaf);
+    meterRaf = 0;
+    if (meterSource) { try { meterSource.disconnect(); } catch (e) {} meterSource = null; }
+    if (meterCtx) { try { meterCtx.close(); } catch (e) {} meterCtx = null; }
+    meterAnalyser = null;
+    meterData = null;
+    micMeterFill.style.width = '0%';
+    micDb.textContent = '静音';
+  }
+
+  function startMeter(stream) {
+    stopMeter();
+    if (!stream) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      meterCtx = new AC();
+      if (meterCtx.state === 'suspended') meterCtx.resume().catch(() => {});
+      meterSource = meterCtx.createMediaStreamSource(stream);
+      meterAnalyser = meterCtx.createAnalyser();
+      meterAnalyser.fftSize = 1024;
+      meterAnalyser.smoothingTimeConstant = 0.55;
+      meterSource.connect(meterAnalyser);
+      meterData = new Float32Array(meterAnalyser.fftSize);
+      const loop = () => {
+        if (!meterAnalyser || !meterData) return;
+        meterAnalyser.getFloatTimeDomainData(meterData);
+        let sum = 0;
+        for (let i = 0; i < meterData.length; i++) sum += meterData[i] * meterData[i];
+        const rms = Math.sqrt(sum / meterData.length);
+        const db = rms > 1e-7 ? 20 * Math.log10(rms) : -140;
+        const pct = Math.max(0, Math.min(100, ((db + 60) / 60) * 100));
+        micMeterFill.style.width = pct.toFixed(1) + '%';
+        micDb.textContent = rms > 0.0004 ? ((db > -1 ? 0 : db).toFixed(0) + ' dB') : '静音';
+        meterRaf = requestAnimationFrame(loop);
+      };
+      loop();
+    } catch (e) { console.warn('mic meter unavailable', e); }
+  }
+
+  function stopMicTest(keepUi = false) {
+    micTesting = false;
+    if (micTestStream) {
+      micTestStream.getTracks().forEach((t) => { try { t.stop(); } catch (e) {} });
+      micTestStream = null;
+    }
+    stopMeter();
+    btnMicTest.textContent = '🎙 检测麦克风';
+    if (!keepUi) setMicStatus('检测已停止。点「检测麦克风」可重新试音。');
+    syncMicControls();
+  }
+
+  async function startMicTest() {
+    if (micBusy || recording || preparing) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setMicStatus('此浏览器不支持麦克风；请用 Chrome / Edge 打开。', 'warn');
+      return;
+    }
+    micBusy = true;
+    syncMicControls();
+    setMicStatus('正在打开麦克风…（若弹出权限提示请点允许）');
+    try {
+      if (micTestStream) {
+        micTestStream.getTracks().forEach((t) => { try { t.stop(); } catch (e) {} });
+        micTestStream = null;
+        stopMeter();
+      }
+      micTestStream = await openMicStream();
+      await refreshMics();
+      micTesting = true;
+      btnMicTest.textContent = '■ 停止检测';
+      startMeter(micTestStream);
+      setMicStatus('检测中：对着麦克风说话，电平条应明显跳动（约 -40 ～ -6 dB）。', 'ok');
+      const track = micTestStream.getAudioTracks()[0];
+      if (track) track.addEventListener('ended', () => { if (micTesting) stopMicTest(); });
+    } catch (err) {
+      micTesting = false;
+      btnMicTest.textContent = '🎙 检测麦克风';
+      stopMeter();
+      setMicStatus('打开麦克风失败：' + (err && err.message ? err.message : err) + '。请检查浏览器权限和 macOS 输入设备。', 'warn');
+    } finally {
+      micBusy = false;
+      syncMicControls();
+    }
+  }
+
+  async function analyseRecording(blob) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return { error: 'AudioContext unavailable' };
+      const buf = await blob.arrayBuffer();
+      const ctx = new AC();
+      const decoded = await new Promise((resolve, reject) => {
+        try { ctx.decodeAudioData(buf, resolve, reject); } catch (e) { reject(e); }
+      });
+      try { ctx.close(); } catch (e) {}
+      const ch = decoded.getChannelData(0);
+      let sum = 0;
+      let peak = 0;
+      for (let i = 0; i < ch.length; i++) {
+        const v = ch[i];
+        sum += v * v;
+        const a = Math.abs(v);
+        if (a > peak) peak = a;
+      }
+      return { dur: decoded.duration, rms: Math.sqrt(sum / Math.max(1, ch.length)), peak };
+    } catch (err) {
+      return { error: String(err) };
+    }
+  }
+
+  function showAnalysis(cls, text) {
+    recAnalysis.className = 'rec-analysis show ' + cls;
+    recAnalysis.textContent = text;
+  }
+
+  function updateRecUI() {
+    btnRec.disabled = preparing;
+    btnRec.classList.toggle('recording', recording);
+    recDot.classList.toggle('on', recording);
+    if (preparing) btnRec.textContent = '准备中…';
+    else if (recording) btnRec.textContent = '■ 结束并保存';
+    else btnRec.textContent = '● 开始录音';
+    syncMicControls();
+  }
+
+  async function runCountdown() {
+    countdown.classList.remove('hidden');
+    const steps = ['3', '2', '1', '开始'];
+    for (const step of steps) {
+      countNum.textContent = step;
+      await sleep(step === '开始' ? 450 : 800);
+    }
+    countdown.classList.add('hidden');
+  }
+
+  async function startRecording() {
+    if (preparing || recording) return;
+    if (typeof MediaRecorder === 'undefined' || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setRecNote('这个浏览器不支持麦克风录音。请用 Chrome / Edge，并通过 node demo/serve.mjs 在 http://localhost:8000/demo/teleprompter.html 打开本页面。', true);
+      return;
+    }
+    preparing = true;
+    recResult.classList.remove('show');
+    if (recBlobUrl) { URL.revokeObjectURL(recBlobUrl); recBlobUrl = null; }
+    setRecNote('正在请求麦克风权限…', false);
+    updateRecUI();
+    if (micTesting) stopMicTest(true);
+    try {
+      mediaStream = await openMicStream();
+      await refreshMics();
+    } catch (err) {
+      preparing = false;
+      updateRecUI();
+      setRecNote('没有拿到麦克风权限：' + (err && err.message ? err.message : err) +
+        '。请允许本页访问麦克风；若仍是失败，请在项目根目录用本地服务器打开（node demo/serve.mjs → http://localhost:8000/demo/teleprompter.html）。', true);
+      return;
+    }
+    startMeter(mediaStream);
+    setMicStatus('录音中：电平条应随说话跳动。', 'ok');
+
+    const mime = pickMimeType();
+    try {
+      mediaRecorder = mime ? new MediaRecorder(mediaStream, { mimeType: mime, audioBitsPerSecond: 128000 })
+                           : new MediaRecorder(mediaStream);
+    } catch (err) {
+      preparing = false;
+      stopStream();
+      updateRecUI();
+      setRecNote('无法开始录音：' + (err && err.message ? err.message : err), true);
+      return;
+    }
+    recChunks = [];
+    mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size) recChunks.push(e.data); };
+    mediaRecorder.onstop = async () => {
+      const type = (mediaRecorder && mediaRecorder.mimeType) || 'audio/webm';
+      const blob = new Blob(recChunks, { type });
+      recBlobUrl = URL.createObjectURL(blob);
+      recAudio.src = recBlobUrl;
+      const ext = type.includes('mp4') ? 'm4a' : type.includes('ogg') ? 'ogg' : 'webm';
+      recDownload.href = recBlobUrl;
+      recDownload.download = `love-letter-voiceover-${lang}.${ext}`;
+      recResult.classList.add('show');
+      showAnalysis('', '正在检测录音音量…');
+      stopStream();
+      setMicStatus('录音结束，麦克风已关闭。');
+      setRecNote('录好了！可以先试听；满意就点「下载配音文件」，然后把音频发给我合成。', false);
+      const stats = await analyseRecording(blob);
+      if (stats.error) {
+        showAnalysis('warn', '已生成录音，但此浏览器无法自动检测音量；请直接试听。若无声，请看下方 AirPods 排查提示。');
+        return;
+      }
+      const rmsDb = stats.rms > 0 ? 20 * Math.log10(stats.rms) : -Infinity;
+      const peakDb = stats.peak > 0 ? 20 * Math.log10(stats.peak) : -Infinity;
+      const durTxt = `${stats.dur.toFixed(1)} 秒`;
+      const dbTxt = (v) => (isFinite(v) ? `${v.toFixed(0)} dB` : '< -120 dB');
+      if (stats.rms < 0.0015) {
+        showAnalysis('warn', `⚠ 这条录音几乎无声（${durTxt}，平均 ${dbTxt(rmsDb)}，峰值 ${dbTxt(peakDb)}）。常见原因：麦克风选错、AirPods 输入未接通，或 Chrome 的语音增强与 AirPods 冲突。请先在 macOS「系统设置 → 声音 → 输入」确认设备，回本页在「麦克风」里选中它并点「检测麦克风」看电平条；若仍为静音，取消勾选「语音增强」再试，或暂时改选 MacBook 麦克风。`);
+      } else if (stats.rms < 0.008) {
+        showAnalysis('warn', `录音音量偏小（${durTxt}，平均约 ${dbTxt(rmsDb)}，峰值 ${dbTxt(peakDb)}）。可以靠近麦克风、提高系统输入音量，或取消「语音增强」后再试。`);
+      } else {
+        showAnalysis('ok', `✓ 录音正常：${durTxt}，平均约 ${dbTxt(rmsDb)}，峰值 ${dbTxt(peakDb)}。`);
+      }
+    };
+
+    await runCountdown();
+
+    // Start from the top, muted is fine (user can unmute with headphones).
+    video.pause();
+    try { video.currentTime = 0; } catch (e) {}
+    lastIdx = -2;
+    try { await video.play(); } catch (e) {}
+    if (mediaRecorder.state === 'inactive') mediaRecorder.start();
+    preparing = false;
+    recording = true;
+    recStartedAt = performance.now();
+    recTimer.textContent = '0:00';
+    setRecNote('正在录音… 跟着高亮的句子读即可；读完会自动停止（也可以点「结束并保存」）。', false);
+    updateRecUI();
+  }
+
+  function stopStream() {
+    if (mediaStream) {
+      mediaStream.getTracks().forEach((t) => { try { t.stop(); } catch (e) {} });
+      mediaStream = null;
+    }
+    stopMeter();
+    if (!micTesting) setMicStatus('麦克风已关闭。点「检测麦克风」可重新试音。');
+  }
+
+  let recBlobUrl = null;
+
+  function stopRecording(pauseVideo = true) {
+    if (!recording) return;
+    recording = false;
+    if (pauseVideo) video.pause();
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+      try { mediaRecorder.stop(); } catch (e) {}
+    }
+    updateRecUI();
+  }
+
+  btnRec.addEventListener('click', () => {
+    if (recording) stopRecording(true);
+    else startRecording();
+  });
+
+  btnMicTest.addEventListener('click', () => {
+    if (micTesting) stopMicTest();
+    else startMicTest();
+  });
+  btnMicRefresh.addEventListener('click', async () => {
+    await refreshMics(true);
+  });
+  micDevice.addEventListener('change', () => {
+    selectedDeviceId = micDevice.value;
+    try { localStorage.setItem('ll-mic-id', selectedDeviceId); } catch (e) {}
+    if (micTesting) { stopMicTest(true); startMicTest(); }
+  });
+  micEnhance.addEventListener('change', () => {
+    try { localStorage.setItem('ll-mic-enhance', micEnhance.checked ? '1' : '0'); } catch (e) {}
+    if (micTesting) { stopMicTest(true); startMicTest(); }
+  });
+  if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
+    navigator.mediaDevices.addEventListener('devicechange', () => {
+      refreshMics();
+      if (micTesting && micTestStream) {
+        const track = micTestStream.getAudioTracks()[0];
+        if (!track || track.readyState === 'ended') stopMicTest();
+      }
+    });
+  }
+
+  // -------------------------------------------------------------------------
+  // Init
+  // -------------------------------------------------------------------------
+  applyLanguageUI();
+  document.documentElement.style.setProperty('--cue-size', cueSize + 'px');
+  renderCues();
+  video.muted = true;
+  video.playbackRate = 1;
+  speedSel.value = '1';
+  btnMute.setAttribute('aria-pressed', 'true');
+  btnMute.classList.add('active');
+  updatePlayButton();
+  updateTransport(0);
+  updateRecUI();
+  refreshMics();
+  syncMicControls();
+  requestAnimationFrame(tick);
+
+  // Some browsers keep an AudioContext suspended until a real user gesture;
+  // resume the meter on any pointer interaction.
+  document.addEventListener('pointerdown', () => {
+    if (meterCtx && meterCtx.state === 'suspended') meterCtx.resume().catch(() => {});
+  });
+
+  // Restore last position/state is intentionally not done: every open starts at 0:00.
+  window.addEventListener('beforeunload', () => { if (recording) stopRecording(false); });
+})();
+</script>
+</body>
+</html>
